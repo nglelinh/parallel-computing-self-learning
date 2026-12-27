@@ -10,41 +10,39 @@ lesson_type: required
 excerpt: "Nhận diện 4 điều kiện gây Deadlock và cách dùng ThreadSanitizer (TSan) tóm gọn lỗi song song khó tái hiện."
 ---
 
-Lỗi song song là cơn ác mộng của kỹ sư phần mềm vì chúng mang tính **không tất định (non-deterministic)**: chạy thử 99 lần đúng, đến lần thứ 100 trên máy khách hàng mới sai kết quả (**Data Race**) hoặc treo cứng cả hệ thống (**Deadlock**). Thêm `printf` để debug đôi khi lại làm lỗi biến mất (*Heisenbug*)!
+## Bốn điều kiện của Deadlock và công cụ gỡ lỗi đa luồng chuyên nghiệp
 
-## Ý tưởng cốt lõi của lời giải
-
-**Ý tưởng phòng ngừa & săn lỗi có hệ thống:**
-
-- **Phá Deadlock ngay từ thiết kế:** Deadlock chỉ xảy ra khi hội đủ 4 điều kiện Coffman (*độc quyền, giữ-và-chờ, không thu hồi, chờ vòng*). Chỉ cần phá vỡ **chờ vòng** bằng quy tắc **luôn khóa các Mutex theo cùng một thứ tự toàn cục** (hoặc dùng `std::scoped_lock(m1, m2)` trong C++17).
-- **Phát hiện tự động bằng ThreadSanitizer (TSan):** Biên dịch với `-fsanitize=thread -g` để trình biên dịch chèn kiểm tra mọi truy cập bộ nhớ và chỉ đích danh dòng code gây Data Race!
+Lỗi đa luồng nguy hiểm nhất là **Heisenbug**: chạy ở máy cá nhân 100 lần đều đúng, lên máy chủ thật mới thỉnh thoảng sai hoặc treo cứng! Hai loại lỗi kinh điển là **Data Race** (2+ luồng truy cập cùng vùng nhớ, ít nhất 1 ghi, không đồng bộ) và **Deadlock** (khóa chết).
 
 ![Chu trình chờ vòng Deadlock giữa 2 luồng và 2 Mutex (khắc phục bằng khóa theo thứ tự cố định)]({{ site.baseurl }}/public/images/diagrams/svg/04_04_deadlock_cycle.svg)
-*Chu trình chờ vòng Deadlock giữa 2 luồng và 2 Mutex (khắc phục bằng khóa theo thứ tự cố định)*
 
-<div class="textbook-definition" markdown="1">
-**Data Race (C++ Standard).** Hai luồng cùng truy cập một vị trí bộ nhớ không đồng bộ, trong đó **ít nhất một luồng là phép ghi** và không có quan hệ *happens-before* giữa chúng. Trong C++, Data Race gây ra *Undefined Behavior*!
-</div>
+## Phá vỡ Deadlock trong 1 dòng với `std::scoped_lock` (C++17)
 
-```bash
-# Bắt Data Race tự động bằng ThreadSanitizer (GCC / Clang)
-g++ -O1 -g -fsanitize=thread -pthread buggy.cpp -o buggy_tsan
-./buggy_tsan
+Deadlock chỉ xảy ra khi đồng thời thỏa mãn **4 điều kiện Coffman**: (1) Loại trừ lẫn nhau, (2) Giữ và chờ (Hold & Wait), (3) Không thu hồi khóa, và (4) Chờ vòng tròn (Circular Wait). Cách triệt tiêu đơn giản nhất là **phá vỡ điều kiện 4** bằng **thứ tự khóa cố định** hoặc dùng **`std::scoped_lock`** (tự động chạy thuật toán tránh deadlock khi khóa nhiều Mutex cùng lúc):
+
+```cpp
+// NGUY HIỂM: Luồng 1 khóa (A -> B), Luồng 2 khóa (B -> A) => DEADLOCK!
+// AN TOÀN TUYỆT ĐỐI (C++17): Khóa đồng thời nhiều Mutex không bao giờ Deadlock
+void transfer(Account& from, Account& to, double amount) {
+    if (&from == &to) return;
+    std::scoped_lock lock(from.mtx, to.mtx);
+    from.balance -= amount;
+    to.balance   += amount;
+}
 ```
 
-## Kiểm chứng nhanh bằng số liệu
+## Vũ khí gỡ lỗi: ThreadSanitizer (TSan)
 
-Trong bài toán chuyển tiền giữa tài khoản `from` và `to`: nếu Luồng 1 gọi `transfer(A, B)` (khóa A rồi B) cùng lúc Luồng 2 gọi `transfer(B, A)` (khóa B rồi A) ⇒ Deadlock ngay lập tức. Thay bằng `std::scoped_lock lk(from.mtx, to.mtx);` loại bỏ hoàn toàn nguy cơ chờ vòng!
+Đừng bao giờ cố "đọc mắt" tìm Data Race trên hàng nghìn dòng mã! Trình biên dịch GCC/Clang tích hợp sẵn **ThreadSanitizer (`-fsanitize=thread`)** phát hiện chính xác từng dòng mã gây Data Race và báo cáo cả stack trace của 2 luồng xung đột:
 
-## Bài tập tự kiểm tra
+```bash
+g++ -O1 -g -fsanitize=thread -pthread app.cpp -o app_tsan
+./app_tsan
+```
 
-1. Nếu hai luồng chỉ cùng *đọc* một biến toàn cục không khóa, có phải là Data Race không?
-2. Tại sao nên bật `-O1 -g` khi chạy `-fsanitize=thread`?
+## Bài tập
 
-<details markdown="1">
-<summary><strong>Gợi ý hướng giải</strong></summary>
-
-1. Không, vì không có luồng nào ghi.
-2. `-g` giữ số dòng mã nguồn để báo lỗi rõ ràng, còn `-O1` giữ tốc độ chạy chấp nhận được trong khi không làm méo stack trace.
-
-</details>
+1. **Khác biệt giữa Deadlock và Livelock**: Nêu ngắn gọn điểm khác biệt cốt lõi giữa Deadlock và Livelock.
+   <details><summary>Lời giải gợi ý</summary>
+   Trong **Deadlock**, các luồng bị chặn (ngủ) vĩnh viễn không đổi trạng thái. Trong **Livelock**, các luồng vẫn đang chạy (đốt CPU) và liên tục nhường nhau (ví dụ cùng nhả khóa rồi thử lại đồng bộ) nhưng không luồng nào tiến triển được.
+   </details>

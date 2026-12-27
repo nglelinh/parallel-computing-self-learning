@@ -10,48 +10,68 @@ lesson_type: required
 excerpt: "Bảo vệ dữ liệu dùng chung khỏi race condition và cơ chế ngủ–đánh thức không tốn CPU bằng Condition Variable."
 ---
 
-Câu lệnh tưởng chừng 1 bước `counter++` thực chất là 3 lệnh máy: **Đọc (Load) → Cộng 1 (Add) → Ghi (Store)**. Khi 2 luồng cùng chạy `counter++` trên `counter = 0`, cả hai đều đọc `0`, cộng thành `1`, rồi cùng ghi đè `1` — **mất 1 lần đếm!** Ngoài ra, trong bài toán Producer–Consumer, nếu Consumer cứ lặp `while (queue.empty()) {}` thì tốn $100\%$ CPU chỉ để chờ.
+## Mutex, Đoạn tới hạn (Critical Section) và Biến điều kiện (Condition Variable)
 
-## Ý tưởng cốt lõi của lời giải
-
-**Ý tưởng giải quyết:**
-
-- **Mutex + RAII (`std::lock_guard`):** Biến đoạn đọc–sửa–ghi thành **đoạn tới hạn (critical section)** độc quyền; `lock_guard` tự động mở khóa ngay cả khi có ngoại lệ.
-- **Biến điều kiện (`std::condition_variable`):** Cho Consumer **ngủ nhường CPU** cho tới khi Producer đẩy hàng vào và gọi `notify_one()`. Luôn truyền biểu thức kiểm tra `cv.wait(lk, [&]{ return !q.empty(); })` để chống *đánh thức giả (spurious wakeup)*!
+Khi nhiều luồng cùng cập nhật một cấu trúc dữ liệu chia sẻ (hàng đợi, bảng băm, số dư tài khoản), ta phải bọc **Đoạn tới hạn (Critical Section)** bằng khóa loại trừ lẫn nhau **`std::mutex`** sao cho tại mỗi thời điểm chỉ có tối đa 1 luồng được phép đi vào.
 
 ![Mutex chỉ cho phép 1 luồng vào Đoạn Tới hạn tại một thời điểm]({{ site.baseurl }}/public/images/diagrams/svg/04_02_mutex_critical_section.svg)
-*Mutex chỉ cho phép 1 luồng vào Đoạn Tới hạn tại một thời điểm*
 
-<div class="textbook-statement" markdown="1">
-**Nguyên tắc Đoạn Tới hạn tối giản.** Giữ đoạn nằm trong khóa `mutex` càng ngắn càng tốt — chỉ khóa đúng lúc chạm dữ liệu dùng chung, đừng bao giờ giữ khóa khi đang tính toán nặng hay chờ I/O!
-</div>
+## RAII Locking (`std::lock_guard`, `std::unique_lock`) và Hàng đợi Producer–Consumer
+
+**Không bao giờ** gọi thủ công `mtx.lock()` và `mtx.unlock()` rời nhau — chỉ cần một lệnh `return` sớm hoặc ngoại lệ (exception) xảy ra ở giữa, khóa sẽ bị giữ vĩnh viễn gây treo toàn bộ hệ thống! Luôn dùng `std::lock_guard` (nhẹ nhất) hoặc `std::unique_lock` (bắt buộc khi đi kèm `std::condition_variable`).
+
+Để một luồng Consumer chờ dữ liệu mới từ Producer mà **không đốt 100% CPU** bằng vòng lặp `while (q.empty());` (busy-wait), ta dùng **`std::condition_variable`** kèm **vòng kiểm tra điều kiện (predicate)** chống hiện tượng *Spurious Wakeup* (tỉnh dậy giả từ hệ điều hành):
 
 ```cpp
-// Producer–Consumer an toàn với condition_variable
-std::mutex mtx;
-std::condition_variable cv;
-std::queue<int> q;
+#include <condition_variable>
+#include <mutex>
+#include <queue>
 
-// Consumer: ngủ cho đến khi hàng đợi khác rỗng (chống spurious wakeup)
-std::unique_lock<std::mutex> lk(mtx);
-cv.wait(lk, [&]{ return !q.empty(); });
-int item = q.front(); q.pop();
-lk.unlock(); // Mở khóa ngay trước khi xử lý item!
+template <typename T>
+class ThreadSafeQueue {
+    std::queue<T> q_;
+    std::mutex mtx_;
+    std::condition_variable cv_;
+    bool closed_ = false;
+public:
+    void push(T item) {
+        {
+            std::lock_guard<std::mutex> lk(mtx_);
+            q_.push(std::move(item));
+        }
+        cv_.notify_one(); // Thông báo sau khi đã nhả khóa để tránh wake-then-block!
+    }
+
+    bool pop(T& out) {
+        std::unique_lock<std::mutex> lk(mtx_);
+        // Luôn truyền predicate để chống Spurious Wakeup và Lost Wakeup!
+        cv_.wait(lk, [&] { return !q_.empty() || closed_; });
+        if (q_.empty()) return false;
+        out = std::move(q_.front());
+        q_.pop();
+        return true;
+    }
+
+    void close() {
+        { std::lock_guard<std::mutex> lk(mtx_); closed_ = true; }
+        cv_.notify_all();
+    }
+};
 ```
 
-## Kiểm chứng nhanh bằng số liệu
+## Những cạm bẫy thường gặp
 
-Nếu 4 luồng chạy `counter++` $10^6$ lần *bên trong* 1 mutex chung, thực thi bị tuần tự hóa hoàn toàn (speedup $< 0{,}2\times$). Nếu mỗi luồng cộng vào biến cục bộ rồi chỉ khóa mutex **1 lần duy nhất** ở cuối để cộng dồn, thời gian giảm hơn $100\times$!
+- **Giữ khóa quá lâu (Coarse-Grained Locking)**: Thực hiện I/O, tính toán nặng hoặc gọi hàm bên ngoài trong khi đang giữ Mutex sẽ biến chương trình đa luồng thành tuần tự. Hãy thu hẹp vùng găng chỉ đúng vài dòng cập nhật cấu trúc dữ liệu.
+- **Dùng `if (q.empty()) cv.wait(lk);` thay vì `while` / predicate**: Hệ điều hành có thể đánh thức luồng dù điều kiện chưa thỏa (*spurious wakeup*), khiến `q.front()` gây sập chương trình!
 
-## Bài tập tự kiểm tra
+## Bài tập
 
-1. Vì sao `cv.wait()` bắt buộc dùng `std::unique_lock` thay vì `std::lock_guard`?
-2. Điều gì xảy ra nếu thay `cv.wait(lk, [&]{ return !q.empty(); })` bằng `if (q.empty()) cv.wait(lk);`?
+1. **Giải thích "Wake-then-Block"**: Tại sao trong hàm `push()` ở trên ta mở một khối `{ ... }` để `lock_guard` nhả khóa *trước* khi gọi `cv_.notify_one()`?
+   <details><summary>Lời giải gợi ý</summary>
+   Nếu gọi `notify_one()` khi vẫn đang giữ `mtx_`, luồng Consumer tỉnh dậy lập tức cố khóa `mtx_`, bị chặn và ngủ lại ngay — tốn thêm 2 lần chuyển ngữ cảnh vô ích.
+   </details>
 
-<details markdown="1">
-<summary><strong>Gợi ý hướng giải</strong></summary>
-
-1. Vì `wait()` cần tạm thời mở khóa mutex khi luồng đi ngủ rồi khóa lại khi thức dậy; `lock_guard` không cho phép mở khóa giữa chừng.
-2. Khi xảy ra *spurious wakeup* (hoặc Consumer khác nhanh tay lấy mất phần tử vừa đẩy), luồng sẽ gọi `q.front()` trên hàng đợi rỗng → crash!
-
-</details>
+2. **Đọc nhiều – Ghi ít (`std::shared_mutex`)**: Với bảng cấu hình đọc 99% và chỉ ghi 1%, nên thay `std::mutex` bằng khóa gì để nhiều luồng cùng đọc song song?
+   <details><summary>Lời giải gợi ý</summary>
+   Dùng `std::shared_mutex` (Reader-Writer Lock): luồng đọc dùng `std::shared_lock` (cho phép đọc đồng thời), luồng ghi dùng `std::unique_lock` (độc quyền).
+   </details>

@@ -1,0 +1,59 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 920 420" width="920" height="420" font-family="'Segoe UI', 'Helvetica Neue', Arial, sans-serif">
+  <defs>
+    <pattern id="dotgrid" width="20" height="20" patternUnits="userSpaceOnUse">
+      <circle cx="2" cy="2" r="1" fill="#e2e8f0"/>
+    </pattern>
+    <pattern id="h-blue" width="8" height="8" patternUnits="userSpaceOnUse" patternTransform="rotate(45)">
+      <line x1="0" y1="0" x2="0" y2="8" stroke="#bfdbfe" stroke-width="2"/>
+    </pattern>
+    <pattern id="h-teal" width="8" height="8" patternUnits="userSpaceOnUse" patternTransform="rotate(45)">
+      <line x1="0" y1="0" x2="0" y2="8" stroke="#99f6e4" stroke-width="2"/>
+    </pattern>
+    <pattern id="h-violet" width="8" height="8" patternUnits="userSpaceOnUse" patternTransform="rotate(45)">
+      <line x1="0" y1="0" x2="0" y2="8" stroke="#ddd6fe" stroke-width="2"/>
+    </pattern>
+    <pattern id="h-rose" width="8" height="8" patternUnits="userSpaceOnUse" patternTransform="rotate(45)">
+      <line x1="0" y1="0" x2="0" y2="8" stroke="#fecdd3" stroke-width="2"/>
+    </pattern>
+    <pattern id="h-amber" width="8" height="8" patternUnits="userSpaceOnUse" patternTransform="rotate(45)">
+      <line x1="0" y1="0" x2="0" y2="8" stroke="#fde68a" stroke-width="2"/>
+    </pattern>
+    <marker id="arr" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="context-stroke"/>
+    </marker>
+  </defs>
+  <rect width="920" height="420" rx="12" fill="#ffffff" stroke="#e2e8f0" stroke-width="1.5"/>
+  <rect width="920" height="420" rx="12" fill="url(#dotgrid)"/>
+  <text x="460.0" y="34" text-anchor="middle" font-size="15" font-weight="700" fill="#1e293b">MPI Point-to-Point Communication: Deadlock vs Safe Exchange</text>
+  <line x1="36" y1="46" x2="884" y2="46" stroke="#e2e8f0" stroke-width="1.2"/>
+  <rect x="40" y="66" width="405" height="316" rx="12" fill="#fef2f2" stroke="#e11d48" stroke-width="2"/>
+  <text x="242" y="92" text-anchor="middle" font-size="12.5" font-weight="700" fill="#e11d48">DEADLOCK: Both Ranks Call Blocking MPI_Send First</text>
+  <rect x="70" y="122" width="120" height="44" rx="8" fill="#ffffff" stroke="#2563eb" stroke-width="1.8"/>
+  <text x="130" y="149" text-anchor="middle" font-size="12.5" font-weight="700" fill="#2563eb">Rank 0</text>
+  <rect x="294" y="122" width="120" height="44" rx="8" fill="#ffffff" stroke="#7c3aed" stroke-width="1.8"/>
+  <text x="354" y="149" text-anchor="middle" font-size="12.5" font-weight="700" fill="#7c3aed">Rank 1</text>
+  <line x1="190" y1="138" x2="290" y2="138" stroke="#e11d48" stroke-width="2" stroke-linecap="round" marker-end="url(#arr)"/>
+  <text x="242" y="128" text-anchor="middle" font-size="11" font-weight="700" fill="#e11d48">MPI_Send(large)</text>
+  <line x1="294" y1="156" x2="194" y2="156" stroke="#e11d48" stroke-width="2" stroke-linecap="round" marker-end="url(#arr)"/>
+  <text x="242" y="180" text-anchor="middle" font-size="11" font-weight="700" fill="#e11d48">MPI_Send(large)</text>
+  <rect x="70" y="212" width="344" height="136" rx="8" fill="#ffffff" stroke="#e11d48" stroke-width="1.5"/>
+  <text x="242" y="244" text-anchor="middle" font-size="12.5" font-weight="700" fill="#e11d48">Why it hangs:</text>
+  <text x="242" y="272" text-anchor="middle" font-size="11.5" font-weight="500" fill="#1e293b">Large messages use Rendezvous protocol:</text>
+  <text x="242" y="296" text-anchor="middle" font-size="11.5" font-weight="600" fill="#e11d48">Send waits for peer's MPI_Recv forever!</text>
+  <text x="242" y="326" text-anchor="middle" font-size="11" font-weight="500" fill="#64748b">Small messages may appear to work (Eager buffer)</text>
+  <rect x="475" y="66" width="405" height="316" rx="12" fill="#f0fdf4" stroke="#16a34a" stroke-width="2"/>
+  <text x="677" y="92" text-anchor="middle" font-size="12.5" font-weight="700" fill="#16a34a">SAFE FIX: MPI_Sendrecv or Odd/Even Ordering</text>
+  <rect x="505" y="122" width="145" height="56" rx="8" fill="url(#h-blue)" stroke="#2563eb" stroke-width="1.8"/>
+  <text x="577" y="146" text-anchor="middle" font-size="12" font-weight="700" fill="#2563eb">Rank 0 (Even)</text>
+  <text x="577" y="166" text-anchor="middle" font-size="11" font-weight="600" fill="#1e293b">Send -&gt; then Recv</text>
+  <rect x="705" y="122" width="145" height="56" rx="8" fill="url(#h-teal)" stroke="#0d9488" stroke-width="1.8"/>
+  <text x="777" y="146" text-anchor="middle" font-size="12" font-weight="700" fill="#0d9488">Rank 1 (Odd)</text>
+  <text x="777" y="166" text-anchor="middle" font-size="11" font-weight="600" fill="#1e293b">Recv -&gt; then Send</text>
+  <line x1="650" y1="142" x2="702" y2="142" stroke="#16a34a" stroke-width="2" stroke-linecap="round" marker-end="url(#arr)"/>
+  <line x1="705" y1="162" x2="653" y2="162" stroke="#16a34a" stroke-width="2" stroke-linecap="round" marker-end="url(#arr)" stroke-dasharray="5,4"/>
+  <rect x="505" y="212" width="345" height="136" rx="8" fill="#ffffff" stroke="#16a34a" stroke-width="1.5"/>
+  <text x="677" y="244" text-anchor="middle" font-size="12.5" font-weight="700" fill="#16a34a">Best Practice:</text>
+  <text x="677" y="274" text-anchor="middle" font-size="11.5" font-weight="600" fill="#1e293b">Use MPI_Sendrecv() for paired exchanges</text>
+  <text x="677" y="300" text-anchor="middle" font-size="11.5" font-weight="600" fill="#0d9488">or MPI_Isend + MPI_Irecv + MPI_Waitall</text>
+  <text x="677" y="328" text-anchor="middle" font-size="11.5" font-weight="700" fill="#16a34a">Deadlock-free regardless of message size!</text>
+</svg>

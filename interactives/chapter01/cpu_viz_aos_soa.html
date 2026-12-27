@@ -1,0 +1,530 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>CPU Viz: AoS vs SoA Cache-Line Simulator</title>
+<style>
+:root {
+  --bg: #f6f9fb;
+  --panel: #ffffff;
+  --border: #cbd5e1;
+  --border-strong: #94a3b8;
+  --text: #0f172a;
+  --muted: #475569;
+  --pcb: #11694f;
+  --pcb-soft: #ecfdf5;
+  --pcb-border: #6ee7b7;
+  --chip: #1e252d;
+  --chip-mid: #334155;
+  --accent: #0284c7;
+  --accent-soft: #e0f2fe;
+  --warn: #d97706;
+  --warn-soft: #fef3c7;
+  --danger: #dc2626;
+  --danger-soft: #fee2e2;
+  --gold: #eab308;
+  --mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+  --sans: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+}
+* { box-sizing: border-box; margin: 0; padding: 0; }
+body {
+  font-family: var(--sans);
+  background: var(--bg);
+  background-image: radial-gradient(#cbd5e1 1px, transparent 1px);
+  background-size: 18px 18px;
+  color: var(--text);
+  padding: 12px;
+  line-height: 1.4;
+}
+.app {
+  max-width: 1080px;
+  margin: 0 auto;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+.topbar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  background: var(--panel);
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  padding: 10px 14px;
+  box-shadow: 0 2px 8px rgba(15,23,42,0.04);
+}
+.seg {
+  display: inline-flex;
+  background: #f1f5f9;
+  border: 1px solid var(--border);
+  border-radius: 9px;
+  padding: 3px;
+  gap: 3px;
+}
+.seg button {
+  border: none;
+  background: transparent;
+  padding: 6px 12px;
+  border-radius: 7px;
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--muted);
+  cursor: pointer;
+  transition: all 0.15s;
+}
+.seg button.active {
+  background: var(--pcb);
+  color: #ffffff;
+  box-shadow: 0 1px 4px rgba(17,105,79,0.28);
+}
+.seg button.active.bad {
+  background: var(--danger);
+  box-shadow: 0 1px 4px rgba(220,38,38,0.28);
+}
+.controls {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+.btn {
+  border: 1px solid var(--border);
+  background: #ffffff;
+  color: var(--text);
+  border-radius: 8px;
+  padding: 6px 11px;
+  font-size: 12.5px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: all 0.15s;
+}
+.btn:hover { background: #f8fafc; border-color: var(--border-strong); }
+.btn.primary { background: var(--pcb); color: #fff; border-color: var(--pcb); }
+.btn.primary:hover { background: #0d5640; }
+.clock-pill {
+  font-family: var(--mono);
+  font-size: 13px;
+  font-weight: 700;
+  background: #0f172a;
+  color: #38bdf8;
+  padding: 5px 11px;
+  border-radius: 8px;
+  min-width: 104px;
+  text-align: center;
+}
+.metrics {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 8px;
+}
+@media (max-width: 720px) {
+  .metrics { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+.metric {
+  background: var(--panel);
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  padding: 8px 11px;
+}
+.metric .label {
+  font-size: 11px;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  color: var(--muted);
+  font-weight: 600;
+}
+.metric .val {
+  font-family: var(--mono);
+  font-size: 17px;
+  font-weight: 700;
+  margin-top: 2px;
+  color: var(--text);
+}
+.metric .val.good { color: var(--pcb); }
+.metric .val.bad { color: var(--danger); }
+.metric .val.warn { color: var(--warn); }
+.main-grid {
+  display: grid;
+  grid-template-columns: 1.55fr 1fr;
+  gap: 10px;
+}
+@media (max-width: 840px) {
+  .main-grid { grid-template-columns: 1fr; }
+}
+.card {
+  background: var(--panel);
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  padding: 12px;
+  box-shadow: 0 2px 8px rgba(15,23,42,0.04);
+}
+.card-title {
+  font-size: 12px;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  color: var(--muted);
+  margin-bottom: 8px;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+.narration {
+  background: var(--pcb-soft);
+  border: 1px solid var(--pcb-border);
+  border-radius: 10px;
+  padding: 10px 13px;
+  font-size: 13.5px;
+  color: #064e3b;
+  min-height: 48px;
+}
+.narration.bad {
+  background: var(--danger-soft);
+  border-color: #fca5a5;
+  color: #7f1d1d;
+}
+.code-box {
+  font-family: var(--mono);
+  font-size: 12px;
+  line-height: 1.55;
+  background: #0f172a;
+  color: #e2e8f0;
+  border-radius: 9px;
+  padding: 10px;
+  overflow-x: auto;
+}
+.code-line {
+  padding: 1px 6px;
+  border-radius: 4px;
+  white-space: pre;
+}
+.code-line.hl {
+  background: rgba(56, 189, 248, 0.22);
+  border-left: 3px solid #38bdf8;
+  color: #ffffff;
+}
+.code-line.hl-bad {
+  background: rgba(248, 113, 113, 0.25);
+  border-left: 3px solid #f87171;
+  color: #ffffff;
+}
+.legend {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  font-size: 11.5px;
+  color: var(--muted);
+  margin-top: 8px;
+}
+.dot {
+  display: inline-block;
+  width: 9px;
+  height: 9px;
+  border-radius: 50%;
+  margin-right: 4px;
+  vertical-align: middle;
+}
+svg { width: 100%; height: auto; display: block; }
+</style>
+</head>
+<body>
+<div class="app">
+  <div class="topbar">
+    <div class="seg" id="modeSeg">
+      <button data-mode="aos" class="active bad" id="btnAos"></button>
+      <button data-mode="soa" id="btnSoa"></button>
+    </div>
+    <div class="controls">
+      <button class="btn primary" id="btnPlay"></button>
+      <button class="btn" id="btnStep"></button>
+      <button class="btn" id="btnReset"></button>
+      <span class="clock-pill" id="clockEl">0 ns</span>
+    </div>
+  </div>
+
+  <div class="metrics">
+    <div class="metric"><div class="label" id="lblDone"></div><div class="val" id="valDone">0 / 16</div></div>
+    <div class="metric"><div class="label" id="lblMiss"></div><div class="val" id="valMiss">0</div></div>
+    <div class="metric"><div class="label" id="lblUtil"></div><div class="val" id="valUtil">25%</div></div>
+    <div class="metric"><div class="label" id="lblBw"></div><div class="val" id="valBw">0 B</div></div>
+  </div>
+
+  <div class="narration bad" id="narration"></div>
+
+  <div class="main-grid">
+    <div class="card">
+      <div class="card-title"><span id="svgTitle"></span><span id="stepBadge" style="font-family:var(--mono);font-size:11px;"></span></div>
+      <svg id="viz" viewBox="0 0 640 330"></svg>
+      <div class="legend" id="legendEl"></div>
+    </div>
+    <div class="card">
+      <div class="card-title"><span id="codeTitle"></span></div>
+      <div class="code-box" id="codeBox"></div>
+      <div style="margin-top:10px;font-size:12px;color:var(--muted);" id="takeawayBox"></div>
+    </div>
+  </div>
+</div>
+
+<script>
+const isEn = new URLSearchParams(location.search).get('lang') === 'en';
+const T = isEn ? {
+  aos: 'AoS (Array of Structs)',
+  soa: 'SoA (Struct of Arrays)',
+  play: '▶ Play', pause: '⏸ Pause', step: 'Step +1', reset: '↺ Reset',
+  done: 'Masses Summed', miss: 'L1 Cache Misses', util: 'Useful Bytes / Line', bw: 'RAM Traffic',
+  svgTitle: '4 Cores + L1 Cache Lines (64B) ↔ Main RAM',
+  codeTitle: 'C++ Memory Layout & Loop',
+  legend: '<span class="dot" style="background:#eab308"></span>mass (needed) &nbsp; <span class="dot" style="background:#cbd5e1"></span>x, y, z (wasted in AoS) &nbsp; <span class="dot" style="background:#11694f"></span>L1 Hit (1 ns) &nbsp; <span class="dot" style="background:#dc2626"></span>RAM Fetch (60 ns)',
+  aosTake: '<b>Why AoS is slow:</b> Each particle is 32 bytes (x,y,z,m). A 64B cache line holds only 2 particles, so 75% of fetched RAM bandwidth is wasted on x, y, z that the loop never touches.',
+  soaTake: '<b>Why SoA is 4× faster:</b> All 8-byte mass values sit contiguously. One 64B cache line delivers 8 useful masses (100% utilization), cutting RAM fetches and total time by 4×.',
+  initAos: 'AoS layout: 16 particles ({x,y,z,m} × 8B = 32B each). Each 64B cache line carries only 2 useful mass values. Press Play or Step.',
+  initSoa: 'SoA layout: mass[0..15] packed contiguously in 2 cache lines (8 masses per 64B line). Press Play or Step.',
+  aosMiss: (c, line, idx) => `Core ${c} requests p[${idx}].m → L1 MISS! Fetching 64B line ${line} from RAM (+60 ns). Only 2 of 8 doubles are mass (75% wasted).`,
+  aosHit: (c, idx) => `Core ${c} reads p[${idx}].m → L1 HIT (+1 ns)! It was already inside the same 64B cache line.`,
+  soaMiss: (c, line, idx) => `Core ${c} requests mass[${idx}] → L1 MISS! Fetching 64B line ${line} from RAM (+60 ns). All 8 doubles (100%) are useful mass values!`,
+  soaHit: (c, idx) => `Core ${c} reads mass[${idx}] → L1 HIT (+1 ns)! Contiguous SoA layout keeps the next 7 masses hot in L1.`,
+  doneAos: (ns) => `Finished summing 16 masses in ${ns} ns (8 RAM fetches = 512B transferred for 128B of useful data).`,
+  doneSoa: (ns) => `Finished summing 16 masses in ${ns} ns (2 RAM fetches = 128B transferred — 100% useful, ~4× faster!).`,
+} : {
+  aos: 'AoS (Mảng cấu trúc)',
+  soa: 'SoA (Cấu trúc mảng)',
+  play: '▶ Chạy', pause: '⏸ Tạm dừng', step: 'Bước +1', reset: '↺ Đặt lại',
+  done: 'Số hạt đã cộng', miss: 'Lỗi L1 Cache Miss', util: 'Hiệu suất Cache Line', bw: 'Lưu lượng RAM',
+  svgTitle: '4 Nhân CPU + L1 Cache Line (64B) ↔ RAM chính',
+  codeTitle: 'Bố cục bộ nhớ & vòng lặp C++',
+  legend: '<span class="dot" style="background:#eab308"></span>mass (cần đọc) &nbsp; <span class="dot" style="background:#cbd5e1"></span>x, y, z (lãng phí ở AoS) &nbsp; <span class="dot" style="background:#11694f"></span>L1 Hit (1 ns) &nbsp; <span class="dot" style="background:#dc2626"></span>Nạp RAM (60 ns)',
+  aosTake: '<b>Tại sao AoS chậm:</b> Mỗi hạt chiếm 32 byte (x,y,z,m). Một cache line 64B chỉ chứa được 2 hạt → 75% băng thông RAM bị lãng phí để tải x, y, z không hề dùng tới.',
+  soaTake: '<b>Tại sao SoA nhanh gấp 4×:</b> Các giá trị mass xếp liền kề nhau. Một cache line 64B mang về trọn vẹn 8 giá trị mass (100% hữu ích), giảm 4× số lần chờ RAM.',
+  initAos: 'Bố cục AoS: 16 hạt ({x,y,z,m} × 8B = 32B/hạt). Mỗi cache line 64B chỉ chứa 2 giá trị mass. Bấm Chạy hoặc Bước +1 để quan sát.',
+  initSoa: 'Bố cục SoA: mảng mass[0..15] nằm gọn trong 2 cache line 64B (8 giá trị/line). Bấm Chạy hoặc Bước +1 để so sánh.',
+  aosMiss: (c, line, idx) => `Core ${c} đọc p[${idx}].m → L1 MISS! Phải kéo 64B từ RAM (${line}, +60 ns). Chỉ 2/8 ô là mass — lãng phí 75% băng thông.`,
+  aosHit: (c, idx) => `Core ${c} đọc p[${idx}].m → L1 HIT (+1 ns)! Dữ liệu đã nằm sẵn trong cache line vừa tải.`,
+  soaMiss: (c, line, idx) => `Core ${c} đọc mass[${idx}] → L1 MISS! Kéo 64B từ RAM (${line}, +60 ns). Cả 8/8 ô (100%) đều là mass cần tính!`,
+  soaHit: (c, idx) => `Core ${c} đọc mass[${idx}] → L1 HIT (+1 ns)! Dữ liệu liên tiếp giúp 7 phần tử kế tiếp đều trúng L1.`,
+  doneAos: (ns) => `Hoàn tất cộng 16 hạt trong ${ns} ns (8 lần nạp RAM = 512B tải về chỉ để dùng 128B dữ liệu).`,
+  doneSoa: (ns) => `Hoàn tất cộng 16 hạt trong ${ns} ns (chỉ 2 lần nạp RAM = 128B — hiệu suất 100%, nhanh gấp ~4×!).`,
+};
+
+const CODE = {
+  aos: [
+    'struct Particle { double x, y, z, m; }; // 32B',
+    'Particle p[16]; // 8 cache lines (512B)',
+    '// 4 cores sum 4 particles each:',
+    'for (int i = start; i < end; ++i) {',
+    '  sum += p[i].m; // stride 32B -> 25% line used',
+    '}',
+  ],
+  soa: [
+    'struct Particles {',
+    '  double x[16], y[16], z[16], m[16];',
+    '}; // m[0..15] fits in 2 cache lines (128B)',
+    'for (int i = start; i < end; ++i) {',
+    '  sum += p.m[i]; // stride 8B -> 100% line used',
+    '}',
+  ],
+};
+
+let mode = 'aos', stepIdx = 0, timer = null, events = [];
+
+function buildEvents(m) {
+  const ev = [];
+  let ns = 0, misses = 0, done = 0;
+  // 4 cores process in parallel rounds (round r = 0..3)
+  // For clarity we animate 1 round at a time across cores
+  for (let r = 0; r < 4; r++) {
+    if (m === 'aos') {
+      const isMiss = (r % 2 === 0);
+      const dt = isMiss ? 60 : 1;
+      ns += dt;
+      if (isMiss) misses += 4; // 4 cores each fetch a distinct 64B line
+      done += 4;
+      ev.push({
+        round: r, ns, misses, done, bytes: misses * 64,
+        hit: !isMiss,
+        lines: [0,1,2,3].map(c => c*2 + Math.floor(r/2)),
+        activeIdx: [0,1,2,3].map(c => c*4 + r),
+        msg: isMiss
+          ? T.aosMiss('0..3', `0x10${(r/2*4).toString(16)}0..`, `c*4+${r}`)
+          : T.aosHit('0..3', `c*4+${r}`),
+        hlLine: 4
+      });
+    } else {
+      // SoA: m[0..7] is Line 0 (shared by Core 0 & Core 1), m[8..15] is Line 1 (Core 2 & Core 3)
+      const isMiss = (r === 0);
+      const dt = isMiss ? 60 : 1;
+      ns += dt;
+      if (isMiss) misses += 2; // only 2 cache lines fetched total!
+      done += 4;
+      ev.push({
+        round: r, ns, misses, done, bytes: misses * 64,
+        hit: !isMiss,
+        lines: [0, 0, 1, 1],
+        activeIdx: [0,1,2,3].map(c => c*4 + r),
+        msg: isMiss
+          ? T.soaMiss('0..3', '0x1000 & 0x1040', `c*4+0`)
+          : T.soaHit('0..3', `c*4+${r}`),
+        hlLine: 4
+      });
+    }
+  }
+  return ev;
+}
+
+function renderCode(hl) {
+  const lines = CODE[mode];
+  document.getElementById('codeBox').innerHTML = lines.map((l, i) =>
+    `<div class="code-line ${i===hl ? (mode==='aos'?'hl-bad':'hl') : ''}">${l}</div>`
+  ).join('');
+}
+
+function renderSvg(state) {
+  const svg = document.getElementById('viz');
+  const isAos = mode === 'aos';
+  let h = '';
+  // Cores row
+  for (let c = 0; c < 4; c++) {
+    const x = 18 + c * 154;
+    const isHit = state && state.hit;
+    const isMiss = state && !state.hit;
+    const stroke = isMiss ? '#dc2626' : (isHit ? '#11694f' : '#475569');
+    h += `<rect x="${x}" y="12" width="140" height="86" rx="10" fill="#1e252d" stroke="${stroke}" stroke-width="${state?2.5:1.5}"/>`;
+    h += `<text x="${x+12}" y="31" fill="#e2e8f0" font-size="12" font-weight="700">Core ${c}</text>`;
+    const badge = state ? (state.hit ? 'L1 HIT +1ns' : 'MISS +60ns') : 'IDLE';
+    const bFill = state ? (state.hit ? '#11694f' : '#dc2626') : '#334155';
+    h += `<rect x="${x+66}" y="18" width="64" height="17" rx="5" fill="${bFill}"/>`;
+    h += `<text x="${x+98}" y="30" fill="#fff" font-size="9.5" font-weight="700" text-anchor="middle">${badge}</text>`;
+    // L1 cache line inside core (8 slots of 8B)
+    h += `<text x="${x+12}" y="50" fill="#94a3b8" font-size="9.5" font-family="monospace">L1 Line (64B)</text>`;
+    for (let s = 0; s < 8; s++) {
+      const sx = x + 10 + s * 15;
+      let fill = '#334155', lbl = '';
+      if (state) {
+        if (isAos) {
+          const isM = (s === 3 || s === 7);
+          fill = isM ? '#eab308' : '#64748b';
+          lbl = ['x','y','z','m'][s % 4];
+        } else {
+          fill = '#eab308';
+          lbl = 'm';
+        }
+      }
+      h += `<rect x="${sx}" y="56" width="13.5" height="28" rx="3" fill="${fill}"/>`;
+      if (lbl) h += `<text x="${sx+6.7}" y="74" fill="${fill==='#eab308'?'#111':'#e2e8f0'}" font-size="9" font-weight="700" text-anchor="middle" font-family="monospace">${lbl}</text>`;
+    }
+    // Interconnect line down
+    const activeBus = state && !state.hit;
+    h += `<line x1="${x+70}" y1="98" x2="${x+70}" y2="146" stroke="${activeBus?'#dc2626':'#94a3b8'}" stroke-width="${activeBus?3:1.5}" stroke-dasharray="${activeBus?'5 3':'none'}"/>`;
+    if (activeBus) {
+      h += `<circle cx="${x+70}" cy="122" r="5" fill="#dc2626"/>`;
+    }
+  }
+
+  // Interconnect bar
+  h += `<rect x="18" y="146" width="604" height="24" rx="6" fill="#e2e8f0" stroke="#94a3b8"/>`;
+  h += `<text x="320" y="162" fill="#334155" font-size="11" font-weight="700" text-anchor="middle">${isEn ? 'Memory Bus / Interconnect (64-Byte Cache Line Transfers)' : 'Bus Bộ Nhớ (Truyền theo khối Cache Line 64-Byte)'}</text>`;
+
+  // RAM section
+  h += `<rect x="18" y="182" width="604" height="136" rx="10" fill="#ffffff" stroke="#94a3b8" stroke-width="1.4"/>`;
+  h += `<text x="32" y="200" fill="#0f172a" font-size="11.5" font-weight="700">${isEn ? 'Main RAM — 64B Cache Lines' : 'RAM Chính — Các Cache Line 64B'}</text>`;
+
+  const lineCount = isAos ? 8 : 2;
+  const cols = isAos ? 4 : 2;
+  const cellW = isAos ? 138 : 276;
+  for (let l = 0; l < lineCount; l++) {
+    const col = l % cols;
+    const row = Math.floor(l / cols);
+    const lx = 30 + col * (cellW + 10);
+    const ly = 212 + row * 50;
+    const fetched = state && (isAos ? state.lines.includes(l) || l < state.lines[0] : true);
+    const activeNow = state && state.lines.includes(l);
+    h += `<rect x="${lx}" y="${ly}" width="${cellW}" height="40" rx="6" fill="${activeNow?'#fef9c3':'#f8fafc'}" stroke="${activeNow?'#ca8a04':'#cbd5e1'}" stroke-width="${activeNow?2:1}"/>`;
+    h += `<text x="${lx+6}" y="${ly+13}" fill="#475569" font-size="9" font-family="monospace">0x${(0x1000+l*64).toString(16)}</text>`;
+    const slotW = (cellW - 12) / 8;
+    for (let s = 0; s < 8; s++) {
+      const isM = isAos ? (s === 3 || s === 7) : true;
+      const sx = lx + 6 + s * slotW;
+      h += `<rect x="${sx}" y="${ly+18}" width="${slotW-2}" height="17" rx="2.5" fill="${isM?'#eab308':'#cbd5e1'}"/>`;
+      const txt = isAos ? ['x','y','z','m'][s%4] : `m${l*8+s}`;
+      h += `<text x="${sx+(slotW-2)/2}" y="${ly+30}" fill="${isM?'#111':'#475569'}" font-size="8.5" font-weight="700" text-anchor="middle" font-family="monospace">${txt}</text>`;
+    }
+  }
+  if (!isAos) {
+    h += `<text x="30" y="280" fill="#64748b" font-size="11">${isEn ? 'x[0..15], y[0..15], z[0..15] stay untouched in RAM — zero wasted bandwidth!' : 'Các mảng x[0..15], y[0..15], z[0..15] nằm riêng trong RAM — không hề bị kéo vào Cache!'}</text>`;
+  }
+  svg.innerHTML = h;
+}
+
+function render() {
+  const st = stepIdx > 0 ? events[stepIdx - 1] : null;
+  document.getElementById('clockEl').textContent = `${st ? st.ns : 0} ns`;
+  document.getElementById('valDone').textContent = `${st ? st.done : 0} / 16`;
+  document.getElementById('valMiss').textContent = st ? st.misses : 0;
+  document.getElementById('valMiss').className = 'val ' + (mode==='aos' ? 'bad' : 'good');
+  document.getElementById('valUtil').textContent = mode === 'aos' ? '25%' : '100%';
+  document.getElementById('valUtil').className = 'val ' + (mode==='aos' ? 'bad' : 'good');
+  document.getElementById('valBw').textContent = `${st ? st.bytes : 0} B`;
+  document.getElementById('stepBadge').textContent = `Step ${stepIdx}/${events.length}`;
+
+  const nar = document.getElementById('narration');
+  nar.className = 'narration ' + (mode === 'aos' ? 'bad' : '');
+  if (!st) nar.textContent = mode === 'aos' ? T.initAos : T.initSoa;
+  else if (stepIdx === events.length) nar.textContent = mode === 'aos' ? T.doneAos(st.ns) : T.doneSoa(st.ns);
+  else nar.textContent = st.msg;
+
+  renderCode(st ? st.hlLine : -1);
+  renderSvg(st);
+  document.getElementById('takeawayBox').innerHTML = mode === 'aos' ? T.aosTake : T.soaTake;
+}
+
+function stopPlay() {
+  if (timer) { clearInterval(timer); timer = null; }
+  document.getElementById('btnPlay').textContent = T.play;
+}
+
+function setMode(m) {
+  stopPlay();
+  mode = m;
+  stepIdx = 0;
+  events = buildEvents(m);
+  document.querySelectorAll('#modeSeg button').forEach(b => {
+    b.classList.toggle('active', b.dataset.mode === m);
+  });
+  render();
+}
+
+document.getElementById('btnAos').textContent = T.aos;
+document.getElementById('btnSoa').textContent = T.soa;
+document.getElementById('btnPlay').textContent = T.play;
+document.getElementById('btnStep').textContent = T.step;
+document.getElementById('btnReset').textContent = T.reset;
+document.getElementById('lblDone').textContent = T.done;
+document.getElementById('lblMiss').textContent = T.miss;
+document.getElementById('lblUtil').textContent = T.util;
+document.getElementById('lblBw').textContent = T.bw;
+document.getElementById('svgTitle').textContent = T.svgTitle;
+document.getElementById('codeTitle').textContent = T.codeTitle;
+document.getElementById('legendEl').innerHTML = T.legend;
+
+document.querySelectorAll('#modeSeg button').forEach(b => b.onclick = () => setMode(b.dataset.mode));
+document.getElementById('btnStep').onclick = () => {
+  stopPlay();
+  if (stepIdx < events.length) { stepIdx++; render(); }
+};
+document.getElementById('btnReset').onclick = () => { stopPlay(); stepIdx = 0; render(); };
+document.getElementById('btnPlay').onclick = () => {
+  if (timer) { stopPlay(); return; }
+  if (stepIdx >= events.length) stepIdx = 0;
+  document.getElementById('btnPlay').textContent = T.pause;
+  timer = setInterval(() => {
+    if (stepIdx < events.length) { stepIdx++; render(); }
+    else stopPlay();
+  }, 1100);
+};
+
+setMode('aos');
+</script>
+</body>
+</html>

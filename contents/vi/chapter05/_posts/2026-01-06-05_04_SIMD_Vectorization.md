@@ -41,6 +41,9 @@ void saxpy(int n, float a, const float* __restrict x, float* __restrict y) {
 
 Trên 1 nhân CPU hỗ trợ AVX2 + FMA, một phép tích vô hướng `float` ($N = 10^6$ nằm trong L2/L3 cache) chạy bản scalar mất $1{,}4\text{ ms}$; bật SIMD AVX2 giảm còn $0{,}21\text{ ms}$ (**nhanh hơn $6{,}7\times$ trên cùng 1 nhân duy nhất**!).
 
+
+{% include interactive-frame.html path="interactives/chapter05/cpu_viz_simd_lanes.html" title="Mô phỏng CPU Viz: Vô hướng (Scalar) vs SIMD AVX2 (8 làn FMA)" description="So sánh số lệnh thực thi và độ phủ 8 làn thanh ghi vector YMM 256-bit khi chạy vòng lặp SAXPY vô hướng so với AVX2 SIMD." height="600px" %}
+
 ## Bài tập tự kiểm tra
 
 1. Vì sao nếu không có `__restrict`, trình biên dịch thường từ chối tự động vector hóa hàm `void add(float* c, float* a, float* b, int n)`?

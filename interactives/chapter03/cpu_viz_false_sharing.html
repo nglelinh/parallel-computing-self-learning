@@ -1,0 +1,512 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>CPU Viz: False Sharing &amp; MESI Ping-Pong Simulator</title>
+<style>
+:root {
+  --bg: #f6f9fb;
+  --panel: #ffffff;
+  --border: #cbd5e1;
+  --border-strong: #94a3b8;
+  --text: #0f172a;
+  --muted: #475569;
+  --pcb: #11694f;
+  --pcb-soft: #ecfdf5;
+  --pcb-border: #6ee7b7;
+  --chip: #1e252d;
+  --chip-mid: #334155;
+  --accent: #0284c7;
+  --accent-soft: #e0f2fe;
+  --warn: #d97706;
+  --warn-soft: #fef3c7;
+  --danger: #dc2626;
+  --danger-soft: #fee2e2;
+  --gold: #eab308;
+  --mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+  --sans: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+}
+* { box-sizing: border-box; margin: 0; padding: 0; }
+body {
+  font-family: var(--sans);
+  background: var(--bg);
+  background-image: radial-gradient(#cbd5e1 1px, transparent 1px);
+  background-size: 18px 18px;
+  color: var(--text);
+  padding: 12px;
+  line-height: 1.4;
+}
+.app {
+  max-width: 1080px;
+  margin: 0 auto;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+.topbar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  background: var(--panel);
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  padding: 10px 14px;
+  box-shadow: 0 2px 8px rgba(15,23,42,0.04);
+}
+.seg {
+  display: inline-flex;
+  background: #f1f5f9;
+  border: 1px solid var(--border);
+  border-radius: 9px;
+  padding: 3px;
+  gap: 3px;
+}
+.seg button {
+  border: none;
+  background: transparent;
+  padding: 6px 12px;
+  border-radius: 7px;
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--muted);
+  cursor: pointer;
+  transition: all 0.15s;
+}
+.seg button.active {
+  background: var(--pcb);
+  color: #ffffff;
+  box-shadow: 0 1px 4px rgba(17,105,79,0.28);
+}
+.seg button.active.bad {
+  background: var(--danger);
+  box-shadow: 0 1px 4px rgba(220,38,38,0.28);
+}
+.controls {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+.btn {
+  border: 1px solid var(--border);
+  background: #ffffff;
+  color: var(--text);
+  border-radius: 8px;
+  padding: 6px 11px;
+  font-size: 12.5px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: all 0.15s;
+}
+.btn:hover { background: #f8fafc; border-color: var(--border-strong); }
+.btn.primary { background: var(--pcb); color: #fff; border-color: var(--pcb); }
+.btn.primary:hover { background: #0d5640; }
+.clock-pill {
+  font-family: var(--mono);
+  font-size: 13px;
+  font-weight: 700;
+  background: #0f172a;
+  color: #38bdf8;
+  padding: 5px 11px;
+  border-radius: 8px;
+  min-width: 104px;
+  text-align: center;
+}
+.metrics {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 8px;
+}
+@media (max-width: 720px) {
+  .metrics { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+.metric {
+  background: var(--panel);
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  padding: 8px 11px;
+}
+.metric .label {
+  font-size: 11px;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  color: var(--muted);
+  font-weight: 600;
+}
+.metric .val {
+  font-family: var(--mono);
+  font-size: 17px;
+  font-weight: 700;
+  margin-top: 2px;
+  color: var(--text);
+}
+.metric .val.good { color: var(--pcb); }
+.metric .val.bad { color: var(--danger); }
+.metric .val.warn { color: var(--warn); }
+.main-grid {
+  display: grid;
+  grid-template-columns: 1.55fr 1fr;
+  gap: 10px;
+}
+@media (max-width: 840px) {
+  .main-grid { grid-template-columns: 1fr; }
+}
+.card {
+  background: var(--panel);
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  padding: 12px;
+  box-shadow: 0 2px 8px rgba(15,23,42,0.04);
+}
+.card-title {
+  font-size: 12px;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  color: var(--muted);
+  margin-bottom: 8px;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+.narration {
+  background: var(--pcb-soft);
+  border: 1px solid var(--pcb-border);
+  border-radius: 10px;
+  padding: 10px 13px;
+  font-size: 13.5px;
+  color: #064e3b;
+  min-height: 48px;
+}
+.narration.bad {
+  background: var(--danger-soft);
+  border-color: #fca5a5;
+  color: #7f1d1d;
+}
+.code-box {
+  font-family: var(--mono);
+  font-size: 12px;
+  line-height: 1.55;
+  background: #0f172a;
+  color: #e2e8f0;
+  border-radius: 9px;
+  padding: 10px;
+  overflow-x: auto;
+}
+.code-line {
+  padding: 1px 6px;
+  border-radius: 4px;
+  white-space: pre;
+}
+.code-line.hl {
+  background: rgba(56, 189, 248, 0.22);
+  border-left: 3px solid #38bdf8;
+  color: #ffffff;
+}
+.code-line.hl-bad {
+  background: rgba(248, 113, 113, 0.25);
+  border-left: 3px solid #f87171;
+  color: #ffffff;
+}
+.legend {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  font-size: 11.5px;
+  color: var(--muted);
+  margin-top: 8px;
+}
+.dot {
+  display: inline-block;
+  width: 9px;
+  height: 9px;
+  border-radius: 50%;
+  margin-right: 4px;
+  vertical-align: middle;
+}
+svg { width: 100%; height: auto; display: block; }
+</style>
+</head>
+<body>
+<div class="app">
+  <div class="topbar">
+    <div class="seg" id="modeSeg">
+      <button data-mode="packed" class="active bad" id="btnPacked"></button>
+      <button data-mode="padded" id="btnPadded"></button>
+    </div>
+    <div class="controls">
+      <button class="btn primary" id="btnPlay"></button>
+      <button class="btn" id="btnStep"></button>
+      <button class="btn" id="btnReset"></button>
+      <span class="clock-pill" id="clockEl">0 ns</span>
+    </div>
+  </div>
+
+  <div class="metrics">
+    <div class="metric"><div class="label" id="lblOps"></div><div class="val" id="valOps">0 / 16</div></div>
+    <div class="metric"><div class="label" id="lblInv"></div><div class="val" id="valInv">0</div></div>
+    <div class="metric"><div class="label" id="lblLat"></div><div class="val" id="valLat">0 ns</div></div>
+    <div class="metric"><div class="label" id="lblSpeed"></div><div class="val" id="valSpeed">1.0×</div></div>
+  </div>
+
+  <div class="narration bad" id="narration"></div>
+
+  <div class="main-grid">
+    <div class="card">
+      <div class="card-title"><span id="svgTitle"></span><span id="stepBadge" style="font-family:var(--mono);font-size:11px;"></span></div>
+      <svg id="viz" viewBox="0 0 640 320"></svg>
+      <div class="legend" id="legendEl"></div>
+    </div>
+    <div class="card">
+      <div class="card-title"><span id="codeTitle"></span></div>
+      <div class="code-box" id="codeBox"></div>
+      <div style="margin-top:10px;font-size:12px;color:var(--muted);" id="takeawayBox"></div>
+    </div>
+  </div>
+</div>
+
+<script>
+const isEn = new URLSearchParams(location.search).get('lang') === 'en';
+const T = isEn ? {
+  packed: 'Packed (False Sharing)',
+  padded: 'Padded alignas(64)',
+  play: '▶ Play', pause: '⏸ Pause', step: 'Step +1', reset: '↺ Reset',
+  ops: 'Counter Increments', inv: 'MESI Invalidations', lat: 'Avg Latency / Op', speed: 'Throughput vs Packed',
+  svgTitle: '4 Cores (L1 MESI State) ↔ Coherence Ring Bus ↔ RAM',
+  codeTitle: 'C++ Counter Struct',
+  legend: '<span class="dot" style="background:#11694f"></span>M (Modified — Exclusive write) &nbsp; <span class="dot" style="background:#dc2626"></span>I (Invalid — Stalled!) &nbsp; <span class="dot" style="background:#d97706"></span>RFO Coherence Bounce (~45 ns)',
+  packedTake: '<b>False Sharing trap:</b> Four threads write to 4 independent counters, but all 4 sit in cache line 0x1000. Every write broadcasts an RFO (Request For Ownership) that invalidates the other cores!',
+  paddedTake: '<b>Fix with alignas(64):</b> Each counter occupies its own 64B cache line (0x1000..0x10C0). All 4 cores stay in Modified (M) state permanently — ~1.5 ns L1 hits and 0 invalidations!',
+  initPacked: 'Packed: c[0], c[1], c[2], c[3] share ONE 64B cache line (0x1000). Watch MESI ping-pong serialize all 4 cores.',
+  initPadded: 'Padded: Each counter sits on its own 64B cache line. All 4 cores increment in parallel with zero coherence traffic.',
+  packedStep: (c, prev, v) => `Core ${c} increments c[${c}]→${v}. Because 0x1000 is in Core ${prev}'s L1 (M), Core ${c} sends RFO over the bus (+45 ns), invalidating Core ${prev} (M→I)!`,
+  paddedStep: (r) => `Round ${r+1}: All 4 cores increment c[0]..c[3] simultaneously in L1 (+2 ns each) on private lines 0x1000..0x10C0 — ZERO invalidations!`,
+  donePacked: (ns, inv) => `Completed 16 increments in ${ns} ns with ${inv} coherence invalidations — serialized by False Sharing!`,
+  donePadded: (ns) => `Completed 16 increments in ${ns} ns with 0 invalidations — ~20× faster than Packed!`,
+} : {
+  packed: 'Gói sát nhau (False Sharing)',
+  padded: 'Đệm alignas(64)',
+  play: '▶ Chạy', pause: '⏸ Tạm dừng', step: 'Bước +1', reset: '↺ Đặt lại',
+  ops: 'Số phép cộng biến đếm', inv: 'Số lần hủy MESI (Inv)', lat: 'Độ trễ TB / phép cộng', speed: 'Tốc độ so với Packed',
+  svgTitle: '4 Nhân CPU (Trạng thái MESI L1) ↔ Bus Đồng Bộ ↔ RAM',
+  codeTitle: 'Cấu trúc biến đếm C++',
+  legend: '<span class="dot" style="background:#11694f"></span>M (Modified — Độc quyền ghi) &nbsp; <span class="dot" style="background:#dc2626"></span>I (Invalid — Bị hủy, phải chờ!) &nbsp; <span class="dot" style="background:#d97706"></span>Gói RFO giành Cache Line (~45 ns)',
+  packedTake: '<b>Bẫy False Sharing:</b> 4 luồng tăng 4 biến độc lập, nhưng cả 4 biến lại nằm chung cache line 0x1000. Mỗi lần ghi buộc phần cứng phát RFO hủy cache của nhân khác!',
+  paddedTake: '<b>Khắc phục bằng alignas(64):</b> Mỗi biến đếm nằm trên 1 cache line 64B riêng (0x1000..0x10C0). Cả 4 nhân giữ trạng thái M vĩnh viễn — chỉ ~1.5 ns/lần, 0 xung đột!',
+  initPacked: 'Packed: c[0], c[1], c[2], c[3] nằm chung 1 cache line 64B (0x1000). Quan sát hiệu ứng ping-pong MESI làm tuần tự hóa 4 nhân.',
+  initPadded: 'Padded: Mỗi biến đếm nằm ở 1 cache line riêng biệt. Cả 4 nhân chạy song song tuyệt đối không qua bus đồng bộ.',
+  packedStep: (c, prev, v) => `Core ${c} tăng c[${c}]→${v}. Vì line 0x1000 đang ở trạng thái M trên Core ${prev}, Core ${c} phải gửi RFO qua bus (+45 ns) và hủy line của Core ${prev} (M→I)!`,
+  paddedStep: (r) => `Lượt ${r+1}: Cả 4 nhân đồng thời tăng c[0]..c[3] ngay tại L1 (+2 ns) trên 4 cache line riêng — KHÔNG phát sinh gói hủy MESI!`,
+  donePacked: (ns, inv) => `Hoàn tất 16 phép cộng trong ${ns} ns với ${inv} lần hủy MESI — 4 nhân bị ép chạy tuần tự vì False Sharing!`,
+  donePadded: (ns) => `Hoàn tất 16 phép cộng trong ${ns} ns với 0 lần hủy MESI — nhanh hơn ~20× so với Packed!`,
+};
+
+const CODE = {
+  packed: [
+    'struct Counters {',
+    '  long c[4]; // 32 bytes -> SAME 64B cache line!',
+    '};',
+    '// Thread tid on Core tid:',
+    'for (int i = 0; i < 4; ++i)',
+    '  counters.c[tid]++; // RFO ping-pong (~45 ns)!',
+  ],
+  padded: [
+    'struct alignas(64) PaddedCounter {',
+    '  long val; // Own 64B cache line!',
+    '};',
+    'PaddedCounter counters[4]; // 0x1000..0x10C0',
+    'for (int i = 0; i < 4; ++i)',
+    '  counters[tid].val++; // L1 hit (~2 ns)!',
+  ],
+};
+
+let mode = 'packed', stepIdx = 0, timer = null, events = [];
+
+function buildEvents(m) {
+  const ev = [];
+  let ns = 0, inv = 0, ops = 0;
+  let vals = [0,0,0,0];
+  if (m === 'packed') {
+    let owner = -1;
+    for (let r = 0; r < 4; r++) {
+      for (let c = 0; c < 4; c++) {
+        const prev = owner;
+        ns += (owner === -1 ? 60 : 45);
+        if (owner !== -1) inv++;
+        owner = c;
+        ops++;
+        vals = [...vals];
+        vals[c]++;
+        const states = [0,1,2,3].map(k => k === c ? 'M' : (ops > k ? 'I' : '-'));
+        ev.push({
+          ns, inv, ops, vals, states, activeCore: c, fromCore: prev,
+          msg: prev === -1
+            ? (isEn ? `Core 0 fetches line 0x1000 from RAM (+60 ns) in M state and increments c[0]→1.`
+                    : `Core 0 nạp cache line 0x1000 từ RAM (+60 ns) ở trạng thái M và tăng c[0]→1.`)
+            : T.packedStep(c, prev, vals[c]),
+          hlLine: 5
+        });
+      }
+    }
+  } else {
+    // Round 0: cold miss fetch 60ns in parallel, then +2ns L1 hits
+    for (let r = 0; r < 4; r++) {
+      ns += (r === 0 ? 60 : 2);
+      ops += 4;
+      vals = vals.map(v => v + 1);
+      ev.push({
+        ns, inv: 0, ops, vals: [...vals], states: ['M','M','M','M'],
+        activeCore: -1, fromCore: -1, cold: r === 0,
+        msg: r === 0
+          ? (isEn ? `Cold start: All 4 cores fetch their OWN 64B cache lines (0x1000..0x10C0) in parallel (+60 ns) and enter M state.`
+                  : `Khởi tạo: Cả 4 nhân đồng thời nạp 4 cache line riêng (0x1000..0x10C0, +60 ns) và vào trạng thái M.`)
+          : T.paddedStep(r),
+        hlLine: 5
+      });
+    }
+  }
+  return ev;
+}
+
+function renderSvg(st) {
+  const svg = document.getElementById('viz');
+  const isPacked = mode === 'packed';
+  let h = '';
+  for (let c = 0; c < 4; c++) {
+    const x = 18 + c * 154;
+    const state = st ? st.states[c] : '-';
+    const isActive = st && (st.activeCore === c || st.activeCore === -1);
+    const border = state === 'M' ? '#11694f' : (state === 'I' ? '#dc2626' : '#475569');
+    h += `<rect x="${x}" y="12" width="140" height="96" rx="10" fill="#1e252d" stroke="${border}" stroke-width="${isActive?2.8:1.5}"/>`;
+    h += `<text x="${x+12}" y="31" fill="#e2e8f0" font-size="12" font-weight="700">Core ${c}</text>`;
+    const bFill = state === 'M' ? '#11694f' : (state === 'I' ? '#dc2626' : '#475569');
+    h += `<rect x="${x+94}" y="17" width="34" height="19" rx="5" fill="${bFill}"/>`;
+    h += `<text x="${x+111}" y="30" fill="#fff" font-size="11" font-weight="700" text-anchor="middle" font-family="monospace">${state}</text>`;
+
+    const addr = isPacked ? '0x1000' : `0x${(0x1000 + c*64).toString(16)}`;
+    h += `<text x="${x+12}" y="50" fill="#94a3b8" font-size="9.5" font-family="monospace">L1: ${addr}</text>`;
+    // Show counter slots inside L1
+    if (isPacked) {
+      for (let k = 0; k < 4; k++) {
+        const sx = x + 10 + k * 30;
+        const fill = state === 'I' ? '#7f1d1d' : (k === c && state === 'M' ? '#eab308' : '#334155');
+        h += `<rect x="${sx}" y="58" width="27" height="36" rx="4" fill="${fill}"/>`;
+        h += `<text x="${sx+13.5}" y="71" fill="${fill==='#eab308'?'#111':'#cbd5e1'}" font-size="8.5" text-anchor="middle" font-family="monospace">c[${k}]</text>`;
+        h += `<text x="${sx+13.5}" y="87" fill="${fill==='#eab308'?'#111':'#fff'}" font-size="11" font-weight="700" text-anchor="middle" font-family="monospace">${st?st.vals[k]:0}</text>`;
+      }
+    } else {
+      h += `<rect x="${x+10}" y="58" width="120" height="36" rx="4" fill="${state==='M'?'#eab308':'#334155'}"/>`;
+      h += `<text x="${x+70}" y="72" fill="${state==='M'?'#111':'#cbd5e1'}" font-size="9" text-anchor="middle" font-family="monospace">c[${c}] + 56B pad</text>`;
+      h += `<text x="${x+70}" y="88" fill="${state==='M'?'#111':'#fff'}" font-size="12" font-weight="700" text-anchor="middle" font-family="monospace">${st?st.vals[c]:0}</text>`;
+    }
+
+    // Bus drop line
+    const bounce = st && isPacked && (st.activeCore === c || st.fromCore === c);
+    h += `<line x1="${x+70}" y1="108" x2="${x+70}" y2="156" stroke="${bounce?'#d97706':'#94a3b8'}" stroke-width="${bounce?3:1.5}" stroke-dasharray="${bounce?'5 3':'none'}"/>`;
+  }
+
+  // Ring bus
+  const busHot = st && isPacked && st.fromCore >= 0;
+  h += `<rect x="18" y="156" width="604" height="28" rx="7" fill="${busHot?'#fef3c7':'#e2e8f0'}" stroke="${busHot?'#d97706':'#94a3b8'}" stroke-width="${busHot?2:1}"/>`;
+  h += `<text x="320" y="174" fill="${busHot?'#92400e':'#334155'}" font-size="11.5" font-weight="700" text-anchor="middle">${
+    busHot
+      ? (isEn ? `⚡ MESI RFO / Invalidate: Core ${st.fromCore} (M→I) ──▶ Core ${st.activeCore} (M)  [+45 ns]`
+              : `⚡ Gói MESI RFO / Hủy: Core ${st.fromCore} (M→I) ──▶ Core ${st.activeCore} (M)  [+45 ns]`)
+      : (isEn ? 'Cache Coherence Interconnect (Idle — Zero Bounce)' : 'Bus Đồng Bộ Cache (Nhàn rỗi — Không xung đột)')
+  }</text>`;
+
+  // RAM visualization
+  h += `<rect x="18" y="198" width="604" height="108" rx="10" fill="#ffffff" stroke="#94a3b8" stroke-width="1.4"/>`;
+  h += `<text x="32" y="218" fill="#0f172a" font-size="11.5" font-weight="700">${isEn ? 'Memory Layout in RAM (64-Byte Cache Lines)' : 'Bố cục trong RAM (Các Cache Line 64-Byte)'}</text>`;
+  if (isPacked) {
+    h += `<rect x="32" y="232" width="576" height="58" rx="8" fill="#fee2e2" stroke="#dc2626" stroke-width="1.8"/>`;
+    h += `<text x="44" y="249" fill="#991b1b" font-size="10.5" font-weight="700" font-family="monospace">0x1000 (SINGLE 64B LINE — SHARED BY ALL 4 CORES!)</text>`;
+    for (let k = 0; k < 4; k++) {
+      const bx = 44 + k * 138;
+      h += `<rect x="${bx}" y="256" width="128" height="26" rx="4" fill="#eab308"/>`;
+      h += `<text x="${bx+64}" y="273" fill="#111" font-size="11" font-weight="700" text-anchor="middle" font-family="monospace">c[${k}] = ${st?st.vals[k]:0}</text>`;
+    }
+  } else {
+    for (let k = 0; k < 4; k++) {
+      const bx = 32 + k * 146;
+      h += `<rect x="${bx}" y="232" width="138" height="58" rx="8" fill="#ecfdf5" stroke="#11694f" stroke-width="1.6"/>`;
+      h += `<text x="${bx+8}" y="249" fill="#065f46" font-size="9.5" font-weight="700" font-family="monospace">0x${(0x1000+k*64).toString(16)} (64B)</text>`;
+      h += `<rect x="${bx+8}" y="256" width="122" height="26" rx="4" fill="#eab308"/>`;
+      h += `<text x="${bx+69}" y="273" fill="#111" font-size="11" font-weight="700" text-anchor="middle" font-family="monospace">c[${k}] = ${st?st.vals[k]:0}</text>`;
+    }
+  }
+  svg.innerHTML = h;
+}
+
+function render() {
+  const st = stepIdx > 0 ? events[stepIdx - 1] : null;
+  document.getElementById('clockEl').textContent = `${st ? st.ns : 0} ns`;
+  document.getElementById('valOps').textContent = `${st ? st.ops : 0} / 16`;
+  document.getElementById('valInv').textContent = st ? st.inv : 0;
+  document.getElementById('valInv').className = 'val ' + (mode==='packed' ? 'bad' : 'good');
+  const avg = st ? (st.ns / st.ops).toFixed(1) : '0.0';
+  document.getElementById('valLat').textContent = `${avg} ns`;
+  document.getElementById('valSpeed').textContent = mode === 'packed' ? '1.0×' : (st ? `${(735 / Math.max(st.ns, 1)).toFixed(1)}×` : '11.1×');
+  document.getElementById('valSpeed').className = 'val ' + (mode==='packed' ? 'bad' : 'good');
+  document.getElementById('stepBadge').textContent = `Step ${stepIdx}/${events.length}`;
+
+  const nar = document.getElementById('narration');
+  nar.className = 'narration ' + (mode === 'packed' ? 'bad' : '');
+  if (!st) nar.textContent = mode === 'packed' ? T.initPacked : T.initPadded;
+  else if (stepIdx === events.length) nar.textContent = mode === 'packed' ? T.donePacked(st.ns, st.inv) : T.donePadded(st.ns);
+  else nar.textContent = st.msg;
+
+  document.getElementById('codeBox').innerHTML = CODE[mode].map((l, i) =>
+    `<div class="code-line ${st && i===st.hlLine ? (mode==='packed'?'hl-bad':'hl') : ''}">${l}</div>`
+  ).join('');
+  renderSvg(st);
+  document.getElementById('takeawayBox').innerHTML = mode === 'packed' ? T.packedTake : T.paddedTake;
+}
+
+function stopPlay() {
+  if (timer) { clearInterval(timer); timer = null; }
+  document.getElementById('btnPlay').textContent = T.play;
+}
+
+function setMode(m) {
+  stopPlay();
+  mode = m;
+  stepIdx = 0;
+  events = buildEvents(m);
+  document.querySelectorAll('#modeSeg button').forEach(b => b.classList.toggle('active', b.dataset.mode === m));
+  render();
+}
+
+document.getElementById('btnPacked').textContent = T.packed;
+document.getElementById('btnPadded').textContent = T.padded;
+document.getElementById('btnPlay').textContent = T.play;
+document.getElementById('btnStep').textContent = T.step;
+document.getElementById('btnReset').textContent = T.reset;
+document.getElementById('lblOps').textContent = T.ops;
+document.getElementById('lblInv').textContent = T.inv;
+document.getElementById('lblLat').textContent = T.lat;
+document.getElementById('lblSpeed').textContent = T.speed;
+document.getElementById('svgTitle').textContent = T.svgTitle;
+document.getElementById('codeTitle').textContent = T.codeTitle;
+document.getElementById('legendEl').innerHTML = T.legend;
+
+document.querySelectorAll('#modeSeg button').forEach(b => b.onclick = () => setMode(b.dataset.mode));
+document.getElementById('btnStep').onclick = () => { stopPlay(); if (stepIdx < events.length) { stepIdx++; render(); } };
+document.getElementById('btnReset').onclick = () => { stopPlay(); stepIdx = 0; render(); };
+document.getElementById('btnPlay').onclick = () => {
+  if (timer) { stopPlay(); return; }
+  if (stepIdx >= events.length) stepIdx = 0;
+  document.getElementById('btnPlay').textContent = T.pause;
+  timer = setInterval(() => {
+    if (stepIdx < events.length) { stepIdx++; render(); }
+    else stopPlay();
+  }, mode === 'packed' ? 750 : 1050);
+};
+
+setMode('packed');
+</script>
+</body>
+</html>

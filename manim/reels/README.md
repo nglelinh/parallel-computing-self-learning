@@ -1,6 +1,6 @@
 # Manim 9:16 Reels — Parallel Computing
 
-All reels are rendered at **1080×1920** (30 fps, H.264 `yuv420p`, `+faststart`, silent first release) into `public/videos/reels/` with companion Vietnamese narration scripts (`vo_scripts_*.py`).
+All reels are rendered at **1080×1920** (30 fps, H.264 `yuv420p`, `+faststart`, Vietnamese Gemini TTS voiceover (AAC 128k, loudnorm -16 LUFS)) into `public/videos/reels/` with companion Vietnamese narration scripts (`vo_scripts_*.py`).
 
 | Reel MP4 | Scene Script | VO Script | Target Lesson |
 | :--- | :--- | :--- | :--- |

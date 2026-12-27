@@ -10,35 +10,29 @@ lesson_type: required
 excerpt: "Why one overloaded core stalls all others and how dynamic queues and Work Stealing fix it."
 ---
 
-In Mandelbrot rendering or primality testing on $[1, N]$, per-item cost varies by orders of magnitude. Static index slicing lets 3 cores finish in $0.2\text{ s}$ and sit idle while core 4 grinds for $3.8\text{ s}$. **Parallel runtime is always dictated by the slowest worker: $T_P = \max_i T_i$.**
+## Load Balancing and the Straggler Problem
 
-## Core Idea of the Solution
-
-**Core solution ideas:**
-
-- **Fine-grained Dynamic Scheduling:** Slice work into small chunks in a shared queue so idle workers grab the next chunk (trade-off: central queue lock contention at high $P$).
-- **Work Stealing:** Give each worker a private deque—push/pop locally at the bottom (lock-free, cache-friendly); only idle workers steal large chunks from the top of a busy peer's deque.
+In synchronized parallel programs, total runtime is dictated by the slowest worker: $T_{\text{total}} = \max_i T_i$.
 
 ![Static assignment imbalance versus dynamic scheduling and Work Stealing]({{ site.baseurl }}/public/images/diagrams/svg/02_04_load_balancing.svg)
-*Static assignment imbalance versus dynamic scheduling and Work Stealing*
 
-<div class="textbook-definition" markdown="1">
-**Load Imbalance Factor.** With per-core times $T_i$ and mean $\bar{T} = \frac{1}{P}\sum_{i=1}^P T_i$, imbalance is $\lambda = \frac{\max_i T_i}{\bar{T}} \ge 1$ ($\lambda = 1$ is ideal).
-</div>
+## Four Scheduling Strategies
 
-## Concrete Numbers Walkthrough
+| Strategy | Mechanism | Overhead | Best Fit |
+|---|---|---|---|
+| **Static (Block)** | Equal $N/p$ contiguous slices up front | Zero (best cache locality) | Uniform iterations (SAXPY, elementwise ops) |
+| **Static Cyclic / Guided** | Round-robin or exponentially shrinking chunks | Very low | Predictable triangular workloads (Gaussian elimination) |
+| **Dynamic** | Shared work queue handing out chunks on demand | Medium–High | Unpredictable workloads (Mandelbrot, Ray Tracing) |
+| **Work Stealing** | Per-core deque: local LIFO pop, remote FIFO steal | Near-zero when busy | Recursive tasks, trees, graphs (OpenMP Tasks, TBB, Cilk) |
 
-Four cores taking $1.0, 1.2, 1.4, 4.4\text{ s}$ have $\bar{T} = 2.0\text{ s}$ yet finish in $4.4\text{ s}$ ($\lambda = 2.2$, wasting over $54\%$ of compute capacity).
+## Exercises
 
-## Self-Check Exercises
+1. **Triangular loop imbalance**: In `for i=0..N-1: for j=0..i-1`, how much more work does thread 3 get than thread 0 under default 4-thread static block scheduling, and how do you fix it?
+   <details><summary>Suggested solution</summary>
+   Thread 3 gets ~7× more work than thread 0. Switch to `schedule(static, 16)` (block-cyclic) or `schedule(guided)`.
+   </details>
 
-1. Why is `chunk = 1` bad for a 10-million-iteration trivial loop?
-2. In Work Stealing, why do thieves steal from the *top* (older/larger tasks) while owners pop from the *bottom*?
-
-<details markdown="1">
-<summary><strong>Solution Hints</strong></summary>
-
-1. Queue synchronization overhead dwarfs the tiny per-iteration work.
-2. It minimizes contention, gives thieves large subtrees (fewer steals), and preserves cache locality for the owner.
-
-</details>
+2. **Dynamic chunk sizing**: Explain the trade-off between `chunk = 1` and `chunk = N/p`.
+   <details><summary>Suggested solution</summary>
+   `chunk = 1` maximizes balance but creates severe queue contention and false sharing; `chunk = N/p` degenerates to static. Aim for chunks taking tens of microseconds each.
+   </details>

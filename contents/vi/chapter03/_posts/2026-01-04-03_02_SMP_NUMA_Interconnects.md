@@ -10,38 +10,39 @@ lesson_type: required
 excerpt: "Tại sao trên máy chủ 2 socket, khởi tạo mảng trên 1 luồng lại làm nửa còn lại chạy chậm hẳn."
 ---
 
-Trên máy tính cá nhân 1 CPU, mọi nhân cách RAM một khoảng thời gian như nhau (**SMP/UMA**). Nhưng trên máy chủ 2–4 socket (64–256 nhân), không thể nối tất cả vào một bộ điều khiển RAM duy nhất mà không tắc nghẽn. Phần cứng gắn RAM trực tiếp vào từng socket (**NUMA**): đọc RAM cục bộ tốn ~70 ns, còn đọc xuyên sang RAM của socket bên cạnh tốn ~130–200 ns và nghẽn đường liên kết UPI/xGMI.
+## Từ SMP đến NUMA: Khi không phải mọi byte RAM đều cách đều nhau
 
-## Ý tưởng cốt lõi của lời giải
-
-**Ý tưởng giải quyết (Chính sách First-Touch):** Hệ điều hành Linux cấp phát trang bộ nhớ vật lý trên socket của **luồng đầu tiên chạm (ghi) vào trang đó**. Vì vậy, đừng khởi tạo mảng bằng vòng lặp tuần tự trên luồng 0 rồi mới chạy song song — hãy **khởi tạo mảng bằng chính vòng lặp `#pragma omp parallel for` cùng lịch chia** với vòng lặp tính toán!
+Trên máy tính cá nhân 1 Socket CPU (**SMP — Symmetric Multiprocessing**), mọi nhân đều truy cập RAM qua cùng một bộ điều khiển bộ nhớ với độ trễ như nhau. Nhưng trên máy chủ đa Socket (2–8 CPU Intel Xeon / AMD EPYC với 128–384 nhân), không thể dồn tất cả qua một bus chung. Kiến trúc **NUMA (Non-Uniform Memory Access)** gắn các thanh RAM trực tiếp vào từng Socket và nối các Socket bằng liên kết tốc độ cao (Intel UPI / AMD Infinity Fabric).
 
 ![So sánh SMP (truy cập đồng đều) và NUMA (RAM gắn theo từng Socket)]({{ site.baseurl }}/public/images/diagrams/svg/03_02_smp_vs_numa.svg)
-*So sánh SMP (truy cập đồng đều) và NUMA (RAM gắn theo từng Socket)*
 
-<div class="textbook-statement" markdown="1">
-**Quy tắc First-Touch trên máy NUMA.** Luồng nào ghi vào trang bộ nhớ đầu tiên, trang đó nằm tại RAM cục bộ của socket chứa luồng ấy. Khởi tạo song song giúp tăng băng thông thực tế gần gấp đôi trên máy chủ 2 socket!
-</div>
+| Loại truy cập trên máy chủ 2-Socket | Độ trễ điển hình | Băng thông khả dụng |
+|---|---|---|
+| **Local RAM** (nhân trên Socket 0 đọc RAM Socket 0) | ~70–90 ns | 100% (tối đa mỗi kênh DDR5) |
+| **Remote RAM** (nhân Socket 0 nhảy qua UPI sang RAM Socket 1) | **~130–180 ns** (chậm 1.5–2.2×) | Bị thắt bởi liên kết liên-Socket |
+
+## Chính sách First-Touch của Linux và cái bẫy khởi tạo tuần tự
+
+Hệ điều hành Linux mặc định dùng chính sách **First-Touch Allocation**: khi bạn gọi `malloc` hoặc `new`, hệ điều hành chưa cấp phát trang RAM vật lý ngay — trang vật lý chỉ được gán vào **Socket của luồng đầu tiên ghi vào trang đó**!
+
+**Cái bẫy kinh điển**: Nếu luồng chính (trên Socket 0) chạy vòng lặp tuần tự khởi tạo `A[i] = 0.0` cho toàn bộ mảng 100 GB, thì **100% mảng nằm trên RAM Socket 0**. Sau đó khi bật OpenMP trên cả 2 Socket, toàn bộ các nhân trên Socket 1 phải đọc xuyên UPI (Remote Access) — làm mất 40–50% hiệu năng!
 
 ```cpp
-// ĐÚNG chuẩn First-Touch trên NUMA: khởi tạo song song đúng lịch chia!
+// ĐÚNG (NUMA First-Touch): Khởi tạo song song bằng CÙNG mẫu lập lịch sẽ dùng khi tính!
 #pragma omp parallel for schedule(static)
-for (long i = 0; i < N; ++i) A[i] = 0.0;
+for (size_t i = 0; i < N; ++i) {
+    A[i] = 0.0; // Luồng ở Socket nào tự chạm và sở hữu trang RAM cục bộ của Socket đó!
+}
 ```
 
-## Kiểm chứng nhanh bằng số liệu
+## Bài tập
 
-Trên máy chủ 2 socket (mỗi socket băng thông $150\text{ GB/s}$, tổng $300\text{ GB/s}$): khởi tạo tuần tự dồn toàn bộ $100\%$ dữ liệu vào Socket 0 ⇒ băng thông hiệu dụng chỉ đạt $\approx 150\text{ GB/s}$. Khởi tạo song song First-Touch đạt $\approx 285\text{ GB/s}$.
+1. **Chẩn đoán cấu trúc NUMA trên Linux**: Lệnh nào cho biết máy chủ có bao nhiêu NUMA node và bảng khoảng cách (distance matrix) giữa chúng?
+   <details><summary>Lời giải gợi ý</summary>
+   Chạy `numactl --hardware` (hoặc `lscpu | grep NUMA`). Giá trị khoảng cách `10` là Local, `20`–`21` là Remote 1 hop.
+   </details>
 
-## Bài tập tự kiểm tra
-
-1. Vì sao lệnh `calloc()` (hoặc chỉ `malloc()` mà chưa ghi) chưa quyết định trang nhớ nằm ở socket nào?
-2. Mạng liên kết (Crossbar, Ring, Mesh) đánh đổi điều gì giữa độ trễ và chi phí phần cứng?
-
-<details markdown="1">
-<summary><strong>Gợi ý hướng giải</strong></summary>
-
-1. Linux cấp phát trang vật lý lười (lazy allocation) khi có page fault ở lần ghi đầu tiên.
-2. Crossbar có độ trễ thấp nhất nhưng chi phí $O(P^2)$; Ring rẻ ($O(P)$) nhưng đường kính $O(P)$; 2D Mesh dung hòa với đường kính $O(\sqrt{P})$.
-
-</details>
+2. **Áp dụng First-Touch**: Một ứng dụng OpenMP dùng `schedule(static)` trên máy chủ 2-Socket 64 nhân chạy nhanh hơn chỉ 1.2× khi tăng từ 32 lên 64 luồng. Hãy giải thích nguyên nhân có khả năng cao nhất và cách sửa trong 1 dòng lệnh.
+   <details><summary>Lời giải gợi ý</summary>
+   Mảng dữ liệu đã bị luồng chính khởi tạo tuần tự trên Socket 0. Sửa bằng cách thêm `#pragma omp parallel for schedule(static)` cho vòng lặp khởi tạo (và/hoặc chạy với `numactl --interleave=all` nếu mẫu truy cập ngẫu nhiên).
+   </details>

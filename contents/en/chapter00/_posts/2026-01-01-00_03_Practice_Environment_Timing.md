@@ -10,45 +10,44 @@ lesson_type: required
 excerpt: "How to compile with proper optimization flags and measure wall-clock time without being fooled by CPU time or dead-code elimination."
 ---
 
-A classic benchmarking mistake: using C's `clock()` and watching a 4-thread program appear **4x slower** than 1 thread! `clock()` sums CPU time across all cores rather than measuring wall-clock elapsed time. A second pitfall is omitting `-O3`, inflating speedup against an unoptimized serial baseline.
+## Standard Parallel Compilers & Release Flags
 
-## Core Idea of the Solution
-
-**Core solution idea:** Follow a strict 3-step benchmarking discipline:
-
-1. Compile with `-O3 -march=native` (plus `-fopenmp` for OpenMP).
-2. Measure wall-clock time (`omp_get_wtime()`, `std::chrono::steady_clock`, `cudaEventRecord`, `MPI_Wtime()`).
-3. Run a warm-up pass, take the median of 5–10 trials, and print a checksum so the compiler cannot optimize away the loop.
+Never benchmark `-O0` debug builds: disabled register allocation and vectorization produce misleading speedups.
 
 ![Compilers and wall-clock timers across parallel platforms]({{ site.baseurl }}/public/images/diagrams/svg/00_03_parallel_toolchain.svg)
-*Compilers and wall-clock timers across parallel platforms*
 
-<div class="textbook-statement" markdown="1">
-**Honest Speedup Rule.** $S_P = T_1^{\text{best}} / T_P$, where $T_1^{\text{best}}$ is the wall-clock time of the best `-O3`-optimized serial implementation.
-</div>
+| Platform | Release Compile Command | Wall-Clock Timer |
+|---|---|---|
+| **C++ / `std::thread`** | `g++ -O3 -march=native -pthread app.cpp -o app` | `std::chrono::steady_clock::now()` |
+| **OpenMP** | `g++ -O3 -march=native -fopenmp app.cpp -o app` | `omp_get_wtime()` |
+| **CUDA C++** | `nvcc -O3 -arch=sm_80 app.cu -o app` | `cudaEventElapsedTime(&ms, start, stop)` |
+| **MPI** | `mpicxx -O3 -march=native app.cpp -o app` | `MPI_Wtime()` (after `MPI_Barrier`) |
 
-```bash
-# OpenMP trên CPU
-g++ -O3 -march=native -fopenmp main.cpp -o app && OMP_NUM_THREADS=4 ./app
-# CUDA trên GPU
-nvcc -O3 kernel.cu -o gpu_app && ./gpu_app
-# MPI trên cụm hoặc đa tiến trình cục bộ
-mpicc -O3 mpi_sum.c -o mpi_app && mpirun -np 4 ./mpi_app
-```
+## Wall-Clock Time vs. CPU Time
 
-## Concrete Numbers Walkthrough
+`std::clock()` sums CPU cycles across all cores (4 cores × 2 s real time = 8 s CPU time). Always use **wall-clock timers** (`steady_clock`, `omp_get_wtime`, `MPI_Wtime`, `cudaEvent_t`) for speedup measurements.
 
-If 4 threads run in parallel for $2.5\text{ s}$ of wall-clock time, `omp_get_wtime()` reports $2.5\text{ s}$, whereas `clock()` reports roughly $4 \times 2.5 = 10.0\text{ s}$.
+## Five Rules for Scientific Benchmarking
 
-## Self-Check Exercises
+1. **Warm-up runs**: Execute 1–3 unmeasured iterations to initialize thread pools, touch pages, and wake GPU clocks.
+2. **Report the median**: Run 5–10 trials and report the median to filter OS jitter.
+3. **Prevent dead-code elimination**: Consume or print a checksum of outputs so `-O3` cannot delete the loop.
+4. **Verify correctness first**: Assert numerical agreement against the serial reference before recording speed.
+5. **Document hardware & flags**: Physical cores, memory bandwidth, compiler version, and exact flags.
 
-1. Why must you call `cudaDeviceSynchronize()` before stopping a CPU timer around a CUDA kernel?
-2. Why should you print the final accumulator `sum` after the timed loop?
+## Exercises
 
-<details markdown="1">
-<summary><strong>Solution Hints</strong></summary>
+1. **Why did `std::clock()` report 7.8 s for a 2 s 4-core run?**
+   <details><summary>Suggested solution</summary>
+   `std::clock()` accumulates total CPU time across all 4 cores; switch to `omp_get_wtime()` or `steady_clock`.
+   </details>
 
-1. CUDA kernel launches are asynchronous; the CPU returns immediately before the GPU finishes.
-2. Without observing `sum`, `-O3` may eliminate the entire loop as dead code, reporting $0\text{ ms}$.
+2. **Fixing `0.0001 ms` benchmarks**: Why can `-O3` collapse a loop to zero time?
+   <details><summary>Suggested solution</summary>
+   Dead-code elimination removes computations whose results are unused; print the result or store it into a `volatile` sink.
+   </details>
 
-</details>
+3. **Trade-off of `-march=native`**: When should you avoid `-march=native`?
+   <details><summary>Suggested solution</summary>
+   Avoid it when distributing binaries to older CPUs lacking AVX2/AVX-512, which will crash with `Illegal instruction`.
+   </details>

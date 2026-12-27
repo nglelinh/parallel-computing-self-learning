@@ -11,6 +11,10 @@ Parallel computing divides a problem among processing units that run at the same
 
 The course moves from architecture and performance models to shared-memory, GPU and distributed-memory programming, then to classic parallel algorithms and applications. The code uses C/C++ with Pthreads, OpenMP, CUDA, Thrust and MPI.
 
+## Interactive Explorer
+
+Open the **[Parallel Systems Explorer]({{ '/explore/?lang=en' | relative_url }})** — a 4-level interactive architecture map (from HPC Cluster & MPI, NUMA/NVLink Compute Node, Multi-Core CPU with MESI/SIMD, down to GPU Streaming Multiprocessors, HBM Coalescing, and Tensor Cores) with step-by-step animations and direct links into every chapter.
+
 ## Prerequisites
 
 - C/C++: pointers, arrays, functions.

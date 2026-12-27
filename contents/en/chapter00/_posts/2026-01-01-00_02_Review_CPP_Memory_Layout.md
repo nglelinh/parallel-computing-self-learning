@@ -10,40 +10,53 @@ lesson_type: required
 excerpt: "Why two loops computing the exact same matrix result can differ by 5–10x in speed due to memory layout."
 ---
 
-Beginners often picture a 2D array `A[i][j]` as a geometric grid where row-first and column-first traversals cost the same. In hardware, **RAM is a 1D strip of bytes**. Traversing against the storage order triggers cache misses on every access, stalling the CPU for hundreds of cycles and slowing the exact same arithmetic by 5–10x.
+## RAM Is a Flat 1D Byte Array
 
-## Core Idea of the Solution
-
-**Core solution idea:** Allocate 2D matrices as **one contiguous 1D buffer** `A[i * cols + j]` and keep the last index `j` (`stride-1`) in the innermost loop. When the CPU fetches one 64-byte cache line (8 `double`s), the next 7 elements arrive in L1 cache for free.
+Physical RAM is a linear sequence of bytes. How you lay out multidimensional data determines your **Cache Hit Rate**—frequently causing a **5–20× speedup** even on a single CPU core before adding any threads.
 
 ![2D array layout in RAM: Row-Major (C/C++) versus Column-Major]({{ site.baseurl }}/public/images/diagrams/svg/00_02_row_vs_col_major.svg)
-*2D array layout in RAM: Row-Major (C/C++) versus Column-Major*
 
-<div class="textbook-definition" markdown="1">
-**Row-Major Layout (C/C++).** Element $(i, j)$ of an $M \times N$ matrix resides at linear offset $\text{offset}(i, j) = i \cdot N + j$. Consecutive row elements are stride-1; consecutive column elements are stride-$N$.
-</div>
+## Row-Major vs. Column-Major Traversal
+
+In C/C++ (Row-Major), element $A[i][j]$ of an $M \times N$ matrix sits at linear offset $i \times N + j$. Traversing row-by-row (`j` innermost) achieves unit stride (8 useful `double`s per 64B cache line), whereas column-by-column traversal (`i` innermost) strides by $8N$ bytes and misses cache on every single access:
 
 ```cpp
-// TỐT: duyệt theo hàng (stride-1, tận dụng toàn bộ cache line 64B)
-double sum = 0.0;
-for (int i = 0; i < N; ++i)
-    for (int j = 0; j < N; ++j)
-        sum += A[i * N + j];
+// FAST (stride-1 Row-Major)
+double sum_row_major(const std::vector<double>& A, int M, int N) {
+    double s = 0.0;
+    for (int i = 0; i < M; ++i)
+        for (int j = 0; j < N; ++j)
+            s += A[(size_t)i * N + j];
+    return s;
+}
 ```
 
-## Concrete Numbers Walkthrough
+## Flat Contiguous Arrays vs. `vector<vector<double>>`
 
-For a $4096 \times 4096$ `double` matrix ($128\text{ MB}$), the `i-j` loop (stride-1) fetches $16.7\text{M}/8 \approx 2.1\text{M}$ cache lines. The `j-i` loop (stride-4096 = $32\text{ KB}$) misses on nearly every element, amplifying memory traffic by nearly $8\times$.
+Always prefer a flat `std::vector<double>(M * N)` over `std::vector<std::vector<double>>`:
+- Single contiguous heap allocation instead of $M + 1$ fragmented allocations.
+- Zero double-pointer indirection; friendly to hardware prefetchers and TLB.
+- Directly passable as `A.data()` to `cudaMemcpy`, `MPI_Send`, and BLAS/LAPACK.
 
-## Self-Check Exercises
+## Struct Alignment, `alignas(64)`, and `__restrict__`
 
-1. Compute the linear offset of `A[3][5]` in a $10 \times 8$ Row-Major matrix.
-2. With 4-byte `float` elements and 64-byte cache lines, how many contiguous elements does one cache-line fetch bring in?
+- Order struct fields from largest to smallest (`double`, `int`, `char`) to minimize compiler padding.
+- Use `alignas(64)` to align hot structs to 64-byte cache-line boundaries.
+- Annotate non-overlapping pointer arguments with `__restrict__` so the compiler can safely auto-vectorize loops.
 
-<details markdown="1">
-<summary><strong>Solution Hints</strong></summary>
+## Exercises
 
-1. $\text{offset} = 3 \times 8 + 5 = 29$.
-2. $64 / 4 = 16$ contiguous `float` elements.
+1. **Struct padding**: Compare `sizeof` for `struct S1 { char a; double b; char c; };` vs `struct S2 { double b; char a; char c; };`.
+   <details><summary>Suggested solution</summary>
+   `S1` is 24 bytes; `S2` is 16 bytes (33% smaller).
+   </details>
 
-</details>
+2. **3D tensor indexing**: Write the Row-Major linear index for $(d, r, c)$ in a $D \times H \times W$ tensor.
+   <details><summary>Suggested solution</summary>
+   `(d * H + r) * W + c` with `c` in the innermost loop.
+   </details>
+
+3. **Loop interchange (`i-k-j`)**: Why is `i-k-j` matrix multiplication 5–10× faster than `i-j-k` on CPUs?
+   <details><summary>Suggested solution</summary>
+   In `i-k-j`, `A[i][k]` stays in a register while both `B[k][j]` and `C[i][j]` stream with unit stride in the innermost `j` loop.
+   </details>

@@ -10,42 +10,53 @@ lesson_type: required
 excerpt: "Biết ngay một kernel đang bị nghẽn tính toán hay nghẽn băng thông RAM chỉ bằng một phép chia."
 ---
 
-Khi tối ưu một chương trình tính toán khoa học, lập trình viên rất hay tốn cả tuần tối ưu câu lệnh toán học (SIMD, FMA) nhưng tốc độ **không nhích lên 1% nào**. **Vấn đề:** họ đang tối ưu CPU trong khi CPU thực ra đang ngồi chơi chờ băng thông RAM!
+## Mô hình Roofline: Bản đồ định vị nút cổ chai hiệu năng
 
-## Ý tưởng cốt lõi của lời giải
+Đừng bao giờ tối ưu hóa mù quáng! Trước khi viết lại mã song song, bạn phải biết thuật toán của mình đang bị chặn bởi **tốc độ tính toán của CPU/GPU (Compute-Bound)** hay bởi **băng thông bộ nhớ RAM/HBM (Memory-Bound)**. **Mô hình Roofline** (Williams, Waterman & Patterson, 2009) trả lời câu hỏi này bằng một công thức duy nhất cực kỳ trực quan.
 
-**Ý tưởng của Mô hình Roofline (2009):** Đo **Cường độ tính toán (Arithmetic Intensity)** $I$ — số phép tính FLOP thực hiện trên mỗi byte dữ liệu phải kéo từ RAM. So sánh $I$ với **điểm gãy (Ridge Point)** $I^* = \pi_{\text{peak}} / \beta_{\text{mem}}$ của phần cứng:
+### Cường độ số học (Arithmetic Intensity — $I$)
 
-- Nếu $I < I^*$: bài toán **Memory-Bound** → đừng tối ưu toán nữa, hãy tối ưu truy cập bộ nhớ, nén kiểu dữ liệu (FP16) hoặc chia ô (tiling) để tăng $I$!
-- Nếu $I > I^*$: bài toán **Compute-Bound** → hãy dùng SIMD, FMA, Tensor Cores!
+$$I = \frac{\text{Tổng số phép tính dấu phẩy động (FLOPs)}}{\text{Tổng lượng dữ liệu truyền từ RAM/HBM (Bytes)}} \quad \left[\frac{\text{FLOP}}{\text{Byte}}\right]$$
+
+Hiệu năng thực tế tối đa có thể đạt được trên một phần cứng có đỉnh tính toán $P_{\text{peak}}$ (FLOP/s) và băng thông bộ nhớ đỉnh $B_{\text{peak}}$ (Byte/s) bị chặn bởi đường mái nhà (Roofline):
+
+$$P_{\text{attainable}} \le \min\big(P_{\text{peak}},\; I \times B_{\text{peak}}\big)$$
+
+Điểm giao giữa hai đoạn thẳng gọi là **điểm gãy (Ridge Point)**:
+$$I^* = \frac{P_{\text{peak}}}{B_{\text{peak}}}$$
+
+- Nếu **$I < I^*$ (Vùng Memory-Bound)**: Tăng tốc độ tính toán hay thêm ALU gần như **vô ích**! Bạn chỉ có thể tăng tốc bằng cách **tăng $I$** (Cache Blocking / Tiling, Kernel Fusion, giảm độ chính xác xuống FP16/BF16) hoặc tối ưu Coalescing.
+- Nếu **$I \ge I^*$ (Vùng Compute-Bound)**: Băng thông bộ nhớ đã dư; lúc này mới tập trung vào SIMD/AVX2, FMA, Tensor Cores và tránh phân kỳ nhánh.
 
 ![Mô hình Roofline: Vùng Memory-Bound (nghiêng) và vùng Compute-Bound (nằm ngang)]({{ site.baseurl }}/public/images/diagrams/svg/02_03_roofline_model.svg)
-*Mô hình Roofline: Vùng Memory-Bound (nghiêng) và vùng Compute-Bound (nằm ngang)*
-
-<div class="textbook-theorem" markdown="1">
-**Trần hiệu năng Roofline.** Với đỉnh tính toán $\pi_{\text{peak}}$ (FLOP/s), băng thông bộ nhớ $\beta_{\text{mem}}$ (Byte/s) và cường độ tính toán $I$ (FLOP/Byte):
-$$
-P_{\text{max}}(I) = \min\!\left(\pi_{\text{peak}},\; \beta_{\text{mem}} \cdot I\right), \qquad I^* = \frac{\pi_{\text{peak}}}{\beta_{\text{mem}}}.
-$$
-</div>
-
-## Kiểm chứng nhanh bằng số liệu
-
-Xét GPU có $\pi_{\text{peak}} = 20\text{ TFLOP/s}$ và $\beta_{\text{mem}} = 1\text{ TB/s}$ ⇒ $I^* = 20\text{ FLOP/Byte}$.
-- Phép cộng vector `y[i] = a*x[i] + y[i]` (FP32): 2 FLOP trên 12 Byte (đọc `x`, đọc `y`, ghi `y`) ⇒ $I = 1/6 \approx 0{,}17 \ll 20$ → **Memory-Bound cực nặng**, trần tối đa chỉ $167\text{ GFLOP/s}$ (< $1\%$ đỉnh GPU!).
-- Nhân ma trận $N \times N$ ($2N^3$ FLOP, $12N^2$ Byte): $I = N/6$. Với $N = 1024$, $I \approx 170 \gg 20$ → **Compute-Bound** (nếu biết dùng tiling!).
-
-## Bài tập tự kiểm tra
-
-1. Một CPU có $\pi_{\text{peak}} = 400\text{ GFLOP/s}$ và $\beta_{\text{mem}} = 50\text{ GB/s}$. Tính điểm gãy $I^*$ và trần hiệu năng cho phép tích vô hướng FP64 (`dot(x, y)`).
-2. Kỹ thuật *operator fusion* (gộp nhiều phép toán theo phần tử thành 1 kernel) làm thay đổi $I$ theo chiều nào?
-
-<details markdown="1">
-<summary><strong>Gợi ý hướng giải</strong></summary>
-
-1. $I^* = 400/50 = 8\text{ FLOP/Byte}$. Tích vô hướng FP64: 2 FLOP / 16 Byte = $0{,}125\text{ FLOP/Byte} < 8 \implies P_{\text{max}} = 50 \times 0{,}125 = 6{,}25\text{ GFLOP/s}$.
-2. Fusion giữ dữ liệu trung gian trong thanh ghi thay vì ghi ra rồi đọc lại từ DRAM, nên giảm số Byte truyền và **tăng $I$**.
-
-</details>
 
 {% include interactive-frame.html path="interactives/chapter02/roofline_model.html" title="Mô phỏng tương tác: Mô hình Roofline" height="440px" %}
+
+## Bảng so sánh Cường độ số học của các toán tử kinh điển
+
+| Toán tử (kiểu `float` 4B) | FLOPs | Bytes từ RAM/HBM | Cường độ $I$ (FLOP/B) | Phân loại trên phần cứng hiện đại |
+|---|---|---|---|---|
+| **SAXPY** ($y \leftarrow ax + y$) | $2N$ | $12N$ (đọc $x,y$; ghi $y$) | **$0.167$** | Cực kỳ Memory-Bound |
+| **Dot Product / Reduction** | $2N$ | $8N$ (đọc $x,y$) | **$0.25$** | Memory-Bound |
+| **SpMV (Ma trận thưa CSR)** | $2\,\text{nnz}$ | $\approx 12\,\text{nnz}$ | **$\approx 0.17$** | Memory-Bound |
+| **Tiled GEMM ($N \times N$, tile $T$)** | $2N^3$ | $\approx 8N^3 / T$ | **$T / 4$** (lớn khi $T \ge 32$) | **Compute-Bound** |
+
+## Độ trễ (Latency) vs Băng thông (Bandwidth) — Định luật Little
+
+**Độ trễ** là thời gian chờ cho 1 gói dữ liệu đầu tiên quay về (ví dụ 60 ns với DDR5, 400 chu kỳ với GPU HBM). **Băng thông** là tổng lưu lượng truyền được trong 1 giây. Theo **Định luật Little**, để bão hòa băng thông $B$ khi độ trễ là $L$, hệ thống cần duy trì lượng dữ liệu đang bay trên đường ống (in-flight concurrency) tối thiểu:
+
+$$\text{Concurrency} = B \times L$$
+
+Ví dụ: với GPU có $B = 2\text{ TB/s}$ và $L = 300\text{ ns}$, cần tới $2 \times 10^{12} \times 300 \times 10^{-9} = \mathbf{600\text{ KB}}$ dữ liệu đang đồng thời được yêu cầu trên toàn GPU — đó chính là lý do GPU cần hàng chục nghìn luồng cùng chạy để đạt băng thông đỉnh!
+
+## Bài tập
+
+1. **Tính điểm gãy Roofline**: Một máy chủ CPU có $P_{\text{peak}} = 1.6\text{ TFLOP/s}$ và băng thông RAM $B_{\text{peak}} = 200\text{ GB/s}$. Tính điểm gãy $I^*$ và hiệu năng tối đa có thể đạt được cho phép toán SAXPY ($I = 0.167$ FLOP/B).
+   <details><summary>Lời giải gợi ý</summary>
+   $I^* = 1600 / 200 = \mathbf{8.0\text{ FLOP/B}}$. Với SAXPY ($0.167 < 8.0$), hiệu năng bị chặn bởi RAM ở mức $0.167 \times 200 \approx \mathbf{33.3\text{ GFLOP/s}}$ (chỉ ~2.1% đỉnh CPU!).
+   </details>
+
+2. **Tác động của lượng tử hóa FP32 → FP16**: Trong suy luận LLM (Decode phase, batch=1), nhân ma trận-vector `GEMV` bị Memory-Bound. Khi nén trọng số từ FP32 (4B) xuống FP16 (2B), $I$ và tốc độ sinh token thay đổi ra sao?
+   <details><summary>Lời giải gợi ý</summary>
+   Lượng byte cần đọc từ HBM giảm một nửa → Cường độ $I$ tăng gấp **2×** → tốc độ sinh token tăng gần **2×** (đó là lý do lượng tử hóa INT8/INT4/FP8 tăng tốc suy luận LLM mạnh đến vậy!).
+   </details>

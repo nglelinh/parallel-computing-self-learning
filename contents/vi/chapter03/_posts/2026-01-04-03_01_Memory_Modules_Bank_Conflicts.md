@@ -10,38 +10,33 @@ lesson_type: required
 excerpt: "Cách phần cứng chia RAM thành nhiều bank độc lập và cái bẫy stride là lũy thừa của 2."
 ---
 
-Một chip DRAM đơn lẻ không thể trả lời đồng thời 4 hay 32 yêu cầu đọc cùng một chu kỳ. **Vấn đề:** làm sao phục vụ băng thông song song cao mà không phải xây cả bộ nhớ đa cổng đắt đỏ?
+## Mô-đun bộ nhớ (Memory Banks) và Xen kẽ bộ nhớ (Interleaving)
 
-## Ý tưởng cốt lõi của lời giải
+Bộ nhớ DRAM hiện đại không thể đáp ứng yêu cầu truy cập liên tiếp của CPU/GPU chỉ bằng một chip đơn lẻ vì chu kỳ phục hồi hàng (row cycle time) rất dài. Để nhân rộng băng thông, phần cứng chia bộ nhớ thành $B$ **ngân hàng bộ nhớ độc lập (Memory Banks)** có thể hoạt động song song.
 
-**Ý tưởng Xen kẽ Bộ nhớ (Interleaving):** Chia bộ nhớ thành $B$ mô-đun độc lập gọi là **bank** và phân bổ các địa chỉ liên tiếp xoay vòng `bank = addr mod B`. Nhờ vậy, truy cập liên tiếp (`stride-1`) tự động rải đều vào $B$ bank khác nhau trong 1 chu kỳ! Ngược lại, nếu bước nhảy `stride` là bội số của $B$ (hay gặp nhất là mảng kích thước lũy thừa của 2 như `1024`), mọi luồng cùng đâm vào **1 bank duy nhất** gây **xung đột bank (bank conflict)** và bị xếp hàng tuần tự.
+Với kỹ thuật **xen kẽ bộ nhớ bậc thấp (Low-Order Interleaving)**, địa chỉ từ $a$ được ánh xạ vào bank:
+
+$$\text{bank}(a) = a \bmod B$$
+
+- **Truy cập liên tiếp (Stride-1)**: Các phần tử `a, a+1, ..., a+B-1` rơi vào đúng $B$ bank khác nhau → phục vụ song song với **băng thông tối đa**.
+- **Xung đột Bank (Bank Conflict)**: Nếu bước nhảy `stride` là bội số của $B$ (đặc biệt các lũy thừa của 2 như $16, 32, 64, 1024$), mọi yêu cầu liên tiếp lại dồn vào **cùng 1 bank** khiến tốc độ băng thông sụt giảm nghiêm trọng!
 
 ![Xen kẽ bộ nhớ (Memory Interleaving) giúp truy cập stride-1 không xung đột bank]({{ site.baseurl }}/public/images/diagrams/svg/03_01_bank_interleaving.svg)
-*Xen kẽ bộ nhớ (Memory Interleaving) giúp truy cập stride-1 không xung đột bank*
 
-<div class="textbook-statement" markdown="1">
-**Mẹo khử xung đột Bank (Padding).** Khi cần duyệt theo cột trên mảng 2D có số cột $N = 2^k$ (ví dụ $32$ trên Shared Memory GPU), chỉ cần đệm thêm 1 cột giả thành $N + 1 = 33$: vì $\gcd(33, 32) = 1$, các phần tử cùng cột tự động rơi vào 32 bank hoàn toàn khác nhau!
-</div>
+## Bẫy Lũy thừa của 2 (Power-of-2 Stride Aliasing)
 
-```cpp
-// Mảng 32x32 trên Shared Memory: cột bị 32-way bank conflict
-// Thêm 1 cột đệm -> 0 bank conflict!
-__shared__ float tile[32][33];
-```
+Không chỉ ở DRAM Banks hay GPU Shared Memory (32 banks), ngay cả trong **L1/L2 Cache kết hợp tập (Set-Associative Cache)** trên CPU, truy cập mảng kích thước lũy thừa của 2 (như cột của ma trận $1024 \times 1024$ `float`, stride = 4096 byte) sẽ ép toàn bộ phần tử rơi vào **cùng một Cache Set** → gây hiện tượng **Conflict Miss / Cache Thrashing** làm tốc độ tụt 3–5×!
 
-## Kiểm chứng nhanh bằng số liệu
+**Mẹo kỹ thuật kinh điển**: Khi cần duyệt theo cột trên mảng kích thước lũy thừa của 2, chỉ cần cộng thêm phần đệm nhỏ vào chiều hàng (ví dụ `1024 + 16` hoặc `TILE + 1` trên GPU) để phá vỡ ước chung lớn nhất $\gcd(\text{stride}, B) = 1$.
 
-Với $B = 32$ bank: mảng `tile[32][32]` có `tile[r][0]` nằm ở địa chỉ `32*r`, nên `32*r mod 32 = 0` — cả 32 luồng đập vào Bank 0 (chậm $32\times$). Đổi thành `tile[32][33]` ⇒ `(33*r) mod 32 = r` — trải đều hoàn hảo 0..31!
+## Bài tập
 
-## Bài tập tự kiểm tra
+1. **Tính số bank xung đột**: Hệ thống có $B = 16$ memory banks. Xét 16 yêu cầu đọc liên tiếp với bước nhảy `stride = 1, 3, 4, 8, 16`. Trường hợp nào không xung đột, và trường hợp `stride = 4` chỉ tận dụng được bao nhiêu bank?
+   <details><summary>Lời giải gợi ý</summary>
+   Số bank được sử dụng là $B / \gcd(\text{stride}, B)$: `stride = 1` và `3` dùng đủ 16 bank (0 xung đột); `stride = 4` chỉ dùng $16/4 = 4$ bank (4-way conflict); `stride = 8` dùng 2 bank; `stride = 16` dồn hết vào 1 bank!
+   </details>
 
-1. Với 8 bank nhớ, các phần tử `A[0], A[2], A[4], A[6], A[8], A[10], A[12], A[14]` (stride-2) rơi vào bao nhiêu bank khác nhau? Mức độ xung đột là mấy chiều?
-2. Tại sao stride-3 với 8 bank lại không gây xung đột?
-
-<details markdown="1">
-<summary><strong>Gợi ý hướng giải</strong></summary>
-
-1. Chỉ rơi vào 4 bank chẵn `{0, 2, 4, 6}`, mỗi bank nhận 2 yêu cầu ⇒ xung đột 2 chiều (2-way).
-2. Vì $\gcd(3, 8) = 1$, phép nhân với $3 \pmod 8$ là một song ánh trên $\{0,\dots,7\}$.
-
-</details>
+2. **Tại sao số lẻ (như 33 hay 65) luôn tránh được xung đột với $B = 2^k$?**:
+   <details><summary>Lời giải gợi ý</summary>
+   Vì mọi số lẻ đều nguyên tố cùng nhau với $2^k$ ($\gcd(2m+1, 2^k) = 1$), nên $(r \cdot \text{stride}) \bmod 2^k$ quét đủ toàn bộ $2^k$ bank khác nhau.
+   </details>

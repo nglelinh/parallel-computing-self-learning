@@ -10,35 +10,39 @@ lesson_type: required
 excerpt: "Tại sao một nhân chạy chậm lại kéo cả 15 nhân kia ngồi chờ và cơ chế Work Stealing giải quyết thế nào."
 ---
 
-Trong bài toán vẽ tập Mandelbrot hay kiểm tra số nguyên tố trên đoạn $[1, N]$, số phép tính cho từng phần tử chênh nhau hàng trăm lần. Nếu chia đều chỉ số kiểu tĩnh (`0..N/4`, `N/4..N/2`, ...), 3 nhân làm xong trong $0{,}2\text{ s}$ rồi ngồi chơi nhìn nhân thứ 4 cày tiếp $3{,}8\text{ s}$! **Thời gian chạy song song luôn bị chốt bởi kẻ về đích cuối cùng: $T_P = \max_i T_i$.**
+## Cân bằng tải (Load Balancing) và bài toán Kẻ về đích cuối cùng
 
-## Ý tưởng cốt lõi của lời giải
+Trong hệ thống song song có rào cản đồng bộ, **thời gian hoàn thành của cả nhóm bằng thời gian của luồng chạy chậm nhất**:
 
-**Ý tưởng giải quyết:**
+$$T_{\text{total}} = \max_{0 \le i < p} T_i$$
 
-- **Chia khối nhỏ + Phân công động (Dynamic Scheduling):** Chặt việc thành nhiều gói nhỏ (chunk) cho vào hàng đợi chung; nhân nào xong sớm tự lấy gói tiếp theo. Nhược điểm: nếu hàng đợi trung tâm bị tranh chấp khóa quá nhiều khi $P$ lớn.
-- **Work Stealing (Đánh cắp việc):** Mỗi nhân có hàng đợi 2 đầu (deque) riêng — tự đẩy/lấy ở đầu *dưới* (không cần khóa, giữ nóng cache). Chỉ khi nào rảnh, nhân đó mới lén "đánh cắp" một gói lớn từ đầu *trên* của nhân đang bận!
+Nếu 7 nhân xong việc sau 1 giây còn 1 nhân gặp vùng dữ liệu dày đặc phải chạy 9 giây (ví dụ vẽ tập Mandelbrot, nhân ma trận tam giác, hay duyệt đồ thị có đỉnh bậc rất lớn), thì hiệu suất của cả hệ thống 8 nhân lập tức rớt thảm hại!
 
 ![So sánh phân công tĩnh bị lệch tải và phân công động / Work Stealing]({{ site.baseurl }}/public/images/diagrams/svg/02_04_load_balancing.svg)
-*So sánh phân công tĩnh bị lệch tải và phân công động / Work Stealing*
 
-<div class="textbook-definition" markdown="1">
-**Hệ số mất cân bằng tải (Load Imbalance).** Nếu nhân $i$ làm việc trong thời gian $T_i$, thời gian trung bình là $\bar{T} = \frac{1}{P}\sum_{i=1}^P T_i$, thì độ lệch tải là $\lambda = \frac{\max_i T_i}{\bar{T}} \ge 1$. Cân bằng lý tưởng khi $\lambda = 1$.
-</div>
+## Bốn chiến lược lập lịch kinh điển
 
-## Kiểm chứng nhanh bằng số liệu
+| Chiến lược | Cơ chế chia việc | Chi phí điều phối | Phù hợp nhất khi |
+|---|---|---|---|
+| **Static (Khối đều)** | Chia đều $N/p$ vòng lặp liên tiếp ngay từ đầu | **0** (tốt nhất cho Cache) | Chi phí mỗi vòng lặp đồng đều (SAXPY, cộng ảnh) |
+| **Static Cyclic / Guided** | Chia khối nhỏ dần theo chu kỳ (block-cyclic) | Rất thấp | Tải tăng/giảm đơn điệu (khử Gauss, ma trận tam giác) |
+| **Dynamic (Hàng đợi chung)** | Luồng nào xong trước lấy thêm `chunk` mới từ hàng đợi | Trung bình–Cao (tranh chấp khóa) | Tải biến thiên khó đoán (Ray Tracing, Mandelbrot) |
+| **Work Stealing** | Mỗi nhân có hàng đợi `deque` riêng; nhân rảnh "trộm" việc ở đuôi hàng đợi nhân khác | **Rất thấp khi bận**, tự cân bằng khi rảnh | Bài toán đệ quy, cây, đồ thị (OpenMP Tasks, Intel TBB, Tokio, Cilk) |
 
-4 nhân có thời gian làm việc là $1{,}0\text{ s}, 1{,}2\text{ s}, 1{,}4\text{ s}, 4{,}4\text{ s}$ ⇒ $\bar{T} = 2{,}0\text{ s}$, nhưng $T_{\text{thực}} = 4{,}4\text{ s}$ ($\lambda = 2{,}2$, lãng phí hơn $54\%$ năng lực tính toán!).
+## Cơ chế Work Stealing (Đánh cắp công việc)
 
-## Bài tập tự kiểm tra
+Trong bộ lập lịch **Work Stealing** (Chase-Lev Deque):
+- Mỗi nhân CPU tự thêm (`push_bottom`) và lấy (`pop_bottom`) tác vụ mới nhất ở **đầu dưới (LIFO)** hàng đợi riêng — giữ cực tốt tính cục bộ Cache và **không cần khóa** với các nhân khác.
+- Chỉ khi một nhân bị hết việc, nó mới chọn ngẫu nhiên một nhân nạn nhân và **trộm (`steal_top`) tác vụ cũ nhất ở đầu trên (FIFO)** — thường là nhánh cây lớn nhất, giúp giảm số lần trộm việc về sau!
 
-1. Vì sao không nên chọn kích thước gói `chunk = 1` cho vòng lặp có 10 triệu phép cộng siêu nhẹ?
-2. Trong Work Stealing, vì sao kẻ đánh cắp lấy từ đầu *trên* (công việc lớn/cũ) còn chủ sở hữu lấy từ đầu *dưới*?
+## Bài tập
 
-<details markdown="1">
-<summary><strong>Gợi ý hướng giải</strong></summary>
+1. **Chọn chiến lược cho vòng lặp tam giác**: Vòng lặp `for (int i = 0; i < N; ++i) for (int j = 0; j < i; ++j) ...` có công việc hàng $i$ tỷ lệ thuận với $i$. Nếu chia Static mặc định trên 4 nhân, nhân 3 phải làm gấp mấy lần nhân 0? Nên đổi sang chiến lược nào?
+   <details><summary>Lời giải gợi ý</summary>
+   Nhân 0 làm diện tích $\approx \frac{1}{16}$ tam giác, nhân 3 làm $\approx \frac{7}{16}$ (gấp **7 lần** nhân 0!). Đổi sang `schedule(static, 16)` (cyclic) hoặc `schedule(guided)` để cân bằng tải ngay lập tức với chi phí rất thấp.
+   </details>
 
-1. Chi phí đồng bộ lấy gói sẽ lớn hơn bản thân phép cộng, làm chậm chương trình.
-2. Giảm xung đột hai đầu deque, đồng thời kẻ đánh cắp lấy được nhánh lớn (ít phải đánh cắp nhiều lần), còn chủ sở hữu giữ dữ liệu vừa sinh nóng trong cache.
-
-</details>
+2. **Chọn kích thước `chunk` cho `dynamic`**: Điều gì xảy ra nếu chọn `chunk = 1` vs `chunk = N/p` trong lập lịch Dynamic?
+   <details><summary>Lời giải gợi ý</summary>
+   `chunk = 1` cân bằng tải tốt nhất nhưng gây tắc nghẽn nghiêm trọng do tranh chấp hàng đợi chung và phá vỡ Cache Line; `chunk = N/p` quay về Static (lệch tải). Thực tế chọn `chunk` đủ lớn để mỗi mảnh chạy ít nhất vài chục micro-giây.
+   </details>

@@ -1,0 +1,65 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 920 420" width="920" height="420" font-family="'Segoe UI', 'Helvetica Neue', Arial, sans-serif">
+  <defs>
+    <pattern id="dotgrid" width="20" height="20" patternUnits="userSpaceOnUse">
+      <circle cx="2" cy="2" r="1" fill="#e2e8f0"/>
+    </pattern>
+    <pattern id="h-blue" width="8" height="8" patternUnits="userSpaceOnUse" patternTransform="rotate(45)">
+      <line x1="0" y1="0" x2="0" y2="8" stroke="#bfdbfe" stroke-width="2"/>
+    </pattern>
+    <pattern id="h-teal" width="8" height="8" patternUnits="userSpaceOnUse" patternTransform="rotate(45)">
+      <line x1="0" y1="0" x2="0" y2="8" stroke="#99f6e4" stroke-width="2"/>
+    </pattern>
+    <pattern id="h-violet" width="8" height="8" patternUnits="userSpaceOnUse" patternTransform="rotate(45)">
+      <line x1="0" y1="0" x2="0" y2="8" stroke="#ddd6fe" stroke-width="2"/>
+    </pattern>
+    <pattern id="h-rose" width="8" height="8" patternUnits="userSpaceOnUse" patternTransform="rotate(45)">
+      <line x1="0" y1="0" x2="0" y2="8" stroke="#fecdd3" stroke-width="2"/>
+    </pattern>
+    <pattern id="h-amber" width="8" height="8" patternUnits="userSpaceOnUse" patternTransform="rotate(45)">
+      <line x1="0" y1="0" x2="0" y2="8" stroke="#fde68a" stroke-width="2"/>
+    </pattern>
+    <marker id="arr" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="context-stroke"/>
+    </marker>
+  </defs>
+  <rect width="920" height="420" rx="12" fill="#ffffff" stroke="#e2e8f0" stroke-width="1.5"/>
+  <rect width="920" height="420" rx="12" fill="url(#dotgrid)"/>
+  <text x="460.0" y="34" text-anchor="middle" font-size="15" font-weight="700" fill="#1e293b">Parallel Image Processing: 2D Halo Tiling &amp; Separable Filters</text>
+  <line x1="36" y1="46" x2="884" y2="46" stroke="#e2e8f0" stroke-width="1.2"/>
+  <rect x="40" y="72" width="230" height="270" rx="10" fill="#f8fafc" stroke="#2563eb" stroke-width="2"/>
+  <text x="155" y="98" text-anchor="middle" font-size="12.5" font-weight="700" fill="#2563eb">Input Image (4K RGBA)</text>
+  <rect x="64" y="118" width="54" height="54" rx="4" fill="#ffffff" stroke="#2563eb" stroke-width="1.5"/>
+  <text x="91" y="150" text-anchor="middle" font-size="11" font-weight="600" fill="#1e293b">T00</text>
+  <rect x="126" y="118" width="54" height="54" rx="4" fill="#ffffff" stroke="#2563eb" stroke-width="1.5"/>
+  <text x="153" y="150" text-anchor="middle" font-size="11" font-weight="600" fill="#1e293b">T01</text>
+  <rect x="188" y="118" width="54" height="54" rx="4" fill="#ffffff" stroke="#2563eb" stroke-width="1.5"/>
+  <text x="215" y="150" text-anchor="middle" font-size="11" font-weight="600" fill="#1e293b">T02</text>
+  <rect x="64" y="182" width="54" height="54" rx="4" fill="#ffffff" stroke="#2563eb" stroke-width="1.5"/>
+  <text x="91" y="214" text-anchor="middle" font-size="11" font-weight="600" fill="#1e293b">T10</text>
+  <rect x="126" y="182" width="54" height="54" rx="4" fill="url(#h-blue)" stroke="#2563eb" stroke-width="1.5"/>
+  <text x="153" y="214" text-anchor="middle" font-size="11" font-weight="600" fill="#1e293b">T11</text>
+  <rect x="188" y="182" width="54" height="54" rx="4" fill="#ffffff" stroke="#2563eb" stroke-width="1.5"/>
+  <text x="215" y="214" text-anchor="middle" font-size="11" font-weight="600" fill="#1e293b">T12</text>
+  <rect x="64" y="246" width="54" height="54" rx="4" fill="#ffffff" stroke="#2563eb" stroke-width="1.5"/>
+  <text x="91" y="278" text-anchor="middle" font-size="11" font-weight="600" fill="#1e293b">T20</text>
+  <rect x="126" y="246" width="54" height="54" rx="4" fill="#ffffff" stroke="#2563eb" stroke-width="1.5"/>
+  <text x="153" y="278" text-anchor="middle" font-size="11" font-weight="600" fill="#1e293b">T21</text>
+  <rect x="188" y="246" width="54" height="54" rx="4" fill="#ffffff" stroke="#2563eb" stroke-width="1.5"/>
+  <text x="215" y="278" text-anchor="middle" font-size="11" font-weight="600" fill="#1e293b">T22</text>
+  <text x="155" y="326" text-anchor="middle" font-size="11" font-weight="600" fill="#2563eb">2D Tile + 1px Halo</text>
+  <line x1="278" y1="206" x2="336" y2="206" stroke="#0d9488" stroke-width="2.2" stroke-linecap="round" marker-end="url(#arr)"/>
+  <rect x="344" y="72" width="260" height="270" rx="10" fill="#f8fafc" stroke="#0d9488" stroke-width="2"/>
+  <text x="474" y="98" text-anchor="middle" font-size="12.5" font-weight="700" fill="#0d9488">3x3 Sobel / Gaussian Filter</text>
+  <rect x="374" y="126" width="200" height="68" rx="8" fill="url(#h-teal)" stroke="#0d9488" stroke-width="1.8"/>
+  <text x="474" y="154" text-anchor="middle" font-size="12" font-weight="700" fill="#0d9488">Data-Parallel Pixel Ops</text>
+  <text x="474" y="176" text-anchor="middle" font-size="11" font-weight="500" fill="#1e293b">1 CUDA thread per pixel</text>
+  <rect x="374" y="218" width="200" height="96" rx="8" fill="url(#h-amber)" stroke="#d97706" stroke-width="1.8"/>
+  <text x="474" y="246" text-anchor="middle" font-size="12" font-weight="700" fill="#d97706">Separable Trick:</text>
+  <text x="474" y="268" text-anchor="middle" font-size="11.5" font-weight="600" fill="#1e293b">2D KxK -&gt; 1D Row + 1D Col</text>
+  <text x="474" y="292" text-anchor="middle" font-size="11.5" font-weight="700" fill="#16a34a">Cuts ops from K^2 to 2K!</text>
+  <line x1="612" y1="206" x2="668" y2="206" stroke="#7c3aed" stroke-width="2.2" stroke-linecap="round" marker-end="url(#arr)"/>
+  <rect x="676" y="72" width="204" height="270" rx="10" fill="#f8fafc" stroke="#7c3aed" stroke-width="2"/>
+  <text x="778" y="98" text-anchor="middle" font-size="12.5" font-weight="700" fill="#7c3aed">Output Edge Map</text>
+  <rect x="706" y="130" width="144" height="144" rx="8" fill="url(#h-violet)" stroke="#7c3aed" stroke-width="2"/>
+  <text x="778" y="208" text-anchor="middle" font-size="12" font-weight="700" fill="#7c3aed">Real-Time 60+ FPS</text>
+</svg>

@@ -1,0 +1,59 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 920 420" width="920" height="420" font-family="'Segoe UI', 'Helvetica Neue', Arial, sans-serif">
+  <defs>
+    <pattern id="dotgrid" width="20" height="20" patternUnits="userSpaceOnUse">
+      <circle cx="2" cy="2" r="1" fill="#e2e8f0"/>
+    </pattern>
+    <pattern id="h-blue" width="8" height="8" patternUnits="userSpaceOnUse" patternTransform="rotate(45)">
+      <line x1="0" y1="0" x2="0" y2="8" stroke="#bfdbfe" stroke-width="2"/>
+    </pattern>
+    <pattern id="h-teal" width="8" height="8" patternUnits="userSpaceOnUse" patternTransform="rotate(45)">
+      <line x1="0" y1="0" x2="0" y2="8" stroke="#99f6e4" stroke-width="2"/>
+    </pattern>
+    <pattern id="h-violet" width="8" height="8" patternUnits="userSpaceOnUse" patternTransform="rotate(45)">
+      <line x1="0" y1="0" x2="0" y2="8" stroke="#ddd6fe" stroke-width="2"/>
+    </pattern>
+    <pattern id="h-rose" width="8" height="8" patternUnits="userSpaceOnUse" patternTransform="rotate(45)">
+      <line x1="0" y1="0" x2="0" y2="8" stroke="#fecdd3" stroke-width="2"/>
+    </pattern>
+    <pattern id="h-amber" width="8" height="8" patternUnits="userSpaceOnUse" patternTransform="rotate(45)">
+      <line x1="0" y1="0" x2="0" y2="8" stroke="#fde68a" stroke-width="2"/>
+    </pattern>
+    <marker id="arr" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="context-stroke"/>
+    </marker>
+  </defs>
+  <rect width="920" height="420" rx="12" fill="#ffffff" stroke="#e2e8f0" stroke-width="1.5"/>
+  <rect width="920" height="420" rx="12" fill="url(#dotgrid)"/>
+  <text x="460.0" y="34" text-anchor="middle" font-size="15" font-weight="700" fill="#1e293b">Distributed Parallel GEMM (2D SUMMA) &amp; Repeated Squaring for Matrix Powers</text>
+  <line x1="36" y1="46" x2="884" y2="46" stroke="#e2e8f0" stroke-width="1.2"/>
+  <rect x="40" y="70" width="400" height="310" rx="12" fill="#f8fafc" stroke="#2563eb" stroke-width="2"/>
+  <text x="240" y="96" text-anchor="middle" font-size="13" font-weight="700" fill="#2563eb">2D Block-Checkerboard Partition (P = q x q)</text>
+  <rect x="92" y="120" width="86" height="62" rx="6" fill="#ffffff" stroke="#0d9488" stroke-width="1.6"/>
+  <text x="135" y="155" text-anchor="middle" font-size="12" font-weight="700" fill="#1e293b">P(0,0)</text>
+  <rect x="190" y="120" width="86" height="62" rx="6" fill="url(#h-teal)" stroke="#0d9488" stroke-width="1.6"/>
+  <text x="233" y="155" text-anchor="middle" font-size="12" font-weight="700" fill="#1e293b">P(0,1)</text>
+  <rect x="288" y="120" width="86" height="62" rx="6" fill="#ffffff" stroke="#0d9488" stroke-width="1.6"/>
+  <text x="331" y="155" text-anchor="middle" font-size="12" font-weight="700" fill="#1e293b">P(0,2)</text>
+  <rect x="92" y="194" width="86" height="62" rx="6" fill="url(#h-blue)" stroke="#2563eb" stroke-width="1.6"/>
+  <text x="135" y="229" text-anchor="middle" font-size="12" font-weight="700" fill="#1e293b">P(1,0)</text>
+  <rect x="190" y="194" width="86" height="62" rx="6" fill="url(#h-blue)" stroke="#2563eb" stroke-width="1.6"/>
+  <text x="233" y="229" text-anchor="middle" font-size="12" font-weight="700" fill="#1e293b">P(1,1)</text>
+  <rect x="288" y="194" width="86" height="62" rx="6" fill="url(#h-blue)" stroke="#2563eb" stroke-width="1.6"/>
+  <text x="331" y="229" text-anchor="middle" font-size="12" font-weight="700" fill="#1e293b">P(1,2)</text>
+  <rect x="92" y="268" width="86" height="62" rx="6" fill="#ffffff" stroke="#0d9488" stroke-width="1.6"/>
+  <text x="135" y="303" text-anchor="middle" font-size="12" font-weight="700" fill="#1e293b">P(2,0)</text>
+  <rect x="190" y="268" width="86" height="62" rx="6" fill="url(#h-teal)" stroke="#0d9488" stroke-width="1.6"/>
+  <text x="233" y="303" text-anchor="middle" font-size="12" font-weight="700" fill="#1e293b">P(2,1)</text>
+  <rect x="288" y="268" width="86" height="62" rx="6" fill="#ffffff" stroke="#0d9488" stroke-width="1.6"/>
+  <text x="331" y="303" text-anchor="middle" font-size="12" font-weight="700" fill="#1e293b">P(2,2)</text>
+  <text x="240" y="360" text-anchor="middle" font-size="11.5" font-weight="600" fill="#2563eb">Row broadcasts A_ik; Col broadcasts B_kj (SUMMA)</text>
+  <rect x="470" y="70" width="410" height="310" rx="12" fill="#f8fafc" stroke="#7c3aed" stroke-width="2"/>
+  <text x="675" y="96" text-anchor="middle" font-size="13" font-weight="700" fill="#7c3aed">Why 2D Partition Beats 1D Row Partition</text>
+  <rect x="500" y="126" width="350" height="74" rx="8" fill="url(#h-rose)" stroke="#e11d48" stroke-width="1.8"/>
+  <text x="675" y="156" text-anchor="middle" font-size="12" font-weight="700" fill="#e11d48">1D Row Partitioning:</text>
+  <text x="675" y="180" text-anchor="middle" font-size="11.5" font-weight="500" fill="#1e293b">Each proc receives full matrix B -&gt; O(N^2) comm</text>
+  <rect x="500" y="220" width="350" height="74" rx="8" fill="url(#h-teal)" stroke="#16a34a" stroke-width="1.8"/>
+  <text x="675" y="250" text-anchor="middle" font-size="12" font-weight="700" fill="#16a34a">2D Checkerboard (Cannon / SUMMA):</text>
+  <text x="675" y="274" text-anchor="middle" font-size="11.5" font-weight="700" fill="#16a34a">Each proc receives only O(N^2 / sqrt(P)) data!</text>
+  <text x="675" y="342" text-anchor="middle" font-size="11.5" font-weight="600" fill="#7c3aed">Matrix Powers A^k: Repeated Squaring in O(log k) GEMMs</text>
+</svg>

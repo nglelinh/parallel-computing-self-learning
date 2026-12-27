@@ -1,0 +1,47 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 920 420" width="920" height="420" font-family="'Segoe UI', 'Helvetica Neue', Arial, sans-serif">
+  <defs>
+    <pattern id="dotgrid" width="20" height="20" patternUnits="userSpaceOnUse">
+      <circle cx="2" cy="2" r="1" fill="#e2e8f0"/>
+    </pattern>
+    <pattern id="h-blue" width="8" height="8" patternUnits="userSpaceOnUse" patternTransform="rotate(45)">
+      <line x1="0" y1="0" x2="0" y2="8" stroke="#bfdbfe" stroke-width="2"/>
+    </pattern>
+    <pattern id="h-teal" width="8" height="8" patternUnits="userSpaceOnUse" patternTransform="rotate(45)">
+      <line x1="0" y1="0" x2="0" y2="8" stroke="#99f6e4" stroke-width="2"/>
+    </pattern>
+    <pattern id="h-violet" width="8" height="8" patternUnits="userSpaceOnUse" patternTransform="rotate(45)">
+      <line x1="0" y1="0" x2="0" y2="8" stroke="#ddd6fe" stroke-width="2"/>
+    </pattern>
+    <pattern id="h-rose" width="8" height="8" patternUnits="userSpaceOnUse" patternTransform="rotate(45)">
+      <line x1="0" y1="0" x2="0" y2="8" stroke="#fecdd3" stroke-width="2"/>
+    </pattern>
+    <pattern id="h-amber" width="8" height="8" patternUnits="userSpaceOnUse" patternTransform="rotate(45)">
+      <line x1="0" y1="0" x2="0" y2="8" stroke="#fde68a" stroke-width="2"/>
+    </pattern>
+    <marker id="arr" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="context-stroke"/>
+    </marker>
+  </defs>
+  <rect width="920" height="420" rx="12" fill="#ffffff" stroke="#e2e8f0" stroke-width="1.5"/>
+  <rect width="920" height="420" rx="12" fill="url(#dotgrid)"/>
+  <text x="460.0" y="34" text-anchor="middle" font-size="15" font-weight="700" fill="#1e293b">MPI Lab Benchmarking: Strong Scaling vs Weak Scaling Diagnostics</text>
+  <line x1="36" y1="46" x2="884" y2="46" stroke="#e2e8f0" stroke-width="1.2"/>
+  <rect x="40" y="70" width="405" height="310" rx="12" fill="#f8fafc" stroke="#2563eb" stroke-width="2"/>
+  <text x="242" y="96" text-anchor="middle" font-size="13" font-weight="700" fill="#2563eb">Strong Scaling (Fixed Total Size N)</text>
+  <line x1="90" y1="310" x2="400" y2="310" stroke="#1e293b" stroke-width="1.8" stroke-linecap="round"/>
+  <line x1="90" y1="310" x2="90" y2="130" stroke="#1e293b" stroke-width="1.8" stroke-linecap="round"/>
+  <line x1="90" y1="310" x2="380" y2="140" stroke="#2563eb" stroke-width="2" stroke-linecap="round" stroke-dasharray="5,4"/>
+  <text x="330" y="148" text-anchor="middle" font-size="11" font-weight="600" fill="#2563eb">Ideal Linear</text>
+  <path d="M 90 310 Q 220 220 380 205" fill="none" stroke="#0d9488" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/>
+  <text x="315" y="226" text-anchor="middle" font-size="11" font-weight="700" fill="#0d9488">Measured (Comm overhead)</text>
+  <text x="242" y="344" text-anchor="middle" font-size="11.5" font-weight="600" fill="#64748b">Processors P -&gt;   (Goal: T(P) drops as 1/P)</text>
+  <rect x="475" y="70" width="405" height="310" rx="12" fill="#f8fafc" stroke="#7c3aed" stroke-width="2"/>
+  <text x="677" y="96" text-anchor="middle" font-size="13" font-weight="700" fill="#7c3aed">Weak Scaling (Fixed Work N/P per Rank)</text>
+  <line x1="525" y1="310" x2="835" y2="310" stroke="#1e293b" stroke-width="1.8" stroke-linecap="round"/>
+  <line x1="525" y1="310" x2="525" y2="130" stroke="#1e293b" stroke-width="1.8" stroke-linecap="round"/>
+  <line x1="525" y1="220" x2="820" y2="220" stroke="#7c3aed" stroke-width="2" stroke-linecap="round" stroke-dasharray="5,4"/>
+  <text x="750" y="208" text-anchor="middle" font-size="11" font-weight="600" fill="#7c3aed">Ideal Flat T(P)=T(1)</text>
+  <path d="M 525 220 Q 680 212 820 175" fill="none" stroke="#d97706" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/>
+  <text x="730" y="168" text-anchor="middle" font-size="11" font-weight="700" fill="#d97706">Measured (Allreduce O(log P))</text>
+  <text x="677" y="344" text-anchor="middle" font-size="11.5" font-weight="600" fill="#64748b">Processors P -&gt;   (Goal: Constant runtime)</text>
+</svg>

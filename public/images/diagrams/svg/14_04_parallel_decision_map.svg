@@ -1,0 +1,43 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 920 420" width="920" height="420" font-family="'Segoe UI', 'Helvetica Neue', Arial, sans-serif">
+  <defs>
+    <pattern id="dotgrid" width="20" height="20" patternUnits="userSpaceOnUse">
+      <circle cx="2" cy="2" r="1" fill="#e2e8f0"/>
+    </pattern>
+    <pattern id="h-blue" width="8" height="8" patternUnits="userSpaceOnUse" patternTransform="rotate(45)">
+      <line x1="0" y1="0" x2="0" y2="8" stroke="#bfdbfe" stroke-width="2"/>
+    </pattern>
+    <pattern id="h-teal" width="8" height="8" patternUnits="userSpaceOnUse" patternTransform="rotate(45)">
+      <line x1="0" y1="0" x2="0" y2="8" stroke="#99f6e4" stroke-width="2"/>
+    </pattern>
+    <pattern id="h-violet" width="8" height="8" patternUnits="userSpaceOnUse" patternTransform="rotate(45)">
+      <line x1="0" y1="0" x2="0" y2="8" stroke="#ddd6fe" stroke-width="2"/>
+    </pattern>
+    <pattern id="h-rose" width="8" height="8" patternUnits="userSpaceOnUse" patternTransform="rotate(45)">
+      <line x1="0" y1="0" x2="0" y2="8" stroke="#fecdd3" stroke-width="2"/>
+    </pattern>
+    <pattern id="h-amber" width="8" height="8" patternUnits="userSpaceOnUse" patternTransform="rotate(45)">
+      <line x1="0" y1="0" x2="0" y2="8" stroke="#fde68a" stroke-width="2"/>
+    </pattern>
+    <marker id="arr" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="context-stroke"/>
+    </marker>
+  </defs>
+  <rect width="920" height="420" rx="12" fill="#ffffff" stroke="#e2e8f0" stroke-width="1.5"/>
+  <rect width="920" height="420" rx="12" fill="url(#dotgrid)"/>
+  <text x="460.0" y="34" text-anchor="middle" font-size="15" font-weight="700" fill="#1e293b">Parallel Systems Decision Map: Matching Hardware to Programming Model</text>
+  <line x1="36" y1="46" x2="884" y2="46" stroke="#e2e8f0" stroke-width="1.2"/>
+  <rect x="40" y="72" width="840" height="290" rx="12" fill="#f8fafc" stroke="#2563eb" stroke-width="2"/>
+  <text x="460" y="100" text-anchor="middle" font-size="14" font-weight="700" fill="#2563eb">Choosing the Right Parallel Weapon for Your Capstone &amp; Exam</text>
+  <rect x="70" y="126" width="380" height="86" rx="10" fill="url(#h-blue)" stroke="#2563eb" stroke-width="2"/>
+  <text x="260" y="160" text-anchor="middle" font-size="13" font-weight="700" fill="#2563eb">1 Node CPU (4–128 cores)</text>
+  <text x="260" y="186" text-anchor="middle" font-size="12" font-weight="600" fill="#1e293b">OpenMP + SIMD + Cache Blocking</text>
+  <rect x="470" y="126" width="380" height="86" rx="10" fill="url(#h-teal)" stroke="#0d9488" stroke-width="2"/>
+  <text x="660" y="160" text-anchor="middle" font-size="13" font-weight="700" fill="#0d9488">1–8 GPUs (Data-Parallel)</text>
+  <text x="660" y="186" text-anchor="middle" font-size="12" font-weight="600" fill="#1e293b">CUDA / Thrust / Triton + Tensor Cores</text>
+  <rect x="70" y="234" width="380" height="86" rx="10" fill="url(#h-violet)" stroke="#7c3aed" stroke-width="2"/>
+  <text x="260" y="268" text-anchor="middle" font-size="13" font-weight="700" fill="#7c3aed">Multi-Node HPC Cluster</text>
+  <text x="260" y="294" text-anchor="middle" font-size="12" font-weight="600" fill="#1e293b">MPI (Non-Blocking) + Hybrid OpenMP/CUDA</text>
+  <rect x="470" y="234" width="380" height="86" rx="10" fill="url(#h-amber)" stroke="#d97706" stroke-width="2"/>
+  <text x="660" y="268" text-anchor="middle" font-size="13" font-weight="700" fill="#d97706">Big Data / Distributed AI</text>
+  <text x="660" y="294" text-anchor="middle" font-size="12" font-weight="600" fill="#1e293b">Spark / Ray / PyTorch FSDP + NCCL</text>
+</svg>

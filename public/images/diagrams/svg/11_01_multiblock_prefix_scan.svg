@@ -1,0 +1,61 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 920 420" width="920" height="420" font-family="'Segoe UI', 'Helvetica Neue', Arial, sans-serif">
+  <defs>
+    <pattern id="dotgrid" width="20" height="20" patternUnits="userSpaceOnUse">
+      <circle cx="2" cy="2" r="1" fill="#e2e8f0"/>
+    </pattern>
+    <pattern id="h-blue" width="8" height="8" patternUnits="userSpaceOnUse" patternTransform="rotate(45)">
+      <line x1="0" y1="0" x2="0" y2="8" stroke="#bfdbfe" stroke-width="2"/>
+    </pattern>
+    <pattern id="h-teal" width="8" height="8" patternUnits="userSpaceOnUse" patternTransform="rotate(45)">
+      <line x1="0" y1="0" x2="0" y2="8" stroke="#99f6e4" stroke-width="2"/>
+    </pattern>
+    <pattern id="h-violet" width="8" height="8" patternUnits="userSpaceOnUse" patternTransform="rotate(45)">
+      <line x1="0" y1="0" x2="0" y2="8" stroke="#ddd6fe" stroke-width="2"/>
+    </pattern>
+    <pattern id="h-rose" width="8" height="8" patternUnits="userSpaceOnUse" patternTransform="rotate(45)">
+      <line x1="0" y1="0" x2="0" y2="8" stroke="#fecdd3" stroke-width="2"/>
+    </pattern>
+    <pattern id="h-amber" width="8" height="8" patternUnits="userSpaceOnUse" patternTransform="rotate(45)">
+      <line x1="0" y1="0" x2="0" y2="8" stroke="#fde68a" stroke-width="2"/>
+    </pattern>
+    <marker id="arr" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="context-stroke"/>
+    </marker>
+  </defs>
+  <rect width="920" height="420" rx="12" fill="#ffffff" stroke="#e2e8f0" stroke-width="1.5"/>
+  <rect width="920" height="420" rx="12" fill="url(#dotgrid)"/>
+  <text x="460.0" y="34" text-anchor="middle" font-size="15" font-weight="700" fill="#1e293b">Scaling Parallel Prefix Sum Across Arbitrary Cores or Cluster Nodes</text>
+  <line x1="36" y1="46" x2="884" y2="46" stroke="#e2e8f0" stroke-width="1.2"/>
+  <rect x="40" y="72" width="840" height="130" rx="10" fill="#f8fafc" stroke="#2563eb" stroke-width="2"/>
+  <text x="460" y="98" text-anchor="middle" font-size="13.5" font-weight="700" fill="#2563eb">Multi-Block / Distributed Scan: 3-Phase Block-Scan-Add</text>
+  <rect x="74" y="118" width="170" height="56" rx="8" fill="url(#h-blue)" stroke="#2563eb" stroke-width="1.8"/>
+  <text x="159" y="142" text-anchor="middle" font-size="11.5" font-weight="700" fill="#1e293b">Chunk 0: Local Scan</text>
+  <text x="159" y="162" text-anchor="middle" font-size="11" font-weight="600" fill="#2563eb">Block Total S_0</text>
+  <line x1="159" y1="174" x2="159" y2="226" stroke="#0d9488" stroke-width="2" stroke-linecap="round" marker-end="url(#arr)"/>
+  <rect x="274" y="118" width="170" height="56" rx="8" fill="url(#h-blue)" stroke="#2563eb" stroke-width="1.8"/>
+  <text x="359" y="142" text-anchor="middle" font-size="11.5" font-weight="700" fill="#1e293b">Chunk 1: Local Scan</text>
+  <text x="359" y="162" text-anchor="middle" font-size="11" font-weight="600" fill="#2563eb">Block Total S_1</text>
+  <line x1="359" y1="174" x2="359" y2="226" stroke="#0d9488" stroke-width="2" stroke-linecap="round" marker-end="url(#arr)"/>
+  <rect x="474" y="118" width="170" height="56" rx="8" fill="url(#h-blue)" stroke="#2563eb" stroke-width="1.8"/>
+  <text x="559" y="142" text-anchor="middle" font-size="11.5" font-weight="700" fill="#1e293b">Chunk 2: Local Scan</text>
+  <text x="559" y="162" text-anchor="middle" font-size="11" font-weight="600" fill="#2563eb">Block Total S_2</text>
+  <line x1="559" y1="174" x2="559" y2="226" stroke="#0d9488" stroke-width="2" stroke-linecap="round" marker-end="url(#arr)"/>
+  <rect x="674" y="118" width="170" height="56" rx="8" fill="url(#h-blue)" stroke="#2563eb" stroke-width="1.8"/>
+  <text x="759" y="142" text-anchor="middle" font-size="11.5" font-weight="700" fill="#1e293b">Chunk 3: Local Scan</text>
+  <text x="759" y="162" text-anchor="middle" font-size="11" font-weight="600" fill="#2563eb">Block Total S_3</text>
+  <line x1="759" y1="174" x2="759" y2="226" stroke="#0d9488" stroke-width="2" stroke-linecap="round" marker-end="url(#arr)"/>
+  <rect x="160" y="232" width="600" height="54" rx="8" fill="url(#h-amber)" stroke="#d97706" stroke-width="2"/>
+  <text x="460" y="264" text-anchor="middle" font-size="12.5" font-weight="700" fill="#d97706">Phase 2: Exclusive Scan of Block Totals -&gt; Offsets [0, S0, S0+S1, ...]</text>
+  <line x1="159" y1="286" x2="159" y2="326" stroke="#16a34a" stroke-width="2" stroke-linecap="round" marker-end="url(#arr)"/>
+  <rect x="74" y="330" width="170" height="44" rx="8" fill="url(#h-teal)" stroke="#16a34a" stroke-width="1.8"/>
+  <text x="159" y="357" text-anchor="middle" font-size="11.5" font-weight="700" fill="#16a34a">Chunk 0 += Offset_0</text>
+  <line x1="359" y1="286" x2="359" y2="326" stroke="#16a34a" stroke-width="2" stroke-linecap="round" marker-end="url(#arr)"/>
+  <rect x="274" y="330" width="170" height="44" rx="8" fill="url(#h-teal)" stroke="#16a34a" stroke-width="1.8"/>
+  <text x="359" y="357" text-anchor="middle" font-size="11.5" font-weight="700" fill="#16a34a">Chunk 1 += Offset_1</text>
+  <line x1="559" y1="286" x2="559" y2="326" stroke="#16a34a" stroke-width="2" stroke-linecap="round" marker-end="url(#arr)"/>
+  <rect x="474" y="330" width="170" height="44" rx="8" fill="url(#h-teal)" stroke="#16a34a" stroke-width="1.8"/>
+  <text x="559" y="357" text-anchor="middle" font-size="11.5" font-weight="700" fill="#16a34a">Chunk 2 += Offset_2</text>
+  <line x1="759" y1="286" x2="759" y2="326" stroke="#16a34a" stroke-width="2" stroke-linecap="round" marker-end="url(#arr)"/>
+  <rect x="674" y="330" width="170" height="44" rx="8" fill="url(#h-teal)" stroke="#16a34a" stroke-width="1.8"/>
+  <text x="759" y="357" text-anchor="middle" font-size="11.5" font-weight="700" fill="#16a34a">Chunk 3 += Offset_3</text>
+</svg>

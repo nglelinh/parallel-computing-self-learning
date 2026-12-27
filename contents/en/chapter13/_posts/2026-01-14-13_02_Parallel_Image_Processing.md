@@ -9,11 +9,11 @@ lesson_type: required
 excerpt: "Achieving 60+ FPS on 4K video by combining per-pixel GPU parallelism, 2D Halo Tiling, and separable 1D filter factorization (K² → 2K)."
 ---
 
-## The Problem: Real-Time 4K Filtering Exceeds Single-Core Budgets
+## Real-Time 4K Filtering Exceeds Single-Core Budgets
 
 A $15 \times 15$ Gaussian blur on a 4K frame (8.3M pixels) requires 1.87 billion multiply-adds per frame—impossible on one CPU core within a $16.6\text{ ms}$ (60 FPS) budget.
 
-## Core Solution Idea: 2D Data Parallelism + Separable Filter Factorization
+## 2D Data Parallelism + Separable Filter Factorization
 
 Map one GPU thread per pixel with 2D Shared-Memory Halo Tiling, and exploit **separability** ($G = u v^T$) for Gaussian/Sobel/Box filters: running a 1D horizontal pass followed by a 1D vertical pass cuts work from $K^2$ to **$2K$** (7.5x fewer ops for $K = 15$!).
 

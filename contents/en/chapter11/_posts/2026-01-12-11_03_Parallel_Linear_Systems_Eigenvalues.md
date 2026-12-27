@@ -9,11 +9,11 @@ lesson_type: required
 excerpt: "Unlocking 100% parallelism in Gauss–Seidel via Red–Black checkerboard coloring, comparing against Jacobi, and scaling Power Iteration for dominant eigenvalues."
 ---
 
-## The Problem: Fast-Converging Solvers Introduce Serial Data Dependencies
+## Fast-Converging Solvers Introduce Serial Data Dependencies
 
 For large linear systems $Ax = b$, **Jacobi** is trivially parallel (using only previous-step values $x^{(k)}$) but converges slowly, whereas **Gauss–Seidel** converges twice as fast yet couples each unknown sequentially to its neighbors.
 
-## Core Solution Idea: Red–Black Checkerboard Coloring & Parallel Power Iteration
+## Red–Black Checkerboard Coloring & Parallel Power Iteration
 
 On a 5-point 2D grid, every **Red** cell touches only **Black** neighbors and vice versa. Updating all Red cells in parallel followed by all Black cells achieves **Gauss–Seidel convergence at Jacobi parallelism**.
 

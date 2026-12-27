@@ -9,11 +9,11 @@ lesson_type: required
 excerpt: "Eliminating intermediate DRAM arrays via Thrust fancy iterators (zip, counting, transform) and mixing Thrust seamlessly with raw CUDA kernels."
 ---
 
-## The Problem: Chained Library Calls Spill Intermediate Arrays to DRAM
+## Chained Library Calls Spill Intermediate Arrays to DRAM
 
 Computing a dot product $\sum_i x_i y_i$ by running `thrust::transform` into a temporary array `tmp` followed by `thrust::reduce(tmp)` adds $N$ DRAM writes and $N$ DRAM reads. On memory-bound workloads, those wasted round-trips nearly **double** runtime.
 
-## Core Solution Idea: Kernel Fusion via Fancy Iterators
+## Kernel Fusion via Fancy Iterators
 
 Thrust **fancy iterators** (`counting_iterator`, `zip_iterator`, `transform_iterator`, `permutation_iterator`) allocate zero DRAM—they evaluate expressions on the fly inside registers, **fusing** multiple operations into a single memory pass.
 

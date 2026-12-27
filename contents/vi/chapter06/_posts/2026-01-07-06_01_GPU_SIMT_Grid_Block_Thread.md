@@ -9,11 +9,11 @@ lesson_type: required
 excerpt: "Hiểu vì sao GPU dùng hàng nghìn luồng nhẹ thay vì vài nhân CPU lớn, cơ chế SIMT theo từng warp 32 luồng và cái giá của warp divergence."
 ---
 
-## Bài toán: CPU giỏi giảm độ trễ, nhưng nghẽn khi xử lý hàng triệu điểm dữ liệu độc lập
+## CPU giỏi giảm độ trễ, nhưng nghẽn khi xử lý hàng triệu điểm dữ liệu độc lập
 
 Một CPU hiện đại dành phần lớn diện tích silicon cho bộ dự đoán nhánh (branch predictor), thực thi ngoài thứ tự (out-of-order execution) và bộ đệm L1/L2/L3 khổng lồ để chạy *một* luồng nhanh nhất có thể. Nhưng khi ta cần cộng hai vector 10 triệu phần tử hoặc tính tích ma trận cho mạng nơ-ron, ta không cần đoán nhánh tinh vi — ta cần hàng nghìn phép toán số học chạy đồng thời. Nếu vẫn giữ kiến trúc CPU, chi phí mạch điều khiển trên mỗi phép toán quá đắt và độ trễ truy cập DRAM (vài trăm chu kỳ) khiến nhân xử lý liên tục ngồi chờ.
 
-## Ý tưởng cốt lõi: Che giấu độ trễ bằng SIMT và hàng nghìn luồng nhẹ
+## Che giấu độ trễ bằng SIMT và hàng nghìn luồng nhẹ
 
 GPU đảo ngược triết lý thiết kế: cắt giảm mạch điều khiển phức tạp và cache lớn, thay bằng hàng nghìn đơn vị số học (ALU) gom vào các **Streaming Multiprocessor (SM)**. Để che giấu độ trễ bộ nhớ mà không cần cache khổng lồ, phần cứng giữ đồng thời hàng trăm luồng trên mỗi SM và chuyển đổi giữa các nhóm luồng chỉ trong **1 chu kỳ** (zero-overhead context switch).
 
@@ -35,6 +35,9 @@ if ((tid / 32) % 2 == 0) {
 
 
 {% include interactive-frame.html path="interactives/chapter06/warp_divergence.html" title="Mô phỏng tương tác: CUDA Warp Divergence" height="400px" %}
+
+
+{% include reel.html src="warp-divergence.mp4" caption="Video minh họa: Phân kỳ Warp (Warp Divergence) trong mô hình SIMT" %}
 
 ## Tự kiểm tra
 

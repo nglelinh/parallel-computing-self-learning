@@ -9,11 +9,11 @@ lesson_type: required
 excerpt: "Mở rộng phép Prefix Sum vượt khỏi giới hạn một block GPU hay một máy đơn lẻ bằng thuật toán 3 pha Block–Scan–Add."
 ---
 
-## Bài toán: Thuật toán Blelloch chỉ chạy trong 1 block hoặc 1 nút — làm sao scan mảng 1 tỷ phần tử?
+## Thuật toán Blelloch chỉ chạy trong 1 block hoặc 1 nút — làm sao scan mảng 1 tỷ phần tử?
 
 Ở Chương 07 ta thấy thuật toán Blelloch cực nhanh trong Shared Memory của một block (ví dụ 1024 phần tử). Nhưng khi mảng có $N = 10^9$ phần tử nằm rải rác trên hàng nghìn block GPU hoặc hàng trăm node MPI, ta không có cơ chế đồng bộ toàn cục nhanh ở từng tầng của cây nhị phân.
 
-## Ý tưởng cốt lõi: Thuật toán 3 pha (Local Scan $\to$ Scan tổng khối $\to$ Cộng bù Offset)
+## Thuật toán 3 pha (Local Scan $\to$ Scan tổng khối $\to$ Cộng bù Offset)
 
 Chia mảng thành $P$ đoạn liên tiếp (mỗi lõi CPU, block GPU hoặc rank MPI giữ 1 đoạn):
 1. **Pha 1 (Song song hoàn toàn)**: Mỗi đơn vị tự chạy scan cục bộ trên đoạn của mình và lưu lại tổng cuối đoạn $S_i$.

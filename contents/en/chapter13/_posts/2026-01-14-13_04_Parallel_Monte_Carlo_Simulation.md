@@ -9,11 +9,11 @@ lesson_type: required
 excerpt: "Why embarrassingly parallel Monte Carlo breaks under shared rand() or naive thread seeds, and how counter-based RNGs (Philox) guarantee independence and determinism."
 ---
 
-## The Problem: Shared or Correlated RNGs Silently Break Parallel Monte Carlo
+## Shared or Correlated RNGs Silently Break Parallel Monte Carlo
 
 Monte Carlo error shrinks as $1/\sqrt{N}$, making it a classic embarrassingly parallel workload. Yet calling standard `rand()` across threads serializes on an internal lock, while seeding classic LCGs with `thread_id` often creates correlated or overlapping streams that bias statistical results.
 
-## Core Solution Idea: Counter-Based RNGs (Philox / Threefry)
+## Counter-Based RNGs (Philox / Threefry)
 
 Modern parallel RNGs like **Philox** (default in cuRAND, PyTorch, JAX) compute random numbers via a stateless cryptographic bijection:
 

@@ -9,11 +9,11 @@ lesson_type: required
 excerpt: "Tại sao đa số kernel CUDA bị nghẽn ở băng thông bộ nhớ, cơ chế gộp truy cập (coalescing) của warp và cách giảm chi phí truyền qua PCIe."
 ---
 
-## Bài toán: Hàng nghìn nhân tính toán bị đói dữ liệu vì truy cập rải rác và cổ chai PCIe
+## Hàng nghìn nhân tính toán bị đói dữ liệu vì truy cập rải rác và cổ chai PCIe
 
 Một GPU H100 hay RTX 4090 có băng thông bộ nhớ nội bộ từ $1000$ đến $3350\text{ GB/s}$, nhưng chỉ cần 32 luồng trong cùng một warp đọc 32 số `float` nằm rải rác trên 32 dòng cache khác nhau (mỗi dòng 128 byte), phần cứng buộc phải kéo tới $32 \times 128 = 4096\text{ byte}$ chỉ để dùng $128\text{ byte}$ — lãng phí tới **96.9% băng thông**! Chưa kể, đường truyền PCIe giữa CPU và GPU chỉ đạt khoảng $16$–$64\text{ GB/s}$, chậm hơn bộ nhớ GPU hàng chục lần: nếu sao chép dữ liệu qua lại mỗi bước nhỏ, thời gian truyền sẽ nuốt chửng mọi lợi ích tăng tốc.
 
-## Ý tưởng cốt lõi: Gộp truy cập liên tiếp (Coalescing) và giữ dữ liệu lâu trên GPU
+## Gộp truy cập liên tiếp (Coalescing) và giữ dữ liệu lâu trên GPU
 
 Bộ điều khiển bộ nhớ GPU phục vụ yêu cầu theo từng **warp** và theo đơn vị **cache line 128 byte** (hoặc sector 32 byte). Khi luồng `threadIdx.x = k` truy cập phần tử ở địa chỉ liên tiếp `base + k`, phần cứng **gộp (coalesce)** cả 32 yêu cầu của warp thành **duy nhất 1 giao dịch 128 byte** ($32 \times 4\text{ B} = 128\text{ B}$).
 

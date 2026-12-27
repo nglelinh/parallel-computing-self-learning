@@ -41,6 +41,9 @@ Incrementing $2 \times 10^8$ times across 4 cores: `long c[4]` (false sharing) t
 
 {% include interactive-frame.html path="interactives/chapter03/false_sharing.html" title="Interactive: Cache Line False Sharing (MESI)" height="430px" %}
 
+
+{% include reel.html src="false-sharing.mp4" caption="Video animation: 64B Cache Line False Sharing and the alignas(64) fix" %}
+
 ## Self-Check Exercises
 
 1. If two threads only **read** two variables on the same 64-byte cache line, does False Sharing occur?

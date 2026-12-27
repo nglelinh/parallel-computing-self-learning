@@ -9,11 +9,11 @@ lesson_type: required
 excerpt: "Scaling Prefix Sum beyond a single GPU block or node to billion-element arrays using the three-phase Block–Scan–Add pattern."
 ---
 
-## The Problem: Single-Block Scans Cannot Directly Cover Billion-Element Arrays
+## Single-Block Scans Cannot Directly Cover Billion-Element Arrays
 
 Blelloch's scan runs at peak speed inside one GPU block (e.g., 1024 items), but across thousands of blocks or hundreds of MPI nodes, synchronizing every tree level globally is prohibitively slow.
 
-## Core Solution Idea: Three-Phase Block–Scan–Add
+## Three-Phase Block–Scan–Add
 
 Partition the array into $P$ contiguous chunks:
 1. **Local Scan (Zero Comm)**: Each worker scans its chunk and records its chunk sum $S_i$.

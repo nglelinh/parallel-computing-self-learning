@@ -9,7 +9,7 @@ lesson_type: required
 excerpt: "A rigorous benchmarking protocol: -O3 baselines, median wall-clock timing, reproducing and fixing false sharing, and comparing static vs. dynamic schedules."
 ---
 
-## The Problem: Misleading Speedups from Unoptimized Baselines or Hidden False Sharing
+## Misleading Speedups from Unoptimized Baselines or Hidden False Sharing
 
 Comparing parallel code against an `-O0` serial baseline produces fake speedups, while overlooking false sharing makes 8 threads slower than 1.
 

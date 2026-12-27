@@ -9,7 +9,7 @@ lesson_type: required
 excerpt: "Climbing the 4-step GPU optimization ladder on Reduction (GB/s) and GEMM (GFLOPS), timed accurately with CUDA Events and benchmarked against Thrust/cuBLAS."
 ---
 
-## The Problem: Knowing Whether Your CUDA Kernel Is Near Peak or 10x Too Slow
+## Knowing Whether Your CUDA Kernel Is Near Peak or 10x Too Slow
 
 Correct output is only the starting line. This lab climbs the hardware Roofline on one memory-bound kernel (**Reduction**) and one compute-bound kernel (**GEMM**).
 

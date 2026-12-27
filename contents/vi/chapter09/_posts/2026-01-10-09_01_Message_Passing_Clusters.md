@@ -9,11 +9,11 @@ lesson_type: required
 excerpt: "Vì sao bộ nhớ dùng chung không thể mở rộng lên hàng nghìn máy và mô hình Alpha–Beta đo chi phí truyền thông điệp qua mạng."
 ---
 
-## Bài toán: Một máy chủ đơn lẻ không đủ RAM và số nhân cho bài toán cấp hành tinh
+## Một máy chủ đơn lẻ không đủ RAM và số nhân cho bài toán cấp hành tinh
 
 Khi mô phỏng khí hậu toàn cầu hay huấn luyện mô hình ngôn ngữ nghìn tỷ tham số, dữ liệu cần hàng trăm terabyte RAM — vượt xa mọi máy chủ bộ nhớ dùng chung (SMP/NUMA). Hơn nữa, phần cứng giữ nhất quán cache (MESI) sẽ bùng nổ chi phí nếu cố nối hàng nghìn CPU vào chung một không gian địa chỉ.
 
-## Ý tưởng cốt lõi: Bộ nhớ phân tán + Truyền thông điệp tường minh (MPI)
+## Bộ nhớ phân tán + Truyền thông điệp tường minh (MPI)
 
 Thay vì ép phần cứng giả lập một vùng nhớ chung khổng lồ, ta nối hàng nghìn máy độc lập (**node**) qua mạng tốc độ cao (InfiniBand, Fat-Tree, Torus/Hypercube). Mỗi tiến trình (**rank**) sở hữu hoàn toàn RAM riêng; muốn dùng dữ liệu của rank khác, chúng bắt buộc phải gửi và nhận **thông điệp (message)** tường minh theo chuẩn **MPI (Message Passing Interface)**.
 

@@ -9,11 +9,11 @@ lesson_type: required
 excerpt: "Vì sao chỉ song song hóa hai lời gọi đệ quy của Quicksort/Mergesort vẫn bị nghẽn theo định luật Amdahl ở bước phân hoạch/trộn cấp cao nhất, và cách phá bỏ nút thắt đó."
 ---
 
-## Bài toán: Song song hóa ngây thơ Quicksort và Mergesort chỉ đạt tăng tốc tối đa ~2–4 lần!
+## Song song hóa ngây thơ Quicksort và Mergesort chỉ đạt tăng tốc tối đa ~2–4 lần!
 
 Nhiều người nghĩ chỉ cần thêm `#pragma omp task` cho hai nhánh đệ quy trái và phải là Quicksort/Mergesort sẽ tăng tốc tuyến tính. Sai lầm! Ở cấp đệ quy đầu tiên (toàn bộ mảng $N$ phần tử), **bước phân hoạch (`partition`) của Quicksort** hoặc **bước trộn (`merge`) của Mergesort** vẫn chạy *tuần tự 1 luồng* mất $O(N)$ thời gian! Theo định luật Amdahl, phần tuần tự $O(N)$ ở đỉnh cây này chặn đứng tốc độ dù bạn có 128 nhân.
 
-## Ý tưởng cốt lõi: Song song hóa ngay chính bước Partition và bước Merge
+## Song song hóa ngay chính bước Partition và bước Merge
 
 - **Parallel Partition (Quicksort)**: Dùng **Exclusive Prefix Scan** trên cờ `a[i] < pivot` để mọi luồng ghi song song các phần tử nhỏ hơn pivot về nửa trái và lớn hơn về nửa phải trong $O(\log N)$ bước!
 - **Parallel Merge (Mergesort)**: Lấy phần tử trung vị `mid` của mảng $A$, dùng **tìm kiếm nhị phân** tìm vị trí tương ứng của nó trong mảng $B$ ($O(\log N)$), cắt bài toán trộn thành **hai bài toán trộn con độc lập** chạy song song.

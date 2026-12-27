@@ -9,11 +9,11 @@ lesson_type: required
 excerpt: "Phá vỡ sự phụ thuộc tuần tự rõ rệt của tổng tiền tố để song song hóa lọc mảng, nén luồng và Radix Sort bằng thuật toán Blelloch đạt hiệu quả công O(N)."
 ---
 
-## Bài toán: Tổng tiền tố trông có vẻ "bắt buộc phải chạy tuần tự"
+## Tổng tiền tố trông có vẻ "bắt buộc phải chạy tuần tự"
 
 Cho mảng $a = [a_0, a_1, \dots, a_{n-1}]$, phép **exclusive scan** tính mảng $y$ với $y_i = \sum_{j < i} a_j$ (ví dụ `[3, 1, 7, 0]` $\to$ `[0, 3, 4, 11]`). Nhìn công thức đệ quy $y_i = y_{i-1} + a_{i-1}$, phần tử sau phụ thuộc trực tiếp vào phần tử trước! Nhưng scan lại là viên gạch nền móng của hầu hết các thuật toán song song phức tạp (lọc phần tử — *stream compaction*, cấp phát bộ nhớ song song, Radix Sort). Làm sao tính nó song song?
 
-## Ý tưởng cốt lõi: Đánh đổi bước (Span) vs tổng công việc (Work) với cây Blelloch hai pha
+## Đánh đổi bước (Span) vs tổng công việc (Work) với cây Blelloch hai pha
 
 Có hai chiến lược kinh điển:
 1. **Hillis–Steele (Step-efficient)**: Ở bước $d$, mọi vị trí $i \ge 2^d$ cộng thêm phần tử cách nó $2^d$ về bên trái. Chỉ mất $\log_2 N$ bước, nhưng tổng số phép cộng là **$O(N \log N)$** — khi $N = 10^6$, thuật toán làm thừa gấp **20 lần** công việc so với CPU tuần tự!
@@ -32,6 +32,9 @@ Muốn lọc các số dương từ mảng `A` mà không biết mỗi luồng s
 
 
 {% include interactive-frame.html path="interactives/chapter07/prefix_scan_tree.html" title="Mô phỏng tương tác: Cây Blelloch Exclusive Scan" height="400px" %}
+
+
+{% include reel.html src="prefix-scan.mp4" caption="Video minh họa: Thuật toán Blelloch Exclusive Scan (Up-Sweep & Down-Sweep)" %}
 
 ## Tự kiểm tra
 

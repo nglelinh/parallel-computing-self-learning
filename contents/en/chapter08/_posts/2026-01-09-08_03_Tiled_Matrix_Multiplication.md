@@ -9,7 +9,7 @@ lesson_type: required
 excerpt: "Why naive GPU GEMM achieves under 5% of peak FLOPS and how B×B Shared-Memory tiling slashes DRAM traffic by B× to reach the Compute Roofline."
 ---
 
-## The Problem: Naive GEMM Re-Reads Every Element $N$ Times from DRAM
+## Naive GEMM Re-Reads Every Element $N$ Times from DRAM
 
 Multiplying two $N \times N$ matrices requires $2N^3$ FLOPs. When a naive kernel has each thread compute one output $C[r][c]$ directly from Global DRAM, every element of $A$ and $B$ is fetched $N$ times—yielding an Operational Intensity of only:
 
@@ -17,7 +17,7 @@ $$I_{\text{naive}} = \frac{2N \text{ FLOPs}}{2N \times 4\text{ B}} = 0.25\text{ 
 
 Stuck deep in the Memory-Bound region, the GPU idles at **2–5%** of peak compute.
 
-## Core Solution Idea: Reuse $B \times B$ Tiles in Shared Memory
+## Reuse $B \times B$ Tiles in Shared Memory
 
 Each $B \times B$ thread block cooperatively loads a sub-tile $A_s$ and $B_s$ into Shared Memory. After `__syncthreads()`, every loaded element participates in **$B$ multiply-adds** at on-chip SRAM speed:
 
@@ -50,6 +50,9 @@ __global__ void tiledGemm(const float* A, const float* Bmat, float* C, int N) {
     if (row < N && col < N) C[row * N + col] = acc;
 }
 ```
+
+
+{% include reel.html src="tiled-gemm.mp4" caption="Video animation: Shared-Memory Tiled GEMM cutting DRAM traffic by B×" %}
 
 ## Self-Check
 

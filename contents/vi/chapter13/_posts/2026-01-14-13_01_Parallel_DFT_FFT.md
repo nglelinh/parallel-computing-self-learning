@@ -9,11 +9,11 @@ lesson_type: required
 excerpt: "Giảm độ phức tạp từ O(N²) xuống O(N log N) bằng sơ đồ cánh bướm Cooley–Tukey và hiểu nút thắt All-to-All ở các tầng bước nhảy lớn trên cụm phân tán."
 ---
 
-## Bài toán: DFT trực tiếp tốn $O(N^2)$ phép toán — bất khả thi với tín hiệu âm thanh, radar và ảnh lớn
+## DFT trực tiếp tốn $O(N^2)$ phép toán — bất khả thi với tín hiệu âm thanh, radar và ảnh lớn
 
 Biến đổi Fourier rời rạc (DFT) trực tiếp đòi hỏi nhân ma trận $N \times N$: với $N = 10^6$ mẫu tín hiệu, $N^2 = 10^{12}$ phép toán. Ngay cả khi chia đều lên nhiều nhân, $O(N^2)$ vẫn quá chậm.
 
-## Ý tưởng cốt lõi: Chia để trị cánh bướm (Cooley–Tukey) + Chuyển vị ma trận cho FFT phân tán
+## Chia để trị cánh bướm (Cooley–Tukey) + Chuyển vị ma trận cho FFT phân tán
 
 Thuật toán **FFT (Fast Fourier Transform)** tách chuỗi độ dài $N$ thành các phần tử chẵn và lẻ, giảm xuống chỉ còn **$\log_2 N$ tầng cánh bướm (butterfly)** — mỗi tầng thực hiện $N/2$ phép ghép cặp độc lập nhau hoàn toàn ($O(N \log N)$ tổng công việc).
 

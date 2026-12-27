@@ -35,6 +35,9 @@ For $p = 0.90$:
 
 {% include interactive-frame.html path="interactives/chapter02/amdahl_gustafson.html" title="Interactive: Amdahl's Law vs. Gustafson's Law" height="460px" %}
 
+
+{% include reel.html src="amdahl-speedup.mp4" caption="Video animation: Amdahl's Law and the 1/s speedup ceiling" %}
+
 ## Self-Check Exercises
 
 1. To achieve $S(64) \ge 32\times$ on 64 cores, what is the maximum allowed serial fraction $(1-p)$?

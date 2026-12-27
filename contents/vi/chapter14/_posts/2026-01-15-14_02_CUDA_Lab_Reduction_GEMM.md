@@ -9,7 +9,7 @@ lesson_type: required
 excerpt: "Leo qua 4 nấc thang tối ưu trên GPU: từ kernel Global ngây thơ đến Coalesced, Shared-Memory Tiling (+1 padding) và Warp Shuffle, đo GB/s và TFLOPS thực tế."
 ---
 
-## Bài toán: Làm sao biết kernel CUDA của bạn đã "đủ nhanh" hay vẫn còn chậm hơn phần cứng 10 lần?
+## Làm sao biết kernel CUDA của bạn đã "đủ nhanh" hay vẫn còn chậm hơn phần cứng 10 lần?
 
 Viết một kernel CUDA chạy ra đúng đáp số chỉ là 10% chặng đường. Trong bài thực hành này, bạn sẽ tối ưu từng bước hai bài toán cốt lõi nhất của GPU — **Reduction** (đại diện Memory-Bound) và **GEMM** (đại diện Compute-Bound) — và đối chiếu trực tiếp với trần phần cứng (Roofline).
 

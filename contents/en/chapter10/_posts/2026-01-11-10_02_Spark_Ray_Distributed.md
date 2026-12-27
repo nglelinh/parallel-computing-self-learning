@@ -9,11 +9,11 @@ lesson_type: required
 excerpt: "How Spark achieves 10–100x speedups over Hadoop via in-memory Lineage DAGs, and how Ray unlocks stateful, dynamic GPU workloads for modern AI."
 ---
 
-## The Problem: Disk-Bound Batch Engines Cannot Serve Iterative or Stateful AI
+## Disk-Bound Batch Engines Cannot Serve Iterative or Stateful AI
 
 Hadoop's disk barriers cripple iterative workloads, while rigid batch dataflows struggle with asynchronous reinforcement learning, hyperparameter sweeps, and stateful GPU model serving.
 
-## Core Solution Idea: In-Memory Lineage DAGs (Spark) and Dynamic Tasks/Actors (Ray)
+## In-Memory Lineage DAGs (Spark) and Dynamic Tasks/Actors (Ray)
 
 1. **Apache Spark**: Keeps working sets in **RAM** as immutable **RDDs / DataFrames** and achieves fault tolerance via **Lineage DAGs** (recomputing lost partitions on demand) while pipelining narrow transformations (`map`, `filter`) without shuffles.
 2. **Ray**: Generalizes distributed Python with stateless **`@ray.remote` Tasks** and stateful **Actors** (e.g., persistent GPU workers) backed by a zero-copy shared object store.

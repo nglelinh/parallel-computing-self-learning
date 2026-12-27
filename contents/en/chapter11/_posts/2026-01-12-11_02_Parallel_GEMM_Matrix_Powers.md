@@ -9,11 +9,11 @@ lesson_type: required
 excerpt: "Why 2D checkerboard partitioning cuts distributed GEMM communication by √P over 1D row strips, plus O(log k) repeated squaring for A^k."
 ---
 
-## The Problem: 1D Row Partitioning Sends the Entire Matrix $B$ to Every Rank
+## 1D Row Partitioning Sends the Entire Matrix $B$ to Every Rank
 
 If $P$ nodes split $A$ into horizontal strips for $C = A \times B$, every node still needs all $N^2$ elements of $B$, causing network traffic to saturate quickly.
 
-## Core Solution Idea: 2D Checkerboard Partitioning (SUMMA) + Repeated Squaring
+## 2D Checkerboard Partitioning (SUMMA) + Repeated Squaring
 
 Arrange $P = q \times q$ nodes in a 2D grid. In **SUMMA**, each step broadcasts a panel of $A$ along processor rows and a panel of $B$ along processor columns, slashing per-node communication to **$O(N^2 / \sqrt{P})$**—a **$\sqrt{P}\times$** reduction!
 

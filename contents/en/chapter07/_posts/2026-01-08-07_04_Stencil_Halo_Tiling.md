@@ -9,7 +9,7 @@ lesson_type: required
 excerpt: "Boosting arithmetic intensity for image convolutions and PDE solvers by staging interior tiles plus halo cells into on-chip Shared Memory."
 ---
 
-## The Problem: Fetching Every Neighbor Repeatedly from Slow DRAM
+## Fetching Every Neighbor Repeatedly from Slow DRAM
 
 In image filtering, convolutions, and PDE **stencil** updates, each output depends on a window of neighbors within radius $R$:
 
@@ -17,7 +17,7 @@ $$\text{out}[i] = \sum_{k=-R}^{R} w_k \cdot \text{in}[i + k]$$
 
 A naive kernel reading directly from Global DRAM fetches every input $2R+1$ times in 1D—and **25 times** for a $5 \times 5$ 2D filter!
 
-## Core Solution Idea: Shared-Memory Tiling with Halo Cells
+## Shared-Memory Tiling with Halo Cells
 
 Adjacent threads in a block share almost the same neighborhoods. Each block stages a tile of size `TILE_DIM + 2 * R` into Shared Memory: the interior `TILE_DIM` elements plus $R$ **halo cells** on each side. After `__syncthreads()`, every element crosses DRAM only **~1x**, while all $2R+1$ stencil reads hit on-chip SRAM.
 

@@ -9,11 +9,11 @@ lesson_type: required
 excerpt: "Write a complete CUDA kernel from scratch: global thread indexing, ceiling grid sizing, boundary guards, and the host-device execution lifecycle."
 ---
 
-## The Problem: Assigning One Row per Thread When $M$ Is Not a Multiple of Block Size
+## Assigning One Row per Thread When $M$ Is Not a Multiple of Block Size
 
 Suppose we want the sum of every row in an $M \times N$ row-major matrix $A$. On a GPU, we launch thousands of threads in fixed-size blocks (multiples of 32, such as 256). Because $M$ is rarely a neat multiple of 256, the final block inevitably contains extra threads whose index exceeds $M - 1$; without a guard, they corrupt adjacent GPU memory.
 
-## Core Solution Idea: Global Thread ID + Ceiling Division + Boundary Guard
+## Global Thread ID + Ceiling Division + Boundary Guard
 
 Each thread computes its unique row index from its block and local thread coordinates:
 

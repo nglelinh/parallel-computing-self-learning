@@ -9,11 +9,11 @@ lesson_type: required
 excerpt: "Viết mã GPU ngắn gọn như C++ STL mà vẫn đạt tốc độ gần tối ưu nhờ thư viện Thrust (và backend CUB), tách biệt ý tưởng thuật toán khỏi chi tiết chia block."
 ---
 
-## Bài toán: Viết kernel CUDA tay cho mọi thao tác cơ bản vừa dài dòng vừa dễ lỗi
+## Viết kernel CUDA tay cho mọi thao tác cơ bản vừa dài dòng vừa dễ lỗi
 
 Để sắp xếp một mảng 10 triệu số hoặc tính tổng bình phương trên GPU bằng CUDA thuần, bạn phải tự quản lý `cudaMalloc`, tính kích thước grid, xử lý bank conflict, viết cây reduction hai tầng và kiểm tra lỗi ở mọi dòng. Trong thực tế kỹ thuật, 80% thời gian lập trình nên dành cho logic bài toán thay vì viết lại những thuật toán cơ bản đã được tối ưu đến từng chu kỳ.
 
-## Ý tưởng cốt lõi: Tách "CÁI GÌ" (Algorithm) khỏi "NHƯ THẾ NÀO" (Kernel Scheduling)
+## Tách "CÁI GÌ" (Algorithm) khỏi "NHƯ THẾ NÀO" (Kernel Scheduling)
 
 **Thrust** cung cấp giao diện giống hệt **C++ STL** (`thrust::host_vector`, `thrust::device_vector`, `transform`, `reduce`, `sort`, `exclusive_scan`), nhưng bên dưới tự động biên dịch xuống các kernel **CUB** đã được tinh chỉnh riêng cho từng thế hệ GPU.
 

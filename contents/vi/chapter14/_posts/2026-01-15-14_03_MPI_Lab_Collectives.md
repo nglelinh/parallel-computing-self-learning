@@ -9,7 +9,7 @@ lesson_type: required
 excerpt: "Thực hành chạy mpirun, đo độ trễ Ping-Pong ước lượng α–β, thực hiện Halo Exchange không chặn và vẽ biểu đồ Strong Scaling vs Weak Scaling."
 ---
 
-## Bài toán: Phân biệt khi nào cụm MPI chậm do kích thước bài toán quá nhỏ hay do thuật toán giao tiếp kém
+## Phân biệt khi nào cụm MPI chậm do kích thước bài toán quá nhỏ hay do thuật toán giao tiếp kém
 
 Khi tăng số tiến trình $P$, thời gian chạy có thể đột ngột tăng ngược trở lại nếu chi phí truyền thông lấn át tính toán. Bài thực hành này giúp bạn đo chính xác đặc tính mạng của cụm và đánh giá khả năng mở rộng chuẩn mực.
 

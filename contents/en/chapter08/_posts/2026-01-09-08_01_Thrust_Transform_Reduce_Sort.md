@@ -9,11 +9,11 @@ lesson_type: required
 excerpt: "Writing STL-clean GPU code that compiles to near-peak CUB kernels—separating algorithmic intent from manual block-indexing boilerplate."
 ---
 
-## The Problem: Hand-Writing Raw CUDA Kernels for Standard Primitives Is Slow and Error-Prone
+## Hand-Writing Raw CUDA Kernels for Standard Primitives Is Slow and Error-Prone
 
 Sorting 10 million floats or computing a vector norm in raw CUDA demands manual `cudaMalloc`, multi-pass reductions, bank-conflict tuning, and boilerplate error checks. In real engineering, rebuilding solved primitives wastes time and introduces bugs.
 
-## Core Solution Idea: Separate WHAT to Compute from HOW It Schedules on Hardware
+## Separate WHAT to Compute from HOW It Schedules on Hardware
 
 **Thrust** mirrors the **C++ STL** (`host_vector`, `device_vector`, `transform`, `reduce`, `sort`, `exclusive_scan`) while lowering calls to architecture-tuned **CUB** GPU kernels under the hood.
 

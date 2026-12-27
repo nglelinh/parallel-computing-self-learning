@@ -9,11 +9,11 @@ lesson_type: required
 excerpt: "Why shared memory hits a scaling wall beyond a single server, and how the Alpha–Beta latency-bandwidth model governs distributed MPI clusters."
 ---
 
-## The Problem: Single-Node Shared Memory Cannot Scale to Thousands of Machines
+## Single-Node Shared Memory Cannot Scale to Thousands of Machines
 
 Global climate models and trillion-parameter AI training require hundreds of terabytes of RAM—far beyond any single SMP/NUMA server. Hardware cache coherence (MESI) also breaks down if stretched across thousands of sockets.
 
-## Core Solution Idea: Distributed Memory + Explicit Message Passing (MPI)
+## Distributed Memory + Explicit Message Passing (MPI)
 
 Connect hundreds or thousands of independent nodes over a high-speed fabric (InfiniBand, Fat-Tree, Torus/Hypercube). Each process (**rank**) owns private RAM and exchanges explicit messages via **MPI (Message Passing Interface)**—eliminating hardware coherence overhead at planetary scale.
 

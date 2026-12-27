@@ -9,11 +9,11 @@ lesson_type: required
 excerpt: "Replacing O(P) root bottlenecks with O(log P) binomial-tree and bandwidth-optimal ring collectives across MPI_COMM_WORLD."
 ---
 
-## The Problem: A Root `for`-Loop Creates an $O(P)$ Serialization Bottleneck
+## A Root `for`-Loop Creates an $O(P)$ Serialization Bottleneck
 
 Having Rank 0 send an array to $P = 1024$ ranks in a sequential loop takes 1023 steps while the network sits underutilized.
 
-## Core Solution Idea: Tree and Ring Collective Primitives
+## Tree and Ring Collective Primitives
 
 MPI collectives (**`MPI_Bcast`**, **`MPI_Scatter`**, **`MPI_Gather`**, **`MPI_Reduce`**, **`MPI_Allreduce`**) are called by every rank in a communicator. Under the hood, MPI automatically selects **binomial trees** ($\log_2 1024 = 10$ steps!) for small payloads and **ring / Rabenseifner** algorithms for large payloads.
 
@@ -32,6 +32,9 @@ for (long long i = rank; i < N; i += size) {
 local_sum *= h;
 MPI_Reduce(&local_sum, &global_sum, 1, MPI_DOUBLE, MPI_SUM, 0, MPI_COMM_WORLD);
 ```
+
+
+{% include reel.html src="mpi-collectives.mp4" caption="Video animation: Binomial-Tree MPI_Bcast in O(log P) steps" %}
 
 ## Self-Check
 

@@ -9,11 +9,11 @@ lesson_type: required
 excerpt: "Hiding network latency by overlapping interior computation with MPI_Isend/MPI_Irecv/MPI_Waitall, plus systematic MPI debugging practices."
 ---
 
-## The Problem: CPUs Sit Idle While Halo Messages Travel Across the Network
+## CPUs Sit Idle While Halo Messages Travel Across the Network
 
 In distributed stencil simulations, blocking halo exchanges force every CPU core to stall until network packets arrive ($T = T_{\text{comm}} + T_{\text{compute}}$).
 
-## Core Solution Idea: Overlap Communication and Computation via `MPI_Isend`/`MPI_Irecv`
+## Overlap Communication and Computation via `MPI_Isend`/`MPI_Irecv`
 
 Interior grid points do **not** depend on neighbor halos. Split each timestep into three phases:
 1. Post **`MPI_Isend` / `MPI_Irecv`** immediately so the NIC transfers halos asynchronously via DMA.

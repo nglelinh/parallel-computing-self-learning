@@ -9,11 +9,11 @@ lesson_type: required
 excerpt: "Song song hóa K-Means bằng mô hình Map–Assign + AllReduce tâm cụm cực nhẹ, và tính PCA phân tán qua ma trận Gram X^T X."
 ---
 
-## Bài toán: Phân cụm hàng trăm triệu bản ghi dữ liệu chiều cao mà không tốn băng thông mạng
+## Phân cụm hàng trăm triệu bản ghi dữ liệu chiều cao mà không tốn băng thông mạng
 
 K-Means lặp hai bước: (1) gán mỗi điểm vào tâm gần nhất, (2) cập nhật $K$ tâm mới. Nếu $N = 10^8$ điểm, việc di chuyển dữ liệu điểm qua mạng giữa các vòng lặp là bất khả thi.
 
-## Ý tưởng cốt lõi: Giữ dữ liệu cố định tại chỗ — chỉ `AllReduce` thống kê đủ (Sufficient Statistics)
+## Giữ dữ liệu cố định tại chỗ — chỉ `AllReduce` thống kê đủ (Sufficient Statistics)
 
 Mỗi máy (hoặc GPU) giữ cố định mảnh dữ liệu $N/P$ điểm của mình:
 - **Pha gán nhãn (100% song song)**: Tính khoảng cách tới $K$ tâm (thực chất có thể viết thành phép **GEMM** tận dụng Tensor Core!) rồi cộng dồn cục bộ tổng tọa độ `local_sum[K][D]` và số đếm `local_count[K]`.

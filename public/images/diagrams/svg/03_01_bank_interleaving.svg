@@ -1,0 +1,52 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 700 280" width="700" height="280" font-family="'Segoe UI', 'Helvetica Neue', Arial, sans-serif">
+  <defs>
+    <pattern id="dotgrid" width="20" height="20" patternUnits="userSpaceOnUse">
+      <circle cx="2" cy="2" r="1" fill="#e2e8f0"/>
+    </pattern>
+    <pattern id="h-blue" width="8" height="8" patternUnits="userSpaceOnUse" patternTransform="rotate(45)">
+      <line x1="0" y1="0" x2="0" y2="8" stroke="#bfdbfe" stroke-width="2"/>
+    </pattern>
+    <pattern id="h-teal" width="8" height="8" patternUnits="userSpaceOnUse" patternTransform="rotate(45)">
+      <line x1="0" y1="0" x2="0" y2="8" stroke="#99f6e4" stroke-width="2"/>
+    </pattern>
+    <pattern id="h-violet" width="8" height="8" patternUnits="userSpaceOnUse" patternTransform="rotate(45)">
+      <line x1="0" y1="0" x2="0" y2="8" stroke="#ddd6fe" stroke-width="2"/>
+    </pattern>
+    <pattern id="h-rose" width="8" height="8" patternUnits="userSpaceOnUse" patternTransform="rotate(45)">
+      <line x1="0" y1="0" x2="0" y2="8" stroke="#fecdd3" stroke-width="2"/>
+    </pattern>
+    <pattern id="h-amber" width="8" height="8" patternUnits="userSpaceOnUse" patternTransform="rotate(45)">
+      <line x1="0" y1="0" x2="0" y2="8" stroke="#fde68a" stroke-width="2"/>
+    </pattern>
+    <marker id="arr" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="context-stroke"/>
+    </marker>
+  </defs>
+  <rect width="700" height="280" rx="12" fill="#ffffff" stroke="#e2e8f0" stroke-width="1.5"/>
+  <rect width="700" height="280" rx="12" fill="url(#dotgrid)"/>
+  <text x="350.0" y="34" text-anchor="middle" font-size="15" font-weight="700" fill="#1e293b">Xen kẽ Bộ nhớ (Memory Interleaving) và Xung đột Bank</text>
+  <line x1="36" y1="46" x2="664" y2="46" stroke="#e2e8f0" stroke-width="1.2"/>
+  <rect x="85" y="128" width="108" height="96" rx="8" fill="url(#h-blue)" stroke="#2563eb" stroke-width="2.0"/>
+  <text x="139" y="150" text-anchor="middle" font-size="12.5" font-weight="700" fill="#2563eb">Bank 0</text>
+  <text x="139" y="174" text-anchor="middle" font-size="11" font-weight="600" fill="#1e293b">A[0], A[4]</text>
+  <text x="139" y="194" text-anchor="middle" font-size="11" font-weight="600" fill="#64748b">A[8], ...</text>
+  <line x1="139" y1="92" x2="139" y2="126" stroke="#0d9488" stroke-width="2.2" stroke-linecap="round" marker-end="url(#arr)"/>
+  <rect x="230" y="128" width="108" height="96" rx="8" fill="url(#h-blue)" stroke="#2563eb" stroke-width="2.0"/>
+  <text x="284" y="150" text-anchor="middle" font-size="12.5" font-weight="700" fill="#2563eb">Bank 1</text>
+  <text x="284" y="174" text-anchor="middle" font-size="11" font-weight="600" fill="#1e293b">A[1], A[5]</text>
+  <text x="284" y="194" text-anchor="middle" font-size="11" font-weight="600" fill="#64748b">A[9], ...</text>
+  <line x1="284" y1="92" x2="284" y2="126" stroke="#0d9488" stroke-width="2.2" stroke-linecap="round" marker-end="url(#arr)"/>
+  <rect x="375" y="128" width="108" height="96" rx="8" fill="url(#h-blue)" stroke="#2563eb" stroke-width="2.0"/>
+  <text x="429" y="150" text-anchor="middle" font-size="12.5" font-weight="700" fill="#2563eb">Bank 2</text>
+  <text x="429" y="174" text-anchor="middle" font-size="11" font-weight="600" fill="#1e293b">A[2], A[6]</text>
+  <text x="429" y="194" text-anchor="middle" font-size="11" font-weight="600" fill="#64748b">A[10], ...</text>
+  <line x1="429" y1="92" x2="429" y2="126" stroke="#0d9488" stroke-width="2.2" stroke-linecap="round" marker-end="url(#arr)"/>
+  <rect x="520" y="128" width="108" height="96" rx="8" fill="url(#h-blue)" stroke="#2563eb" stroke-width="2.0"/>
+  <text x="574" y="150" text-anchor="middle" font-size="12.5" font-weight="700" fill="#2563eb">Bank 3</text>
+  <text x="574" y="174" text-anchor="middle" font-size="11" font-weight="600" fill="#1e293b">A[3], A[7]</text>
+  <text x="574" y="194" text-anchor="middle" font-size="11" font-weight="600" fill="#64748b">A[11], ...</text>
+  <line x1="574" y1="92" x2="574" y2="126" stroke="#0d9488" stroke-width="2.2" stroke-linecap="round" marker-end="url(#arr)"/>
+  <text x="350" y="78" text-anchor="middle" font-size="12.5" font-weight="700" fill="#0d9488">Truy cập Stride-1: 4 luồng đọc 4 Bank khác nhau song song ✓</text>
+  <rect x="30.0" y="238" width="640" height="28" rx="14" fill="#fff1f2" stroke="#e11d48" stroke-width="1.4"/>
+  <text x="350" y="256.5" text-anchor="middle" font-size="11.8" font-weight="700" fill="#e11d48">Cảnh báo: Stride-4 (A[0], A[4], A[8], A[12]) rơi hết vào Bank 0 ⇒ Xung đột Bank (tuần tự hóa 4×)!</text>
+</svg>

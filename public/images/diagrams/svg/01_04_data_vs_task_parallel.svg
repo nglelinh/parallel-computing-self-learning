@@ -1,0 +1,49 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 700 260" width="700" height="260" font-family="'Segoe UI', 'Helvetica Neue', Arial, sans-serif">
+  <defs>
+    <pattern id="dotgrid" width="20" height="20" patternUnits="userSpaceOnUse">
+      <circle cx="2" cy="2" r="1" fill="#e2e8f0"/>
+    </pattern>
+    <pattern id="h-blue" width="8" height="8" patternUnits="userSpaceOnUse" patternTransform="rotate(45)">
+      <line x1="0" y1="0" x2="0" y2="8" stroke="#bfdbfe" stroke-width="2"/>
+    </pattern>
+    <pattern id="h-teal" width="8" height="8" patternUnits="userSpaceOnUse" patternTransform="rotate(45)">
+      <line x1="0" y1="0" x2="0" y2="8" stroke="#99f6e4" stroke-width="2"/>
+    </pattern>
+    <pattern id="h-violet" width="8" height="8" patternUnits="userSpaceOnUse" patternTransform="rotate(45)">
+      <line x1="0" y1="0" x2="0" y2="8" stroke="#ddd6fe" stroke-width="2"/>
+    </pattern>
+    <pattern id="h-rose" width="8" height="8" patternUnits="userSpaceOnUse" patternTransform="rotate(45)">
+      <line x1="0" y1="0" x2="0" y2="8" stroke="#fecdd3" stroke-width="2"/>
+    </pattern>
+    <pattern id="h-amber" width="8" height="8" patternUnits="userSpaceOnUse" patternTransform="rotate(45)">
+      <line x1="0" y1="0" x2="0" y2="8" stroke="#fde68a" stroke-width="2"/>
+    </pattern>
+    <marker id="arr" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="context-stroke"/>
+    </marker>
+  </defs>
+  <rect width="700" height="260" rx="12" fill="#ffffff" stroke="#e2e8f0" stroke-width="1.5"/>
+  <rect width="700" height="260" rx="12" fill="url(#dotgrid)"/>
+  <text x="350.0" y="34" text-anchor="middle" font-size="15" font-weight="700" fill="#1e293b">So sánh Song song Dữ liệu (SPMD) và Song song Tác vụ (Task DAG)</text>
+  <line x1="36" y1="46" x2="664" y2="46" stroke="#e2e8f0" stroke-width="1.2"/>
+  <rect x="45" y="74" width="290" height="160" rx="12" fill="url(#h-blue)" stroke="#2563eb" stroke-width="2.0"/>
+  <text x="190" y="98" text-anchor="middle" font-size="13" font-weight="700" fill="#2563eb">Song song Dữ liệu (Data Parallel)</text>
+  <text x="190" y="122" text-anchor="middle" font-size="11.5" font-weight="600" fill="#1e293b">Cùng 1 hàm f(·) trên các lát dữ liệu</text>
+  <rect x="65" y="142" width="74" height="34" rx="6" fill="#ffffff" stroke="#2563eb" stroke-width="2.0"/>
+  <text x="102" y="163" text-anchor="middle" font-size="10.5" font-weight="700" fill="#2563eb">f(A[0..n/3])</text>
+  <rect x="152" y="142" width="74" height="34" rx="6" fill="#ffffff" stroke="#2563eb" stroke-width="2.0"/>
+  <text x="189" y="163" text-anchor="middle" font-size="10.5" font-weight="700" fill="#2563eb">f(A[n/3..])</text>
+  <rect x="239" y="142" width="74" height="34" rx="6" fill="#ffffff" stroke="#2563eb" stroke-width="2.0"/>
+  <text x="276" y="163" text-anchor="middle" font-size="10.5" font-weight="700" fill="#2563eb">f(A[..n])</text>
+  <text x="190" y="212" text-anchor="middle" font-size="11.5" font-weight="700" fill="#0d9488">OpenMP for, CUDA, SIMD</text>
+  <rect x="365" y="74" width="290" height="160" rx="12" fill="url(#h-violet)" stroke="#7c3aed" stroke-width="2.0"/>
+  <text x="510" y="98" text-anchor="middle" font-size="13" font-weight="700" fill="#7c3aed">Song song Tác vụ (Task Parallel)</text>
+  <text x="510" y="122" text-anchor="middle" font-size="11.5" font-weight="600" fill="#1e293b">Các tác vụ khác nhau chạy đồng thời</text>
+  <rect x="385" y="142" width="76" height="34" rx="6" fill="#ffffff" stroke="#e11d48" stroke-width="2.0"/>
+  <text x="423" y="163" text-anchor="middle" font-size="11" font-weight="700" fill="#e11d48">Đọc I/O</text>
+  <rect x="472" y="142" width="76" height="34" rx="6" fill="#ffffff" stroke="#d97706" stroke-width="2.0"/>
+  <text x="510" y="163" text-anchor="middle" font-size="11" font-weight="700" fill="#d97706">Giải mã</text>
+  <rect x="559" y="142" width="76" height="34" rx="6" fill="#ffffff" stroke="#0d9488" stroke-width="2.0"/>
+  <text x="597" y="163" text-anchor="middle" font-size="11" font-weight="700" fill="#0d9488">Lọc ảnh</text>
+  <text x="510" y="212" text-anchor="middle" font-size="11.5" font-weight="700" fill="#7c3aed">OpenMP task, Thread Pool, DAG</text>
+</svg>

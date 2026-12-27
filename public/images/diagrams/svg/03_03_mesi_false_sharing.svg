@@ -1,0 +1,57 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 700 278" width="700" height="278" font-family="'Segoe UI', 'Helvetica Neue', Arial, sans-serif">
+  <defs>
+    <pattern id="dotgrid" width="20" height="20" patternUnits="userSpaceOnUse">
+      <circle cx="2" cy="2" r="1" fill="#e2e8f0"/>
+    </pattern>
+    <pattern id="h-blue" width="8" height="8" patternUnits="userSpaceOnUse" patternTransform="rotate(45)">
+      <line x1="0" y1="0" x2="0" y2="8" stroke="#bfdbfe" stroke-width="2"/>
+    </pattern>
+    <pattern id="h-teal" width="8" height="8" patternUnits="userSpaceOnUse" patternTransform="rotate(45)">
+      <line x1="0" y1="0" x2="0" y2="8" stroke="#99f6e4" stroke-width="2"/>
+    </pattern>
+    <pattern id="h-violet" width="8" height="8" patternUnits="userSpaceOnUse" patternTransform="rotate(45)">
+      <line x1="0" y1="0" x2="0" y2="8" stroke="#ddd6fe" stroke-width="2"/>
+    </pattern>
+    <pattern id="h-rose" width="8" height="8" patternUnits="userSpaceOnUse" patternTransform="rotate(45)">
+      <line x1="0" y1="0" x2="0" y2="8" stroke="#fecdd3" stroke-width="2"/>
+    </pattern>
+    <pattern id="h-amber" width="8" height="8" patternUnits="userSpaceOnUse" patternTransform="rotate(45)">
+      <line x1="0" y1="0" x2="0" y2="8" stroke="#fde68a" stroke-width="2"/>
+    </pattern>
+    <marker id="arr" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="context-stroke"/>
+    </marker>
+  </defs>
+  <rect width="700" height="278" rx="12" fill="#ffffff" stroke="#e2e8f0" stroke-width="1.5"/>
+  <rect width="700" height="278" rx="12" fill="url(#dotgrid)"/>
+  <text x="350.0" y="34" text-anchor="middle" font-size="15" font-weight="700" fill="#1e293b">Giao thức Nhất quán Cache MESI và Hiện tượng False Sharing</text>
+  <line x1="36" y1="46" x2="664" y2="46" stroke="#e2e8f0" stroke-width="1.2"/>
+  <rect x="48" y="72" width="270" height="154" rx="12" fill="url(#h-rose)" stroke="#e11d48" stroke-width="2.0"/>
+  <text x="183" y="94" text-anchor="middle" font-size="12.2" font-weight="700" fill="#e11d48">False Sharing (Cùng Cache Line 64B)</text>
+  <rect x="75" y="112" width="85" height="32" rx="6" fill="#ffffff" stroke="#2563eb" stroke-width="2.0"/>
+  <text x="117" y="132" text-anchor="middle" font-size="10.5" font-weight="700" fill="#2563eb">Core 0 ghi x</text>
+  <rect x="205" y="112" width="85" height="32" rx="6" fill="#ffffff" stroke="#0d9488" stroke-width="2.0"/>
+  <text x="247" y="132" text-anchor="middle" font-size="10.5" font-weight="700" fill="#0d9488">Core 1 ghi y</text>
+  <rect x="88" y="172" width="190" height="34" rx="6" fill="#ffffff" stroke="#e11d48" stroke-width="2.0"/>
+  <text x="135" y="193" text-anchor="middle" font-size="11" font-weight="700" fill="#2563eb">x (4B)</text>
+  <line x1="183" y1="172" x2="183" y2="206" stroke="#e11d48" stroke-width="1.5" stroke-linecap="round" stroke-dasharray="3,3"/>
+  <text x="230" y="193" text-anchor="middle" font-size="11" font-weight="700" fill="#0d9488">y (4B)</text>
+  <line x1="117" y1="144" x2="135" y2="170" stroke="#e11d48" stroke-width="2.0" stroke-linecap="round" marker-end="url(#arr)"/>
+  <line x1="247" y1="144" x2="230" y2="170" stroke="#e11d48" stroke-width="2.0" stroke-linecap="round" marker-end="url(#arr)"/>
+  <rect x="352" y="72" width="300" height="154" rx="12" fill="url(#h-violet)" stroke="#7c3aed" stroke-width="2.0"/>
+  <text x="502" y="94" text-anchor="middle" font-size="12.5" font-weight="700" fill="#7c3aed">4 Trạng thái Giao thức MESI</text>
+  <rect x="372" y="110" width="120" height="44" rx="8" fill="#ffffff" stroke="#e11d48" stroke-width="2.0"/>
+  <text x="432" y="128" text-anchor="middle" font-size="11" font-weight="700" fill="#e11d48">M (Modified)</text>
+  <text x="432" y="144" text-anchor="middle" font-size="9.8" font-weight="400" fill="#64748b">Bẩn, độc quyền</text>
+  <rect x="512" y="110" width="120" height="44" rx="8" fill="#ffffff" stroke="#0d9488" stroke-width="2.0"/>
+  <text x="572" y="128" text-anchor="middle" font-size="11" font-weight="700" fill="#0d9488">E (Exclusive)</text>
+  <text x="572" y="144" text-anchor="middle" font-size="9.8" font-weight="400" fill="#64748b">Sạch, độc quyền</text>
+  <rect x="372" y="168" width="120" height="44" rx="8" fill="#ffffff" stroke="#2563eb" stroke-width="2.0"/>
+  <text x="432" y="186" text-anchor="middle" font-size="11" font-weight="700" fill="#2563eb">S (Shared)</text>
+  <text x="432" y="202" text-anchor="middle" font-size="9.8" font-weight="400" fill="#64748b">Nhiều cache đọc</text>
+  <rect x="512" y="168" width="120" height="44" rx="8" fill="#ffffff" stroke="#475569" stroke-width="2.0"/>
+  <text x="572" y="186" text-anchor="middle" font-size="11" font-weight="700" fill="#475569">I (Invalid)</text>
+  <text x="572" y="202" text-anchor="middle" font-size="9.8" font-weight="400" fill="#64748b">Bị vô hiệu hóa</text>
+  <rect x="33.5" y="238" width="633" height="28" rx="14" fill="#f0fdfa" stroke="#0d9488" stroke-width="1.4"/>
+  <text x="350" y="256.5" text-anchor="middle" font-size="11.8" font-weight="700" fill="#0d9488">Khắc phục False Sharing: Dùng biến cục bộ hoặc căn lề alignas(64) tách sang 2 dòng Cache!</text>
+</svg>

@@ -1,0 +1,15 @@
+---
+layout: default
+title: Home
+lang: en
+permalink: /en/
+---
+
+{% include mezon-community.html %}
+
+{% assign page_list = site.categories.home | sort: "order" %}
+{% for page in page_list %}
+    {% if page.order and page.order > 2 %}
+        <p>{{page.content}}</p>
+    {% endif %}
+{% endfor %}

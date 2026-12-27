@@ -1,50 +1,23 @@
 ---
 layout: post
 title: introduction
-order: 3
+order: 1
 chapter: home
 ---
 
-# Welcome to [Your Course Name]
+# Tính toán song song tự học
 
-This course provides comprehensive coverage of [your subject area]. Whether you're a beginner or looking to deepen your knowledge, this course will guide you through the essential concepts and practical applications.
+Tính toán song song chia một bài toán cho nhiều đơn vị xử lý cùng chạy: các nhân CPU, các luồng trên GPU, hoặc nhiều máy trong một cụm. Tốc độ tăng thêm không chỉ phụ thuộc vào số đơn vị xử lý. Nó còn phụ thuộc vào cách dữ liệu nằm trong bộ nhớ, chi phí đồng bộ và truyền thông, và phần việc không chia được.
 
-## What You'll Learn
+Khóa học đi từ kiến trúc và mô hình hiệu năng đến lập trình bộ nhớ chia sẻ, GPU và bộ nhớ phân tán, rồi đến các thuật toán song song kinh điển và ứng dụng. Mã nguồn dùng C/C++ với Pthreads, OpenMP, CUDA, Thrust và MPI.
 
-Throughout this course, you will:
+## Kiến thức cần có
 
-- Gain a solid understanding of fundamental concepts in [your subject]
-- Learn practical techniques and methodologies
-- Apply theoretical knowledge to real-world problems
-- Develop critical thinking and problem-solving skills
+- C/C++: con trỏ, mảng, hàm.
+- Cấu trúc dữ liệu cơ bản.
+- Đại số tuyến tính cơ bản: ma trận, phép nhân ma trận, hệ phương trình tuyến tính.
+- Hệ điều hành cơ bản: tiến trình, luồng, bộ nhớ.
 
-## Course Structure
+## Cấu trúc
 
-The course is organized into chapters, each focusing on a specific topic. You can navigate through the content using the sidebar menu. Each chapter includes:
-
-- **Theoretical explanations** with clear examples
-- **Mathematical formulations** (where applicable)
-- **Practical exercises** to reinforce learning
-- **Real-world applications** and case studies
-
-## Prerequisites
-
-To get the most out of this course, you should have:
-
-- Basic knowledge of [prerequisite 1]
-- Familiarity with [prerequisite 2]
-- [Any other prerequisites]
-
-## How to Use This Course
-
-1. Start with Chapter 0 for an overview
-2. Progress through chapters sequentially or jump to topics of interest
-3. Complete exercises to test your understanding
-4. Refer to the reference materials for deeper exploration
-
-## Support and Feedback
-
-If you have questions or feedback, please:
-- Join our community discussions
-
-Let's begin your learning journey!
+Khóa học có 15 chương, từ Chương 00 đến Chương 14, chia thành năm phần. Mỗi chương gồm các bài chính và ba bài cuối chương: **Thư viện Minh hoạ**, **Lịch sử** và **Ứng dụng hiện đại**.

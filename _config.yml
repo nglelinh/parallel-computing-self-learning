@@ -1,14 +1,13 @@
 # ─────────────────────────────────────────────────────────────────────
-# New course? Change the lines marked CHANGE ME (see README.md checklist).
 # ─────────────────────────────────────────────────────────────────────
 
 # Setup
-title:               "Your Course Title"                      # CHANGE ME
-description:         'Your Course Description'                # CHANGE ME
+title:               "Parallel Computing Self-Learning"
+description:         'Tính toán song song tự học / Parallel Computing Self-Learning: kiến trúc song song, OpenMP, CUDA, MPI và thuật toán song song'
 url:                 https://nglelinh.github.io               # CHANGE ME if the repo is not under nglelinh
-baseurl:             '/your-repo-name'                        # CHANGE ME: '/<repo-name>'
-imgurl:              https://nglelinh.github.io/your-repo-name/img   # CHANGE ME
-repository:          nglelinh/your-repo-name                  # CHANGE ME: GitHub "owner/repo" (header link)
+baseurl:             '/parallel-computing-self-learning'
+imgurl:              /img
+repository:          nglelinh/parallel-computing-self-learning
 paginate:            5
 permalink:           pretty
 
@@ -21,8 +20,8 @@ parallel_localization: true
 # UI strings. `{% t key %}` picks the string for the page's `lang`.
 t:
   en:
-    title: "Your Course Title"                                 # CHANGE ME
-    description: "Your Course Description"                     # CHANGE ME
+    title: "Parallel Computing Self-Learning"
+    description: "Parallel computing: architectures, performance, OpenMP, CUDA, MPI and parallel algorithms"
     home: "Home"
     chapters: "Chapters"
     language: "Language"
@@ -39,8 +38,8 @@ t:
     content_updating: "Content is being updated..."
     open_interactive: "Open the interactive in a new window"
   vi:
-    title: "Tên khoá học"                                      # CHANGE ME
-    description: "Mô tả khoá học"                              # CHANGE ME
+    title: "Tính toán song song tự học"
+    description: "Tính toán song song: kiến trúc, hiệu năng, OpenMP, CUDA, MPI và thuật toán song song"
     home: "Trang chủ"
     chapters: "Các chương"
     language: "Ngôn ngữ"

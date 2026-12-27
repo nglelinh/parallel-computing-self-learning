@@ -1,12 +1,17 @@
-# Optional: group chapters into parts in the sidebar.
-# Leave `parts` empty (or delete this file) for a flat chapter list.
-# Lessons are NOT listed here: the sidebar reads posts and sorts them by `order`.
-#
-# parts:
-#   - title_vi: "Phần I: Nền tảng"
-#     title_en: "Part I: Foundations"
-#     chapters: [0, 1, 2]
-#   - title_vi: "Phần II: ..."
-#     title_en: "Part II: ..."
-#     chapters: [3, 4]
-parts: []
+# Nhóm chương thành các phần trên thanh bên.
+parts:
+  - title_vi: "Phần I — Nền tảng"
+    title_en: "Part I — Foundations"
+    chapters: [0, 1, 2]
+  - title_vi: "Phần II — Bộ nhớ chia sẻ"
+    title_en: "Part II — Shared Memory"
+    chapters: [3, 4, 5]
+  - title_vi: "Phần III — GPU"
+    title_en: "Part III — GPUs"
+    chapters: [6, 7, 8]
+  - title_vi: "Phần IV — Bộ nhớ phân tán"
+    title_en: "Part IV — Distributed Memory"
+    chapters: [9, 10]
+  - title_vi: "Phần V — Thuật toán và ứng dụng"
+    title_en: "Part V — Algorithms and Applications"
+    chapters: [11, 12, 13, 14]

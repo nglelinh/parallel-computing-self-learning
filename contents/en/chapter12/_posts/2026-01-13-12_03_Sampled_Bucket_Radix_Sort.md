@@ -9,18 +9,15 @@ lesson_type: required
 excerpt: "The two fastest production parallel sorting algorithms: load-balanced regular sampling for MPI clusters and O(N) Scan-powered Radix Sort for GPUs."
 ---
 
-## Skewed Distributions Ruin Naive Bucket Sort, and Comparisons Diverge on GPUs
+## Sample Sort (MPI Clusters) and GPU Radix Sort
 
-Uniform bucket ranges overload one worker on skewed data, while comparison-based sorts trigger frequent branch divergence on SIMT GPUs.
-
-## Regular Sampling (Sample Sort) & Bit-Level Distribution (Radix Sort)
-
-1. **Parallel Sample Sort (MPI Champion)**: Each rank sorts locally, picks regular samples, and derives $P-1$ global **splitters** guaranteeing balanced partitions regardless of skew—requiring only **one `MPI_Alltoallv`**!
-2. **GPU Radix Sort (Powering `thrust::sort` / CUB)**: Processes 4 bits per pass (8 passes for 32-bit keys) using **Histogram $\to$ Exclusive Prefix Scan $\to$ Scatter**, achieving **$O(N)$ work** with minimal warp divergence.
+**Sample Sort** sorts locally across $P$ MPI ranks, gathers $P-1$ evenly spaced samples per rank to pick balanced splitters, and redistributes data in one `MPI_Alltoallv`. On GPUs, **LSD Radix Sort** processes 4–8 bits per pass using Privatized Histogram + Exclusive Prefix Scan in linear $O(N)$ work with zero comparison-branch divergence.
 
 ![Sample Sort and GPU Radix Sort]({{ site.baseurl }}/public/images/diagrams/svg/12_03_sample_radix_sort.svg)
 
-## Self-Check
+## Exercises
 
-1. How can IEEE 754 `float` keys be transformed so unsigned integer Radix Sort orders them correctly (including negative numbers)?
-2. Why does Sample Sort scale far better on large clusters than Odd–Even Transposition Sort?
+1. **Why does GPU Radix Sort beat comparison sorts on $10^8$ 32-bit integers?**
+   <details><summary>Suggested solution</summary>
+   It runs in linear $O(N)$ work over a fixed number of bit passes (4–8) with predictable memory access and no data-dependent warp divergence.
+   </details>

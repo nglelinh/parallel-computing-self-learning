@@ -9,18 +9,24 @@ lesson_type: required
 excerpt: "Vì sao chỉ song song hóa hai lời gọi đệ quy của Quicksort/Mergesort vẫn bị nghẽn theo định luật Amdahl ở bước phân hoạch/trộn cấp cao nhất, và cách phá bỏ nút thắt đó."
 ---
 
-## Song song hóa ngây thơ Quicksort và Mergesort chỉ đạt tăng tốc tối đa ~2–4 lần!
+## Quicksort và Mergesort Song song: Tháo nút cổ chai ở bước Chia và Trộn
 
-Nhiều người nghĩ chỉ cần thêm `#pragma omp task` cho hai nhánh đệ quy trái và phải là Quicksort/Mergesort sẽ tăng tốc tuyến tính. Sai lầm! Ở cấp đệ quy đầu tiên (toàn bộ mảng $N$ phần tử), **bước phân hoạch (`partition`) của Quicksort** hoặc **bước trộn (`merge`) của Mergesort** vẫn chạy *tuần tự 1 luồng* mất $O(N)$ thời gian! Theo định luật Amdahl, phần tuần tự $O(N)$ ở đỉnh cây này chặn đứng tốc độ dù bạn có 128 nhân.
-
-## Song song hóa ngay chính bước Partition và bước Merge
-
-- **Parallel Partition (Quicksort)**: Dùng **Exclusive Prefix Scan** trên cờ `a[i] < pivot` để mọi luồng ghi song song các phần tử nhỏ hơn pivot về nửa trái và lớn hơn về nửa phải trong $O(\log N)$ bước!
-- **Parallel Merge (Mergesort)**: Lấy phần tử trung vị `mid` của mảng $A$, dùng **tìm kiếm nhị phân** tìm vị trí tương ứng của nó trong mảng $B$ ($O(\log N)$), cắt bài toán trộn thành **hai bài toán trộn con độc lập** chạy song song.
+Nếu chỉ song song hóa hai lời gọi đệ quy của **Quicksort** hay **Mergesort** mà giữ nguyên bước phân hoạch (`partition`) hoặc trộn (`merge`) chạy tuần tự mất $O(n)$, thì theo Định luật Amdahl độ sâu song song (Span) vẫn bị kẹt ở $O(n)$ — tốc độ tối đa trên 64 nhân chỉ đạt vài lần!
 
 ![Quicksort và Mergesort song song]({{ site.baseurl }}/public/images/diagrams/svg/12_01_parallel_quicksort_mergesort.svg)
 
-## Tự kiểm tra
+## Song song hóa bước Trộn (Parallel Merge) bằng Tìm kiếm Nhị phân
 
-1. Nếu `merge` vẫn chạy tuần tự $O(N)$ ở tầng gốc, thời gian chạy tối thiểu của Mergesort trên $P = \infty$ nhân là bao nhiêu?
-2. Tại sao Parallel Quicksort trong thực tế vẫn phải dùng kỹ thuật **cutoff** (chuyển sang `std::sort` tuần tự khi mảng con nhỏ hơn ~4096 phần tử)?
+Để đạt Span $O(\log^3 n)$ (cực tốt trên CPU đa nhân), ta chia bài toán trộn hai mảng đã sắp xếp $A[0..m-1]$ và $B[0..k-1]$ bằng **Binary Search**:
+1. Chọn phần tử giữa $x = A[m/2]$.
+2. Dùng `std::lower_bound` tìm vị trí $q$ của $x$ trong $B$ trong $O(\log k)$.
+3. Đặt $x$ trực tiếp vào vị trí cuối cùng `out[m/2 + q]`, rồi gọi đệ quy **song song** để trộn cặp nửa trái $(A_{<m/2}, B_{<q})$ và cặp nửa phải $(A_{>m/2}, B_{\ge q})$!
+
+Tương tự, với **Parallel Quicksort**, bước `partition` trên mảng lớn dùng **Prefix Sum (Scan)** trên cờ `(a[i] < pivot)` để ghi trực tiếp mọi phần tử nhỏ hơn pivot về nửa trái trong $O(\log n)$ bước thay vì vòng lặp 2 con trỏ tuần tự!
+
+## Bài tập
+
+1. **Giới hạn Amdahl của Mergesort có bước Merge tuần tự**: Với $n = 2^{20}$ phần tử, bước Merge ở tầng gốc tốn thời gian $c \cdot n$, trong khi toàn bộ Mergesort tuần tự tốn $c \cdot n \log_2 n = 20 c n$. Hỏi phần tuần tự tối thiểu ở tầng gốc đã chiếm bao nhiêu phần trăm và chặn Speedup tối đa ở mức nào?
+   <details><summary>Lời giải gợi ý</summary>
+   Riêng tầng gốc đã chiếm $1/20 = 5\%$ (cộng thêm các tầng trên chiếm $1/20 + 1/40 + \dots \approx 10\%$) → Speedup tối đa bị chặn ở $\le 10\times$ dù có 1,000 nhân nếu không dùng Parallel Merge!
+   </details>

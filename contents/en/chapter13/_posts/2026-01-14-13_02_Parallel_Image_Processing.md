@@ -9,17 +9,15 @@ lesson_type: required
 excerpt: "Achieving 60+ FPS on 4K video by combining per-pixel GPU parallelism, 2D Halo Tiling, and separable 1D filter factorization (K² → 2K)."
 ---
 
-## Real-Time 4K Filtering Exceeds Single-Core Budgets
+## Parallel Image Processing and Separable 1D Filters
 
-A $15 \times 15$ Gaussian blur on a 4K frame (8.3M pixels) requires 1.87 billion multiply-adds per frame—impossible on one CPU core within a $16.6\text{ ms}$ (60 FPS) budget.
-
-## 2D Data Parallelism + Separable Filter Factorization
-
-Map one GPU thread per pixel with 2D Shared-Memory Halo Tiling, and exploit **separability** ($G = u v^T$) for Gaussian/Sobel/Box filters: running a 1D horizontal pass followed by a 1D vertical pass cuts work from $K^2$ to **$2K$** (7.5x fewer ops for $K = 15$!).
+Factoring separable 2D kernels (Gaussian blur, Sobel) into a horizontal $1 \times K$ pass plus a vertical $K \times 1$ pass drops work from $K^2$ to $2K$ ops/pixel, while GPU Shared-Memory Halo Tiling removes redundant HBM fetches.
 
 ![Parallel Image Processing Pipeline]({{ site.baseurl }}/public/images/diagrams/svg/13_02_parallel_image_pipeline.svg)
 
-## Self-Check
+## Exercises
 
-1. By what factor does separating a $21 \times 21$ Gaussian filter reduce arithmetic operations?
-2. Why does the vertical 1D pass benefit from Shared-Memory tiling on row-major images?
+1. **Operation savings for a $21 \times 21$ Gaussian filter**: Compare 2D direct vs. separable 1D+1D ops per pixel.
+   <details><summary>Suggested solution</summary>
+   441 vs. 42 ops/pixel (**10.5× fewer operations**).
+   </details>

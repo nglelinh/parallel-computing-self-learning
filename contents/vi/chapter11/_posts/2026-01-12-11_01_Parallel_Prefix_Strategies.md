@@ -9,22 +9,21 @@ lesson_type: required
 excerpt: "Mở rộng phép Prefix Sum vượt khỏi giới hạn một block GPU hay một máy đơn lẻ bằng thuật toán 3 pha Block–Scan–Add."
 ---
 
-## Thuật toán Blelloch chỉ chạy trong 1 block hoặc 1 nút — làm sao scan mảng 1 tỷ phần tử?
+## Chiến lược Quét Tiền tố Song song (Multi-Block / Distributed Prefix Scan)
 
-Ở Chương 07 ta thấy thuật toán Blelloch cực nhanh trong Shared Memory của một block (ví dụ 1024 phần tử). Nhưng khi mảng có $N = 10^9$ phần tử nằm rải rác trên hàng nghìn block GPU hoặc hàng trăm node MPI, ta không có cơ chế đồng bộ toàn cục nhanh ở từng tầng của cây nhị phân.
+Khi mảng cần tính Prefix Sum lớn hàng tỷ phần tử (vượt xa kích thước 1 GPU Block hoặc nằm rải rác trên $P$ nút cụm MPI), ta dùng **chiến lược 3 pha Block–Scan–Add** tổng quát hóa được cho cả OpenMP, CUDA và MPI:
 
-## Thuật toán 3 pha (Local Scan $\to$ Scan tổng khối $\to$ Cộng bù Offset)
-
-Chia mảng thành $P$ đoạn liên tiếp (mỗi lõi CPU, block GPU hoặc rank MPI giữ 1 đoạn):
-1. **Pha 1 (Song song hoàn toàn)**: Mỗi đơn vị tự chạy scan cục bộ trên đoạn của mình và lưu lại tổng cuối đoạn $S_i$.
-2. **Pha 2 (Rất nhỏ)**: Chỉ chạy exclusive scan trên đúng $P$ giá trị tổng đoạn $[S_0, S_1, \dots, S_{P-1}]$ (dùng `MPI_Exscan` trên cụm, hoặc 1 block trên GPU) để thu được độ lệch `offset[i]`.
-3. **Pha 3 (Song song hoàn toàn)**: Mỗi đơn vị cộng `offset[i]` vào toàn bộ phần tử trong đoạn của mình.
+1. **Pha 1 (Local Scan)**: Mỗi khối/nút $k \in \{0, \dots, P-1\}$ tự tính Prefix Sum cục bộ trên đoạn $N/P$ phần tử của mình và giữ lại tổng cục bộ $S_k$.
+2. **Pha 2 (Cross-Block Scan)**: Thực hiện Exclusive Scan trên mảng nhỏ gồm $P$ tổng cục bộ $[S_0, S_1, \dots, S_{P-1}]$ (trong MPI là lệnh `MPI_Exscan`) để thu được độ lệch khởi đầu $O_k = \sum_{j < k} S_j$.
+3. **Pha 3 (Uniform Add)**: Mỗi khối/nút $k$ cộng hằng số $O_k$ vào toàn bộ $N/P$ phần tử cục bộ của mình.
 
 ![Chiến lược Block-Scan-Add 3 pha]({{ site.baseurl }}/public/images/diagrams/svg/11_01_multiblock_prefix_scan.svg)
 
-Trong MPI, pha 2 chỉ tốn đúng 1 lệnh **`MPI_Exscan(&local_total, &offset, 1, MPI_DOUBLE, MPI_SUM, MPI_COMM_WORLD)`** với chi phí $O(\log P)$ — cực kỳ gọn và mở rộng tuyến tính!
+Tổng độ phức tạp thời gian là $O(N/P + \log P)$ — tiệm cận tăng tốc tuyến tính $P\times$ ngay khi $N \gg P \log P$!
 
-## Tự kiểm tra
+## Bài tập
 
-1. Nếu mảng $N = 10^8$ phần tử được chia cho $P = 100$ rank MPI, chi phí truyền thông ở Pha 2 chỉ phụ thuộc vào $P$ hay phụ thuộc vào $N$?
-2. Tại sao thuật toán 3 pha chỉ đọc mảng đầu vào đúng 1 lần và ghi đầu ra 1 lần nếu kết hợp lưu tạm?
+1. **Tính hiệu năng trên GPU vs CPU**: Ở Pha 3, mỗi phần tử chỉ đọc 1 `float`, cộng `offset` và ghi lại 1 `float`. Tại sao kỹ thuật **Decoupled Look-back (Single-Pass Scan)** trong thư viện NVIDIA CUB lại nhanh gấp ~1.5–2× so với chiến lược 3 pha chuẩn?
+   <details><summary>Lời giải gợi ý</summary>
+   Chiến lược 3 pha đọc/ghi mảng lớn ra HBM tới **2 lần** (Pha 1 và Pha 3). Decoupled Look-back cho phép các Block nhìn ngược lại trạng thái của Block trước ngay trong 1 kernel duy nhất, cắt giảm một nửa lưu lượng HBM!
+   </details>

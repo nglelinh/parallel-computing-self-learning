@@ -9,23 +9,25 @@ lesson_type: required
 excerpt: "Vì sao MPI dễ sập khi một máy trong cụm 5000 máy phổ thông bị hỏng, và ý tưởng di chuyển mã nguồn tới dữ liệu kèm cơ chế Map–Shuffle–Reduce của MapReduce."
 ---
 
-## Trên cụm 5000 máy chủ giá rẻ, hỏng phần cứng xảy ra *hằng ngày*
+## MapReduce: Di chuyển tính toán tới nơi dữ liệu nằm (Data Locality)
 
-Với MPI truyền thống, chỉ cần **1 node bị sập** giữa chừng là toàn bộ chương trình dừng lại (trừ khi tự viết cơ chế checkpoint phức tạp). Ngoài ra, khi tập nhật ký web nặng hàng petabyte, việc kéo dữ liệu qua mạng về một cụm tính toán riêng làm nghẽn băng thông mạng ngay lập tức.
+Khi dữ liệu nhật ký web đạt mức Petabyte trên hàng nghìn máy chủ giá rẻ (commodity hardware), việc kéo dữ liệu về một máy chủ tính toán là bất khả thi và máy chủ có thể hỏng bất cứ lúc nào. **MapReduce** (Google, 2004 / Apache Hadoop) giải quyết đồng thời cả hai thách thức bằng một mô hình hàm cực giản dị nhưng chịu lỗi (Fault-Tolerant) tuyệt đối:
 
-## Di chuyển tính toán tới nơi lưu dữ liệu + hàm thuần túy Map & Reduce
-
-Google giới thiệu **MapReduce (2004)** (và cộng đồng mã nguồn mở xây dựng **Hadoop/HDFS**) với hai ý tưởng mang tính cách mạng:
-1. **Data Locality**: Lưu dữ liệu phân mảnh thành từng block (128 MB) nhân bản 3 bản trên hệ thống tệp phân tán (GFS/HDFS), rồi **đưa hàm xử lý đến chạy ngay trên máy đang giữ block đó**.
-2. **Chịu lỗi tự động bằng hàm thuần túy**: Mọi tác vụ chỉ gói gọn trong hai hàm không trạng thái: `Map(k1, v1) -> list(k2, v2)` và `Reduce(k2, list(v2)) -> list(v3)`, nối với nhau bằng pha **Shuffle & Sort** (gom cùng khóa về một reducer). Nếu một worker chết, bộ điều phối chỉ việc chạy lại đúng mảnh đó trên máy khác!
+1. **Map**: Mỗi nút tự đọc khối dữ liệu cục bộ (HDFS block 128 MB) và phát ra các cặp `(key, value)`.
+2. **Combiner (Tối ưu hóa cục bộ)**: Rút gọn cục bộ ngay trên máy Map trước khi đẩy qua mạng (giảm 10–100× lưu lượng Shuffle!).
+3. **Shuffle & Sort**: Gom mọi giá trị có cùng `key` về cùng một máy Reduce qua mạng.
+4. **Reduce**: Tổng hợp danh sách giá trị của mỗi `key` và ghi kết quả ra hệ thống file phân tán.
 
 ![Quy trình MapReduce: Map -> Shuffle -> Reduce]({{ site.baseurl }}/public/images/diagrams/svg/10_01_mapreduce_shuffle.svg)
 
-## Hạn chế lớn nhất của MapReduce
+## Nút cổ chai của MapReduce cổ điển
 
-Giữa pha Map và Reduce (và giữa hai job MapReduce liên tiếp), dữ liệu bắt buộc phải ghi xuống **ổ đĩa cứng (disk)** để đảm bảo chịu lỗi. Do đó, với các thuật toán lặp như K-Means hay huấn luyện Machine Learning cần duyệt dữ liệu 50 vòng, MapReduce bị chậm khủng khiếp bởi I/O đĩa.
+- **Ghi đĩa liên tục (Disk I/O)**: Sau mỗi vòng MapReduce, kết quả trung gian bị ghi xuống ổ cứng HDFS — khiến các thuật toán lặp (như K-Means, PageRank, Gradient Descent) chạy cực chậm.
+- **Lệch khóa (Data Skew / Straggler)**: Nếu một khóa phổ biến (ví dụ từ `"the"` hoặc tài khoản bot) chiếm 40% dữ liệu, đúng 1 máy Reduce bị quá tải kéo chậm cả cụm!
 
-## Tự kiểm tra
+## Bài tập
 
-1. Trong bài toán đếm tần suất từ (WordCount), kỹ thuật **Combiner** (chạy tổng cục bộ ngay tại máy Map trước pha Shuffle) giúp giảm chi phí nào?
-2. Tại sao MapReduce phù hợp cho xử lý log 1 lượt (ETL), nhưng lại rất kém cho huấn luyện mạng nơ-ron nhiều epoch?
+1. **Khi nào được phép dùng Combiner giống hệt Reducer?**: Phép tính `Sum` và `Max` có dùng Combiner được không? Còn phép tính trung bình cộng `Average` thì sao?
+   <details><summary>Lời giải gợi ý</summary>
+   Combiner yêu cầu phép toán **kết hợp và giao hoán**: `Sum` và `Max` dùng trực tiếp được. `Average` thì **KHÔNG** vì $\text{avg}(\text{avg}(1,3), 10) = 6 \neq \text{avg}(1,3,10) = 4.67$; phải đổi giá trị sang cặp `(sum, count)` mới dùng Combiner được!
+   </details>

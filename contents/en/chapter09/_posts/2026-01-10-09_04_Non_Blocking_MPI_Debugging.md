@@ -9,27 +9,15 @@ lesson_type: required
 excerpt: "Hiding network latency by overlapping interior computation with MPI_Isend/MPI_Irecv/MPI_Waitall, plus systematic MPI debugging practices."
 ---
 
-## CPUs Sit Idle While Halo Messages Travel Across the Network
+## Non-Blocking MPI (`MPI_Isend`/`MPI_Irecv`): Overlapping Network & Compute
 
-In distributed stencil simulations, blocking halo exchanges force every CPU core to stall until network packets arrive ($T = T_{\text{comm}} + T_{\text{compute}}$).
-
-## Overlap Communication and Computation via `MPI_Isend`/`MPI_Irecv`
-
-Interior grid points do **not** depend on neighbor halos. Split each timestep into three phases:
-1. Post **`MPI_Isend` / `MPI_Irecv`** immediately so the NIC transfers halos asynchronously via DMA.
-2. Compute all **interior** cells while packets are in flight.
-3. Call **`MPI_Waitall`**, then compute the **boundary** cells.
-
-Total time drops to $\approx \max(T_{\text{comm}}, T_{\text{interior}}) + T_{\text{boundary}}$.
+Post `MPI_Irecv` and `MPI_Isend` for halo cells, immediately compute independent **interior cells** while RDMA transfers run in hardware, then call `MPI_Waitall` before updating boundary cells. Never modify a send buffer or read a receive buffer before `MPI_Waitall` returns.
 
 ![Non-Blocking MPI Overlap]({{ site.baseurl }}/public/images/diagrams/svg/09_04_mpi_nonblocking_overlap.svg)
 
-## Buffer Safety and Debugging Checklist
+## Exercises
 
-- **Never** modify `sendbuf` or read `recvbuf` until `MPI_Wait` / `MPI_Waitall` completes.
-- When an MPI job hangs: verify matching tags/ranks, ensure no collective is trapped inside a conditional branch, and profile communication vs. compute using `MPI_Wtime()`.
-
-## Self-Check
-
-1. What bug occurs if you overwrite `sendbuf` after `MPI_Isend` but before `MPI_Wait`?
-2. If $T_{\text{comm}} = 4\text{ ms}$, $T_{\text{interior}} = 6\text{ ms}$, and $T_{\text{boundary}} = 1\text{ ms}$, how much faster is the overlapped step?
+1. **Overlap math**: Given $T_{\text{int}} = 8\text{ ms}$, $T_{\text{bnd}} = 1\text{ ms}$, and $T_{\text{comm}} = 6\text{ ms}$, compare blocking vs. overlapped step times.
+   <details><summary>Suggested solution</summary>
+   Blocking: $15\text{ ms}$; Overlapped: $\max(6, 8) + 1 = 9\text{ ms}$ (100% of network latency hidden).
+   </details>

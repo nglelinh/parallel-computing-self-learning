@@ -9,22 +9,15 @@ lesson_type: required
 excerpt: "Eliminating 99.9% zeros via Compressed Sparse Row (CSR), diagnosing SpMV's memory-bound and load-imbalance bottlenecks, and leveraging cuSPARSE/PETSc."
 ---
 
-## Dense Storage Explodes on Real-World Sparse Matrices
+## Sparse Matrices (CSR) and Parallel SpMV
 
-A $10^7 \times 10^7$ graph or finite-element matrix would require **400 TB** as a dense array, even though 99.999% of entries are zero.
-
-## Compressed Sparse Row (CSR)
-
-CSR stores only non-zeros in three 1D arrays: `values[]`, `col_idx[]`, and `row_ptr[]` (where row $r$ spans `row_ptr[r]..row_ptr[r+1]-1`).
+**CSR (Compressed Sparse Row)** stores only non-zero entries via `values[nnz]`, `col_idx[nnz]`, and `row_ptr[M+1]`. Parallel **SpMV** (`y = A * x`) is heavily memory-bound ($I \approx 0.17\text{ FLOP/B}$) with irregular indirect loads `x[col_idx[k]]`. For power-law row skew on GPUs, assign a warp per row (CSR-Vector) or use **`cuSPARSE`**.
 
 ![CSR Sparse Matrix Format and Parallel SpMV]({{ site.baseurl }}/public/images/diagrams/svg/11_04_sparse_csr_spmv.svg)
 
-## Two Classic SpMV ($y = Ax$) Bottlenecks
+## Exercises
 
-1. **Severe Memory-Bound Intensity**: Indirect reads `x[col_idx[k]]` yield $< 0.17\text{ FLOP/Byte}$.
-2. **Skewed Row Lengths**: Power-law graphs have hub rows with $10^5$ non-zeros next to rows with 3 non-zeros. In practice, rely on balanced kernels in **cuSPARSE**, **Intel MKL**, or **PETSc/Trilinos**.
-
-## Self-Check
-
-1. Compare dense vs. CSR memory for a $10^6 \times 10^6$ `double` matrix with 20 non-zeros per row.
-2. Why does assigning a full 32-thread **warp** per long row improve coalescing over 1 thread per row?
+1. **CSR compression ratio**: Compare dense vs. CSR memory for a $10^5 \times 10^5$ `double` matrix averaging 10 non-zeros per row.
+   <details><summary>Suggested solution</summary>
+   Dense: 80 GB; CSR: $8 + 4 + 0.4 = 12.4\text{ MB}$ (**6,450× smaller**).
+   </details>

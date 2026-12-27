@@ -9,25 +9,15 @@ lesson_type: required
 excerpt: "Why shared memory hits a scaling wall beyond a single server, and how the Alpha–Beta latency-bandwidth model governs distributed MPI clusters."
 ---
 
-## Single-Node Shared Memory Cannot Scale to Thousands of Machines
+## Distributed-Memory Clusters, MPI, and the Hockney ($\alpha - \beta$) Model
 
-Global climate models and trillion-parameter AI training require hundreds of terabytes of RAM—far beyond any single SMP/NUMA server. Hardware cache coherence (MESI) also breaks down if stretched across thousands of sockets.
-
-## Distributed Memory + Explicit Message Passing (MPI)
-
-Connect hundreds or thousands of independent nodes over a high-speed fabric (InfiniBand, Fat-Tree, Torus/Hypercube). Each process (**rank**) owns private RAM and exchanges explicit messages via **MPI (Message Passing Interface)**—eliminating hardware coherence overhead at planetary scale.
+When problem size exceeds a single server's RAM, compute nodes communicate explicitly over high-speed interconnects (InfiniBand RDMA, ~1–2 µs latency) using **MPI**. Transfer time follows the **Hockney model**: $T_{\text{comm}}(n) = \alpha + n/\beta$. Always coalesce small messages into bulk transfers so latency $\alpha$ is amortized.
 
 ![Distributed Cluster and MPI Architecture]({{ site.baseurl }}/public/images/diagrams/svg/09_01_distributed_cluster_mpi.svg)
 
-## The $\alpha$–$\beta$ Communication Model
+## Exercises
 
-Sending an $n$-byte message takes approximately:
-
-$$T_{\text{comm}}(n) = \alpha + n \cdot \beta$$
-
-where $\alpha$ is startup latency ($1$–$5\,\mu\text{s}$ on InfiniBand) and $\beta = 1/B$ is inverse bandwidth. Consequently, **message aggregation** is essential: one 8 KB message beats a thousand 8-byte messages by orders of magnitude.
-
-## Self-Check
-
-1. On a fabric with $\alpha = 2\,\mu\text{s}$ and $B = 25\text{ GB/s}$, how long does a 1 MB transfer take? Is it latency- or bandwidth-dominated?
-2. How much slower are 1000 separate 1 KB messages compared to one 1 MB message?
+1. **Message coalescing**: With $\alpha = 2\text{ µs}$ and $\beta = 20\text{ GB/s}$, compare sending $10^5$ `double`s individually vs. as one 800 KB message.
+   <details><summary>Suggested solution</summary>
+   Individually: ~200 ms; coalesced: $2 + 40 = 42\text{ µs}$ (**4,760× faster**).
+   </details>

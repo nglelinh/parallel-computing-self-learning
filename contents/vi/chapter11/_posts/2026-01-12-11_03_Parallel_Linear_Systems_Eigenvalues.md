@@ -9,25 +9,21 @@ lesson_type: required
 excerpt: "Phá bỏ sự phụ thuộc tuần tự trong phương pháp Gauss–Seidel bằng tô màu Đỏ–Đen (Red–Black), so sánh với Jacobi và tìm trị riêng bằng Power Iteration."
 ---
 
-## Thuật toán hội tụ nhanh (Gauss–Seidel) lại bị phụ thuộc dữ liệu tuần tự
+## Giải Hệ Phương trình Tuyến tính Song song: Jacobi vs Red–Black Gauss–Seidel
 
-Khi giải hệ tuyến tính lớn $Ax = b$ (từ lưới phần tử hữu hạn hay phương trình Laplace):
-- **Jacobi**: $x_i^{(k+1)}$ chỉ dùng giá trị cũ $x^{(k)}$ $\to$ **song song 100%**, nhưng hội tụ chậm.
-- **Gauss–Seidel**: dùng ngay giá trị mới $x_{j}^{(k+1)}$ vừa tính ở bước trước $\to$ hội tụ nhanh gấp đôi, nhưng vì điểm sau phụ thuộc điểm trước nên **không thể chạy song song trực tiếp**!
+Giải hệ phương trình lớn $Ax = b$ xuất phát từ rời rạc hóa phương trình đạo hàm riêng (PDE: truyền nhiệt, điện từ, chất lưu) thường dùng các phương pháp lặp:
 
-## Tô màu bàn cờ Đỏ–Đen (Red–Black Ordering) & Power Iteration
-
-Trên lưới 2D stencil 5 điểm, mọi ô **Đỏ** chỉ có láng giềng là ô **Đen**, và ngược lại! Nhờ tách lưới thành hai tập độc lập:
-1. Cập nhật song song toàn bộ các ô **Đỏ** cùng lúc.
-2. Dùng giá trị Đỏ vừa cập nhật để cập nhật song song toàn bộ các ô **Đen**.
-
-Ta đạt được **cả hai điều tốt nhất**: tốc độ hội tụ nhanh của Gauss–Seidel và mức độ song song 100% của Jacobi!
+- **Phương pháp Jacobi**: Mọi ẩn $x_i^{(k+1)}$ chỉ phụ thuộc vào bước cũ $x^{(k)}$ → **song song hóa 100% dễ dàng**, nhưng hội tụ chậm (cần gấp đôi số vòng lặp so với Gauss–Seidel).
+- **Gauss–Seidel tuần tự**: Dùng ngay giá trị mới nhất $x_j^{(k+1)}$ nên hội tụ nhanh gấp đôi, nhưng tạo **phụ thuộc tuần tự dây chuyền**!
+- **Red–Black (Tô màu bàn cờ) Gauss–Seidel**: Tô các ô lưới 2D xen kẽ Đỏ/Đen như bàn cờ vua. Vì mọi lân cận 4 hướng của ô **Đỏ** đều là ô **Đen**, ta cập nhật **song song toàn bộ ô Đỏ trước**, đồng bộ, rồi cập nhật **song song toàn bộ ô Đen** — đạt cả tốc độ hội tụ nhanh của Gauss–Seidel lẫn tính song song 100%!
 
 ![Jacobi và Red-Black Gauss-Seidel song song]({{ site.baseurl }}/public/images/diagrams/svg/11_03_jacobi_redblack_eigen.svg)
 
-Tương tự, với bài toán tìm trị riêng trội (như thuật toán **PageRank**), phương pháp **Power Iteration** lặp $v^{(k+1)} = A v^{(k)} / \|A v^{(k)}\|$ quy hoàn toàn về hai nguyên thủy song song quen thuộc: **nhân ma trận–vector** và **AllReduce tính chuẩn**!
+Với hệ đối xứng xác định dương (SPD), **Conjugate Gradient (CG)** song song hội tụ cực nhanh và mỗi vòng lặp chỉ gồm 1 phép **SpMV** (`Ap`), 2 phép **Dot Product** (`MPI_Allreduce`), và 3 phép **AXPY** song song hoàn toàn. Với bài toán trị riêng lớn, các phương pháp chiếu Krylov (**Lanczos / Arnoldi**) sử dụng chính chuỗi phép SpMV song song đó.
 
-## Tự kiểm tra
+## Bài tập
 
-1. Tại sao tô màu Đỏ–Đen hoạt động hoàn hảo cho stencil 5 điểm (trên, dưới, trái, phải), nhưng cần tới 4 màu nếu stencil 9 điểm (gồm cả 4 ô chéo)?
-2. Trong mỗi vòng Power Iteration trên cụm MPI, bước nào đòi hỏi giao tiếp `MPI_Allreduce`?
+1. **Vì sao Red–Black phá vỡ phụ thuộc dữ liệu trên lưới 5-điểm (5-point stencil)?**
+   <details><summary>Lời giải gợi ý</summary>
+   Trong stencil 5 điểm $(i\pm 1, j)$ và $(i, j\pm 1)$, tổng chỉ số $(i + j)$ của 4 lân cận luôn ngược tính chẵn lẻ với $(i, j)$. Do đó mọi ô Đỏ chỉ đọc ô Đen (không bao giờ đọc lẫn nhau) và có thể cập nhật đồng thời an toàn!
+   </details>

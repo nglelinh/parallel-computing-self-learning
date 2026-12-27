@@ -9,19 +9,15 @@ lesson_type: required
 excerpt: "Why 2D checkerboard partitioning cuts distributed GEMM communication by √P over 1D row strips, plus O(log k) repeated squaring for A^k."
 ---
 
-## 1D Row Partitioning Sends the Entire Matrix $B$ to Every Rank
+## Distributed 2D Matrix Multiplication (Cannon & SUMMA)
 
-If $P$ nodes split $A$ into horizontal strips for $C = A \times B$, every node still needs all $N^2$ elements of $B$, causing network traffic to saturate quickly.
-
-## 2D Checkerboard Partitioning (SUMMA) + Repeated Squaring
-
-Arrange $P = q \times q$ nodes in a 2D grid. In **SUMMA**, each step broadcasts a panel of $A$ along processor rows and a panel of $B$ along processor columns, slashing per-node communication to **$O(N^2 / \sqrt{P})$**—a **$\sqrt{P}\times$** reduction!
+Decomposing $N \times N$ matrices across a $\sqrt{P} \times \sqrt{P}$ 2D processor grid reduces per-node communication volume by $\sqrt{P}\times$ compared to 1D row slicing. **SUMMA** broadcasts pivot panels of $A$ along process rows and $B$ along process columns, feeding local vendor BLAS `dgemm` calls.
 
 ![2D SUMMA Parallel GEMM]({{ site.baseurl }}/public/images/diagrams/svg/11_02_parallel_gemm_2d_summa.svg)
 
-For **matrix powers $A^k$** (Markov chains, graph path counts), binary **repeated squaring** reduces $k-1$ GEMMs to only $O(\log k)$ parallel GEMMs.
+## Exercises
 
-## Self-Check
-
-1. On $P = 64$ nodes ($8 \times 8$), by what factor does 2D SUMMA reduce per-node communication compared to 1D row partitioning?
-2. At most how many matrix multiplications does repeated squaring need for $A^{1000}$?
+1. **Communication reduction**: On $P = 64$ nodes, by what factor does 2D decomposition cut per-node communication over 1D slicing?
+   <details><summary>Suggested solution</summary>
+   By $\sqrt{64} = 8\times$.
+   </details>

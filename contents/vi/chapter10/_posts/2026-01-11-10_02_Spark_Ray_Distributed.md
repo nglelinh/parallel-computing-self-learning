@@ -9,18 +9,26 @@ lesson_type: required
 excerpt: "Cách Spark tăng tốc gấp 10–100 lần Hadoop bằng đồ thị DAG trong RAM (RDD/Lineage) và cách Ray mở rộng sang các tác vụ bất đồng bộ, có trạng thái cho AI hiện đại."
 ---
 
-## Vượt qua nút thắt I/O đĩa của Hadoop và mô hình cứng nhắc của xử lý theo lô
+## Apache Spark (In-Memory DAG) và Ray (Tasks & Actors cho AI phân tán)
 
-MapReduce ghi mọi bước trung gian xuống đĩa, khiến các thuật toán lặp (ML, đồ thị) chậm hàng chục lần. Thậm chí sau khi có hệ thống xử lý bảng trong RAM, các bài toán AI hiện đại như học tăng cường (RL), tinh chỉnh siêu tham số hay phục vụ LLM (serving) lại cần những luồng tính toán **động, bất đồng bộ và giữ trạng thái (stateful)** trên GPU — điều mà mô hình xử lý lô (batch) truyền thống không đáp ứng được.
-
-## Đồ thị DAG trong RAM (Spark) & Tác vụ/Actor động (Ray)
-
-1. **Apache Spark**: Thay vì ghi đĩa để chịu lỗi, Spark giữ dữ liệu trong **RAM** dưới dạng **RDD / DataFrame** và chỉ lưu lại **lịch sử biến đổi (Lineage DAG)**. Nếu một phân vùng bị mất, Spark tự tính lại đúng phân vùng đó từ DAG. Các phép *narrow* (`map`, `filter`) được nối ống (pipelined) trong 1 lượt duyệt không cần Shuffle!
-2. **Ray**: Cung cấp hai khái niệm tối giản trong Python: **`@ray.remote` Task** (hàm không trạng thái chạy phân tán) và **Actor** (đối tượng giữ trạng thái lâu dài, ví dụ một bản sao mô hình AI nằm sẵn trên GPU), kết hợp bộ nhớ chia sẻ zero-copy cho dữ liệu lớn.
+Để khắc phục nút cổ chai ghi đĩa của Hadoop MapReduce, hai thế hệ khung tính toán phân tán hiện đại đã ra đời phục vụ hai miền bài toán khác nhau:
 
 ![So sánh Apache Spark DAG và Ray Tasks/Actors]({{ site.baseurl }}/public/images/diagrams/svg/10_02_spark_vs_ray.svg)
 
-## Tự kiểm tra
+| Tiêu chí | Apache Spark | Ray (Anyscale) |
+|---|---|---|
+| Trừu tượng cốt lõi | **RDD / DataFrame** bất biến & biểu đồ **DAG** lười (Lazy Evaluation) | **Tasks** phi trạng thái (`@ray.remote`) & **Actors** giữ trạng thái |
+| Cơ chế chịu lỗi | Tái tính toán theo nhật ký nguồn gốc (**Lineage**) trong RAM | Tái thực thi Task / Checkpoint trạng thái Actor |
+| Thế mạnh vượt trội | ETL, SQL phân tán, xử lý bảng Petabyte (nhanh hơn Hadoop 10–100×) | Học tăng cường (RL), Serving LLM (vLLM), tìm siêu tham số, multi-agent AI |
 
-1. Phân biệt phép biến đổi **Narrow** (`filter`, `map`) và **Wide** (`groupByKey`, `join`) trong Spark. Phép nào kích hoạt Shuffle qua mạng?
-2. Khi xây dựng hệ thống phục vụ (serving) một mô hình LLM nặng 40 GB trên cụm 8 GPU, tại sao **Ray Actor** phù hợp hơn hàm MapReduce không trạng thái?
+## Narrow vs Wide Transformations trong Spark
+
+- **Narrow (`map`, `filter`)**: Mỗi phân vùng (partition) đầu ra chỉ phụ thuộc **1 phân vùng** đầu vào → Spark hợp nhất thành **1 Stage duy nhất trong RAM (Pipelining)**, 0 truyền mạng!
+- **Wide (`groupByKey`, `join`, `repartition`)**: Bắt buộc **Shuffle** toàn mạng qua các nút → luôn ưu tiên **`reduceByKey`** (rút gọn cục bộ trước khi Shuffle) thay vì `groupByKey`!
+
+## Bài tập
+
+1. **Tại sao `reduceByKey` luôn thắng áp đảo `groupByKey` trong Spark?**
+   <details><summary>Lời giải gợi ý</summary>
+   `groupByKey` đẩy **toàn bộ** bản ghi thô qua mạng rồi mới gộp (dễ gây tràn RAM OOM và nghẽn mạng); `reduceByKey` tự động cộng gộp cục bộ từng partition trước khi Shuffle, giảm lưu lượng mạng hàng chục đến hàng trăm lần.
+   </details>

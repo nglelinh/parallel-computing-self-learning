@@ -9,34 +9,32 @@ lesson_type: required
 excerpt: "Thay vòng lặp gửi tuần tự O(P) chậm chạp bằng các phép tập thể tối ưu theo cây nhị phân O(log P) và vòng băng thông tối ưu."
 ---
 
-## Rank 0 gửi dữ liệu cho 1024 máy bằng vòng lặp `for` tạo ra cổ chai $O(P)$
+## Truyền thông Tập thể (MPI Collectives): Sức mạnh $O(\log P)$
 
-Nếu Rank 0 dùng vòng lặp `for (int i = 1; i < P; ++i) MPI_Send(...)` để phát cấu hình cho $P = 1024$ máy, Rank 0 phải gửi tuần tự 1023 lần ($T = (P-1)(\alpha + n\beta)$) trong khi 1023 máy còn lại ngồi chờ rảnh rỗi.
-
-## Giao tiếp tập thể (Collectives) theo cây nhị phân $O(\log P)$
-
-Mọi phép tập thể trong MPI (**`MPI_Bcast`**, **`MPI_Scatter`**, **`MPI_Gather`**, **`MPI_Reduce`**, **`MPI_Allreduce`**) đều yêu cầu *mọi rank trong communicator cùng gọi*. Bên trong thư viện, thuật toán tự động chuyển sang **cây nhị phân (binomial tree)** cho thông điệp nhỏ (1024 máy chỉ mất $\log_2 1024 = 10$ bước thay vì 1023 bước!) và **thuật toán vòng / Rabenseifner** cho thông điệp lớn để tối ưu băng thông mạng.
+Thay vì để Rank 0 viết vòng `for` gửi tuần tự cho $P - 1$ tiến trình (tốn $O(P)$ bước!), các phép **MPI Collectives** sử dụng thuật toán cây nhị thức (Binomial Tree), đệ quy nhân đôi (Recursive Doubling) hoặc vòng (Ring) để rút xuống $O(\log P)$ bước hoặc tối ưu băng thông tuyệt đối:
 
 ![Các phép truyền thông tập thể MPI]({{ site.baseurl }}/public/images/diagrams/svg/09_03_mpi_collectives.svg)
 
-## Mã nguồn tối giản: Tính $\pi$ song song trên cụm bằng `MPI_Reduce`
-
-```c
-double local_sum = 0.0, global_sum = 0.0;
-long long N = 100000000;
-double h = 1.0 / N;
-for (long long i = rank; i < N; i += size) {
-    double x = (i + 0.5) * h;
-    local_sum += 4.0 / (1.0 + x * x);
-}
-local_sum *= h;
-MPI_Reduce(&local_sum, &global_sum, 1, MPI_DOUBLE, MPI_SUM, 0, MPI_COMM_WORLD);
-```
-
-
 {% include reel.html src="mpi-collectives.mp4" caption="Video minh họa: MPI_Bcast theo cây nhị phân O(log P)" %}
 
-## Tự kiểm tra
+| Hàm Collective | Tác dụng chính | Chi phí điển hình |
+|---|---|---|
+| **`MPI_Bcast`** | 1 nút gốc phát cùng dữ liệu cho tất cả $P$ nút | $O(\log P)$ (gói nhỏ) / Ring $2\frac{P-1}{P}\frac{n}{\beta}$ (gói lớn) |
+| **`MPI_Scatter` / `MPI_Gather`** | Chia đều từng mảnh từ gốc / gom từng mảnh về gốc | $O(\log P\,\alpha + \frac{P-1}{P}\frac{n}{\beta})$ |
+| **`MPI_Reduce` / `MPI_Allreduce`** | Cộng/Max/Min dữ liệu từ mọi nút (trả về gốc hoặc trả về **mọi nút**) | Nền tảng của đồng bộ gradient AI! |
+| **`MPI_Alltoall`** | Mọi nút gửi mảnh riêng tới mọi nút khác (dùng trong 3D FFT, MoE AI) | Rất nặng mạng ($O(P)$ băng thông chéo) |
 
-1. So sánh số bước truyền tin khi quảng bá (broadcast) tới $P = 4096$ tiến trình bằng vòng lặp `MPI_Send` so với cây nhị phân của `MPI_Bcast`.
-2. Khi nào ta cần `MPI_Allreduce` thay cho `MPI_Reduce`? Cho một ví dụ trong thuật toán lặp (như Gradient Descent hoặc Jacobi).
+```cpp
+// Tính tổng toàn cục và phân phát kết quả cho mọi Rank trong 1 dòng lệnh
+double local_sum = compute_local(...), global_sum = 0.0;
+MPI_Allreduce(&local_sum, &global_sum, 1, MPI_DOUBLE, MPI_SUM, MPI_COMM_WORLD);
+```
+
+> **Quy tắc bắt buộc**: Mọi tiến trình trong `comm` **đều phải gọi** phép Collective cùng thứ tự — nếu đặt `MPI_Allreduce` trong nhánh `if (rank != 0)` chương trình sẽ Deadlock ngay lập tức!
+
+## Bài tập
+
+1. **So sánh số bước của `MPI_Bcast` cây nhị phân trên $P = 1024$ nút**: Cây nhị phân giảm số bước gửi bao nhiêu lần so với vòng `for` tuần tự từ Rank 0?
+   <details><summary>Lời giải gợi ý</summary>
+   Vòng `for` tuần tự tốn $1023$ bước; cây nhị phân chỉ tốn $\log_2(1024) = \mathbf{10\text{ bước}}$ (nhanh hơn >100× về độ trễ khởi tạo!).
+   </details>

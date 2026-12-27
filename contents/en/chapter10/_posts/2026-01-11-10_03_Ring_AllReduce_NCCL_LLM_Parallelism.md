@@ -9,32 +9,19 @@ lesson_type: required
 excerpt: "Why centralized Parameter Servers bottleneck at scale, how Ring-AllReduce achieves P-independent bandwidth optimality, and how 3D parallelism trains trillion-parameter LLMs."
 ---
 
-## Synchronizing Multi-Gigabyte Gradients Across Thousands of GPUs
+## Bandwidth-Optimal Ring-AllReduce (NCCL) and 3D LLM Parallelism
 
-In distributed deep learning, every step averages an $M$-GB gradient across $P$ GPUs. A centralized **Parameter Server** bottlenecks linearly with $P$. Moreover, 70B–400B parameter models cannot fit in a single 80 GB GPU.
-
-## Bandwidth-Optimal Ring-AllReduce + 3D Parallelism
-
-1. **Ring-AllReduce (powering NVIDIA NCCL)**: Arrange $P$ GPUs in a logical ring, slice the $M$-byte gradient into $P$ chunks, and run two $(P-1)$-step phases: **Reduce-Scatter** (each GPU ends with one fully reduced chunk) followed by **AllGather** (circulate final chunks). Each GPU sends:
-
-$$V_{\text{ring}} = 2 \cdot \frac{P - 1}{P} \cdot M < 2M$$
-
-Traffic per GPU stays **bounded independent of $P$**!
+**Ring-AllReduce** performs a **Reduce-Scatter** ($P-1$ steps) followed by an **AllGather** ($P-1$ steps), moving $2\frac{P-1}{P}N < 2N$ bytes per GPU—**independent of GPU count $P$**. Training 70B+ parameter LLMs combines **Data Parallelism (FSDP/ZeRO)**, intra-node **Tensor Parallelism (TP)** over NVLink, and inter-node **Pipeline Parallelism (PP)** over InfiniBand.
 
 ![Ring-AllReduce and 3D LLM Parallelism]({{ site.baseurl }}/public/images/diagrams/svg/10_03_ring_allreduce_3d_parallelism.svg)
 
-2. **3D Parallelism** for giant models:
-   - **Data Parallelism (DP / FSDP / ZeRO)**: split batches (and shard optimizer/weights in FSDP).
-   - **Tensor Parallelism (TP)**: split individual layer GEMMs across NVLink-connected GPUs inside one node.
-   - **Pipeline Parallelism (PP)**: assign sequential Transformer layers across nodes using micro-batches to shrink pipeline bubbles.
-
-
 {% include interactive-frame.html path="interactives/chapter10/ring_allreduce.html" title="Interactive: Ring-AllReduce GPU Ring Visualizer" height="450px" %}
-
 
 {% include reel.html src="ring-allreduce.mp4" caption="Video animation: Bandwidth-Optimal Ring-AllReduce (Reduce-Scatter + AllGather)" %}
 
-## Self-Check
+## Exercises
 
-1. For $M = 1\text{ GB}$ across $P = 8$ GPUs on a $200\text{ GB/s}$ ring, what is the minimum bandwidth-limited Ring-AllReduce time in milliseconds?
-2. Why is Tensor Parallelism typically confined inside an NVLink node while Pipeline/Data Parallelism spans InfiniBand nodes?
+1. **Ring-AllReduce time**: For 14 GB of BF16 gradients across 8 GPUs with 300 GB/s bidirectional NVLink, estimate the minimum bandwidth time.
+   <details><summary>Suggested solution</summary>
+   $2 \times (7/8) \times 14 = 24.5\text{ GB}$ per GPU $\Rightarrow 24.5 / 300 \approx 81.7\text{ ms}$.
+   </details>

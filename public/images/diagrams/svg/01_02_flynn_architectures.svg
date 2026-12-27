@@ -1,85 +1,246 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 920 422" width="920" height="422" font-family="'Segoe UI', 'Helvetica Neue', Arial, sans-serif">
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1440 760" width="1440" height="760">
   <defs>
-    <pattern id="dotgrid" width="20" height="20" patternUnits="userSpaceOnUse">
-      <circle cx="2" cy="2" r="1" fill="#e2e8f0"/>
+    <pattern id="dotGrid" width="18" height="18" patternUnits="userSpaceOnUse">
+      <circle cx="9" cy="9" r="1.15" fill="#CBD5E1" opacity="0.65"/>
     </pattern>
-    <pattern id="h-blue" width="8" height="8" patternUnits="userSpaceOnUse" patternTransform="rotate(45)">
-      <line x1="0" y1="0" x2="0" y2="8" stroke="#bfdbfe" stroke-width="2"/>
-    </pattern>
-    <pattern id="h-teal" width="8" height="8" patternUnits="userSpaceOnUse" patternTransform="rotate(45)">
-      <line x1="0" y1="0" x2="0" y2="8" stroke="#99f6e4" stroke-width="2"/>
-    </pattern>
-    <pattern id="h-violet" width="8" height="8" patternUnits="userSpaceOnUse" patternTransform="rotate(45)">
-      <line x1="0" y1="0" x2="0" y2="8" stroke="#ddd6fe" stroke-width="2"/>
-    </pattern>
-    <pattern id="h-rose" width="8" height="8" patternUnits="userSpaceOnUse" patternTransform="rotate(45)">
-      <line x1="0" y1="0" x2="0" y2="8" stroke="#fecdd3" stroke-width="2"/>
-    </pattern>
-    <pattern id="h-amber" width="8" height="8" patternUnits="userSpaceOnUse" patternTransform="rotate(45)">
-      <line x1="0" y1="0" x2="0" y2="8" stroke="#fde68a" stroke-width="2"/>
-    </pattern>
-    <marker id="arr" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
-      <path d="M 0 1 L 10 5 L 0 9 z" fill="context-stroke"/>
+    <linearGradient id="gBoard" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#147A5C"/>
+      <stop offset="100%" stop-color="#0E5A43"/>
+    </linearGradient>
+    <linearGradient id="gPanel" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#FFFFFF"/>
+      <stop offset="100%" stop-color="#F5F8FB"/>
+    </linearGradient>
+    <marker id="arrAmber" viewBox="0 0 10 10" refX="7.5" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+      <path d="M 1 1.5 L 8.5 5 L 1 8.5 z" fill="#D97706"/>
     </marker>
+    <marker id="arrBlue" viewBox="0 0 10 10" refX="7.5" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+      <path d="M 1 1.5 L 8.5 5 L 1 8.5 z" fill="#2563EB"/>
+    </marker>
+    <marker id="arrGreen" viewBox="0 0 10 10" refX="7.5" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+      <path d="M 1 1.5 L 8.5 5 L 1 8.5 z" fill="#11694F"/>
+    </marker>
+    <marker id="arrRed" viewBox="0 0 10 10" refX="7.5" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+      <path d="M 1 1.5 L 8.5 5 L 1 8.5 z" fill="#DC2626"/>
+    </marker>
+    <marker id="arrWire" viewBox="0 0 10 10" refX="7.5" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+      <path d="M 1 1.5 L 8.5 5 L 1 8.5 z" fill="#728192"/>
+    </marker>
+    <style>
+      .t-title { font-family: "DejaVu Sans", Arial, sans-serif; font-size: 24px; font-weight: 700; fill: #131D27; }
+      .t-sub { font-family: "DejaVu Sans", Arial, sans-serif; font-size: 14px; fill: #4B5A6A; }
+      .t-sec { font-family: "DejaVu Sans", Arial, sans-serif; font-size: 17px; font-weight: 700; fill: #131D27; }
+      .t-sec-sub { font-family: "DejaVu Sans", Arial, sans-serif; font-size: 12.5px; fill: #4B5A6A; }
+      .t-lbl { font-family: "DejaVu Sans", Arial, sans-serif; font-size: 13px; font-weight: 700; fill: #131D27; }
+      .t-lbl-w { font-family: "DejaVu Sans", Arial, sans-serif; font-size: 12.5px; font-weight: 700; fill: #F4F7F5; }
+      .t-die { font-family: "DejaVu Sans", Arial, sans-serif; font-size: 13px; font-weight: 700; fill: #E4EAF5; }
+      .t-die-sm { font-family: "DejaVu Sans", Arial, sans-serif; font-size: 11px; font-weight: 600; fill: #CBD5E1; }
+      .t-mini { font-family: "DejaVu Sans", Arial, sans-serif; font-size: 11px; font-weight: 700; fill: #4B5A6A; }
+      .t-mini-w { font-family: "DejaVu Sans", Arial, sans-serif; font-size: 11px; font-weight: 700; fill: #E4EAF5; }
+      .t-code { font-family: "DejaVu Sans Mono", monospace; font-size: 11.5px; font-weight: 700; fill: #131D27; }
+      .t-code-w { font-family: "DejaVu Sans Mono", monospace; font-size: 11.5px; font-weight: 700; fill: #E4EAF5; }
+      .t-legend { font-family: "DejaVu Sans", Arial, sans-serif; font-size: 13px; font-weight: 600; fill: #131D27; }
+    </style>
   </defs>
-  <rect width="920" height="422" rx="12" fill="#ffffff" stroke="#e2e8f0" stroke-width="1.5"/>
-  <rect width="920" height="422" rx="12" fill="url(#dotgrid)"/>
-  <text x="460.0" y="34" text-anchor="middle" font-size="15" font-weight="700" fill="#1e293b">Two Orthogonal Axes: Flynn (SIMD vs. MIMD) and Memory (Shared vs. Distributed)</text>
-  <line x1="36" y1="46" x2="884" y2="46" stroke="#e2e8f0" stroke-width="1.2"/>
-  <rect x="34" y="62" width="412" height="336" rx="12" fill="#f8fafc" stroke="#2563eb" stroke-width="2"/>
-  <text x="240" y="88" text-anchor="middle" font-size="13.5" font-weight="700" fill="#2563eb">Axis 1: Flynn (Instruction vs. Data Stream)</text>
-  <rect x="56" y="108" width="368" height="126" rx="10" fill="#eff6ff" stroke="#2563eb" stroke-width="1.8"/>
-  <text x="240" y="130" text-anchor="middle" font-size="12" font-weight="700" fill="#2563eb">SIMD (Inside 1 Core: AVX2 / AVX-512 / GPU Warp)</text>
-  <rect x="155" y="142" width="170" height="28" rx="6" fill="url(#h-amber)" stroke="#d97706" stroke-width="1.6"/>
-  <text x="240" y="161" text-anchor="middle" font-size="11" font-weight="700" fill="#d97706">1 Control Unit: VADDPS</text>
-  <line x1="240" y1="170" x2="111" y2="192" stroke="#d97706" stroke-width="1.6" stroke-linecap="round" marker-end="url(#arr)"/>
-  <rect x="76" y="194" width="70" height="28" rx="5" fill="url(#h-blue)" stroke="#2563eb" stroke-width="1.6"/>
-  <text x="111" y="213" text-anchor="middle" font-size="11" font-weight="700" fill="#1e293b">ALU 0</text>
-  <line x1="240" y1="170" x2="197" y2="192" stroke="#d97706" stroke-width="1.6" stroke-linecap="round" marker-end="url(#arr)"/>
-  <rect x="162" y="194" width="70" height="28" rx="5" fill="url(#h-blue)" stroke="#2563eb" stroke-width="1.6"/>
-  <text x="197" y="213" text-anchor="middle" font-size="11" font-weight="700" fill="#1e293b">ALU 1</text>
-  <line x1="240" y1="170" x2="283" y2="192" stroke="#d97706" stroke-width="1.6" stroke-linecap="round" marker-end="url(#arr)"/>
-  <rect x="248" y="194" width="70" height="28" rx="5" fill="url(#h-blue)" stroke="#2563eb" stroke-width="1.6"/>
-  <text x="283" y="213" text-anchor="middle" font-size="11" font-weight="700" fill="#1e293b">ALU 2</text>
-  <line x1="240" y1="170" x2="369" y2="192" stroke="#d97706" stroke-width="1.6" stroke-linecap="round" marker-end="url(#arr)"/>
-  <rect x="334" y="194" width="70" height="28" rx="5" fill="url(#h-blue)" stroke="#2563eb" stroke-width="1.6"/>
-  <text x="369" y="213" text-anchor="middle" font-size="11" font-weight="700" fill="#1e293b">ALU 3</text>
-  <rect x="56" y="250" width="368" height="128" rx="10" fill="#f0fdfa" stroke="#0d9488" stroke-width="1.8"/>
-  <text x="240" y="274" text-anchor="middle" font-size="12.5" font-weight="700" fill="#0d9488">MIMD (Multiple Independent Cores)</text>
-  <rect x="76" y="290" width="96" height="54" rx="6" fill="#ffffff" stroke="#0d9488" stroke-width="1.6"/>
-  <text x="124" y="313" text-anchor="middle" font-size="11.5" font-weight="700" fill="#0d9488">Core 0</text>
-  <text x="124" y="332" text-anchor="middle" font-size="10" font-weight="500" fill="#1e293b">Own CU + ALU</text>
-  <rect x="192" y="290" width="96" height="54" rx="6" fill="#ffffff" stroke="#0d9488" stroke-width="1.6"/>
-  <text x="240" y="313" text-anchor="middle" font-size="11.5" font-weight="700" fill="#0d9488">Core 1</text>
-  <text x="240" y="332" text-anchor="middle" font-size="10" font-weight="500" fill="#1e293b">Own CU + ALU</text>
-  <rect x="308" y="290" width="96" height="54" rx="6" fill="#ffffff" stroke="#0d9488" stroke-width="1.6"/>
-  <text x="356" y="313" text-anchor="middle" font-size="11.5" font-weight="700" fill="#0d9488">Core 2</text>
-  <text x="356" y="332" text-anchor="middle" font-size="10" font-weight="500" fill="#1e293b">Own CU + ALU</text>
-  <text x="240" y="364" text-anchor="middle" font-size="11" font-weight="600" fill="#64748b">Each core runs its own instruction stream</text>
-  <rect x="474" y="62" width="412" height="336" rx="12" fill="#f8fafc" stroke="#7c3aed" stroke-width="2"/>
-  <text x="680" y="88" text-anchor="middle" font-size="13.5" font-weight="700" fill="#7c3aed">Axis 2: Memory Architecture (Inside MIMD)</text>
-  <rect x="496" y="108" width="368" height="126" rx="10" fill="#f0fdf4" stroke="#16a34a" stroke-width="1.8"/>
-  <text x="680" y="130" text-anchor="middle" font-size="12.5" font-weight="700" fill="#16a34a">Shared Memory (1 Shared RAM Space)</text>
-  <rect x="526" y="144" width="88" height="28" rx="5" fill="#ffffff" stroke="#16a34a" stroke-width="1.5"/>
-  <text x="570" y="162" text-anchor="middle" font-size="11" font-weight="700" fill="#1e293b">Core 0</text>
-  <line x1="570" y1="172" x2="570" y2="192" stroke="#16a34a" stroke-width="1.6" stroke-linecap="round" marker-end="url(#arr)"/>
-  <rect x="634" y="144" width="88" height="28" rx="5" fill="#ffffff" stroke="#16a34a" stroke-width="1.5"/>
-  <text x="678" y="162" text-anchor="middle" font-size="11" font-weight="700" fill="#1e293b">Core 1</text>
-  <line x1="678" y1="172" x2="678" y2="192" stroke="#16a34a" stroke-width="1.6" stroke-linecap="round" marker-end="url(#arr)"/>
-  <rect x="742" y="144" width="88" height="28" rx="5" fill="#ffffff" stroke="#16a34a" stroke-width="1.5"/>
-  <text x="786" y="162" text-anchor="middle" font-size="11" font-weight="700" fill="#1e293b">Core 2</text>
-  <line x1="786" y1="172" x2="786" y2="192" stroke="#16a34a" stroke-width="1.6" stroke-linecap="round" marker-end="url(#arr)"/>
-  <rect x="526" y="194" width="304" height="28" rx="6" fill="url(#h-teal)" stroke="#16a34a" stroke-width="1.8"/>
-  <text x="678" y="213" text-anchor="middle" font-size="11.5" font-weight="700" fill="#16a34a">Shared RAM (OpenMP / Pthreads)</text>
-  <rect x="496" y="250" width="368" height="128" rx="10" fill="#fffbeb" stroke="#d97706" stroke-width="1.8"/>
-  <text x="680" y="274" text-anchor="middle" font-size="12.5" font-weight="700" fill="#d97706">Distributed Memory / Message Passing</text>
-  <rect x="520" y="290" width="130" height="54" rx="6" fill="#ffffff" stroke="#d97706" stroke-width="1.6"/>
-  <text x="585" y="313" text-anchor="middle" font-size="11.5" font-weight="700" fill="#d97706">Node 0</text>
-  <text x="585" y="332" text-anchor="middle" font-size="10.5" font-weight="600" fill="#1e293b">Private RAM</text>
-  <rect x="710" y="290" width="130" height="54" rx="6" fill="#ffffff" stroke="#d97706" stroke-width="1.6"/>
-  <text x="775" y="313" text-anchor="middle" font-size="11.5" font-weight="700" fill="#d97706">Node 1</text>
-  <text x="775" y="332" text-anchor="middle" font-size="10.5" font-weight="600" fill="#1e293b">Private RAM</text>
-  <line x1="650" y1="312" x2="706" y2="312" stroke="#2563eb" stroke-width="2" stroke-linecap="round" marker-end="url(#arr)"/>
-  <line x1="710" y1="324" x2="654" y2="324" stroke="#2563eb" stroke-width="2" stroke-linecap="round" marker-end="url(#arr)"/>
-  <text x="680" y="364" text-anchor="middle" font-size="11" font-weight="700" fill="#2563eb">Explicit Send/Recv over Network (MPI)</text>
+  <rect width="1440" height="760" fill="#F8FAFC"/>
+  <rect width="1440" height="760" fill="url(#dotGrid)"/>
+  <text x="720.0" y="44" text-anchor="middle" class="t-title">3 Kiến trúc Song song Cốt lõi: SIMD, Shared Memory và Distributed Memory</text>
+  <text x="720.0" y="68" text-anchor="middle" class="t-sub">Phân tách rõ Trục 1 (Thực thi vector bên trong 1 nhân CPU) và Trục 2 (Tổ chức bộ nhớ trên máy đa nhân / cụm máy)</text>
+  <circle cx="88" cy="112" r="5" fill="#D97706"/>
+  <text x="100" y="117" class="t-sec">1. SIMD (Bên trong 1 nhân CPU)</text>
+  <text x="100" y="136" class="t-sec-sub">1 bộ điều khiển phát 1 lệnh chung cho nhiều làn ALU</text>
+  <rect x="64" y="160" width="356" height="456" rx="18" fill="#D6DDE5" stroke="#6F7E8F" stroke-width="2"/>
+  <rect x="76" y="172" width="332" height="432" rx="12" fill="#F3F6F9" stroke="#93A1B0" stroke-width="1.2"/>
+  <rect x="92" y="190" width="300" height="396" rx="10" fill="url(#gBoard)" stroke="#0A3D2E" stroke-width="2"/>
+  <text x="242.0" y="572" text-anchor="middle" class="t-lbl-w">1 Nhân CPU (Single Core)</text>
+  <rect x="148" y="210" width="188" height="62" rx="9" fill="#FFFFFF" stroke="#6B7A8A" stroke-width="1.6"/>
+  <rect x="158" y="220" width="168" height="42" rx="5" fill="#FEF3C7" stroke="#D97706" stroke-width="1.2"/>
+  <text x="242.0" y="237.0" text-anchor="middle" class="t-lbl">1 Control Unit (CU)</text>
+  <text x="242.0" y="253.0" text-anchor="middle" class="t-mini">ADD v0, v1, v2</text>
+
+    <path d="M 242 272 V 296 M 134 296 H 350" stroke="#D97706" stroke-width="2.2" stroke-dasharray="6 4" fill="none"/>
+    <path d="M 134 296 V 328" stroke="#D97706" stroke-width="2" stroke-dasharray="5 3" marker-end="url(#arrAmber)"/>
+    <path d="M 206 296 V 328" stroke="#D97706" stroke-width="2" stroke-dasharray="5 3" marker-end="url(#arrAmber)"/>
+    <path d="M 278 296 V 328" stroke="#D97706" stroke-width="2" stroke-dasharray="5 3" marker-end="url(#arrAmber)"/>
+    <path d="M 350 296 V 328" stroke="#D97706" stroke-width="2" stroke-dasharray="5 3" marker-end="url(#arrAmber)"/>
+  <rect x="106" y="334" width="56" height="58" rx="7" fill="#1E252D" stroke="#46525E" stroke-width="1.5"/>
+  <text x="134.0" y="359.0" text-anchor="middle" class="t-lbl-w">ALU</text>
+  <text x="134.0" y="375.0" text-anchor="middle" class="t-mini-w">Lane 0</text>
+  <line x1="134" y1="392" x2="134" y2="432" stroke="#93C5FD" stroke-width="2.2"/>
+  <rect x="178" y="334" width="56" height="58" rx="7" fill="#1E252D" stroke="#46525E" stroke-width="1.5"/>
+  <text x="206.0" y="359.0" text-anchor="middle" class="t-lbl-w">ALU</text>
+  <text x="206.0" y="375.0" text-anchor="middle" class="t-mini-w">Lane 1</text>
+  <line x1="206" y1="392" x2="206" y2="432" stroke="#93C5FD" stroke-width="2.2"/>
+  <rect x="250" y="334" width="56" height="58" rx="7" fill="#1E252D" stroke="#46525E" stroke-width="1.5"/>
+  <text x="278.0" y="359.0" text-anchor="middle" class="t-lbl-w">ALU</text>
+  <text x="278.0" y="375.0" text-anchor="middle" class="t-mini-w">Lane 2</text>
+  <line x1="278" y1="392" x2="278" y2="432" stroke="#93C5FD" stroke-width="2.2"/>
+  <rect x="322" y="334" width="56" height="58" rx="7" fill="#1E252D" stroke="#46525E" stroke-width="1.5"/>
+  <text x="350.0" y="359.0" text-anchor="middle" class="t-lbl-w">ALU</text>
+  <text x="350.0" y="375.0" text-anchor="middle" class="t-mini-w">Lane 3</text>
+  <line x1="350" y1="392" x2="350" y2="432" stroke="#93C5FD" stroke-width="2.2"/>
+  <rect x="104" y="434" width="276" height="96" rx="9" fill="url(#gPanel)" stroke="#93A1B0" stroke-width="1.6"/>
+  <text x="242" y="454" text-anchor="middle" class="t-mini">Thanh ghi Vector (AVX / NEON)</text>
+  <rect x="114" y="464" width="58" height="52" rx="5" fill="#DBEAFE" stroke="#2563EB" stroke-width="1.3"/>
+  <text x="143" y="494" text-anchor="middle" class="t-code">v[0]</text>
+  <rect x="180" y="464" width="58" height="52" rx="5" fill="#DBEAFE" stroke="#2563EB" stroke-width="1.3"/>
+  <text x="209" y="494" text-anchor="middle" class="t-code">v[1]</text>
+  <rect x="246" y="464" width="58" height="52" rx="5" fill="#DBEAFE" stroke="#2563EB" stroke-width="1.3"/>
+  <text x="275" y="494" text-anchor="middle" class="t-code">v[2]</text>
+  <rect x="312" y="464" width="58" height="52" rx="5" fill="#DBEAFE" stroke="#2563EB" stroke-width="1.3"/>
+  <text x="341" y="494" text-anchor="middle" class="t-code">v[3]</text>
+  <text x="242" y="644" text-anchor="middle" class="t-lbl">Đặc điểm: Lockstep (đồng bộ tuyệt đối)</text>
+  <text x="242" y="663" text-anchor="middle" class="t-sec-sub">Tối ưu cho vòng lặp mảng, ảnh, ma trận</text>
+  <circle cx="510" cy="112" r="5" fill="#11694F"/>
+  <text x="522" y="117" class="t-sec">2. Shared Memory (MIMD — OpenMP)</text>
+  <text x="522" y="136" class="t-sec-sub">Nhiều nhân độc lập dùng chung 1 không gian RAM</text>
+  <rect x="478" y="160" width="444" height="456" rx="18" fill="#D6DDE5" stroke="#6F7E8F" stroke-width="2"/>
+  <rect x="490" y="172" width="420" height="432" rx="12" fill="#F3F6F9" stroke="#93A1B0" stroke-width="1.2"/>
+  <circle cx="896" cy="186" r="6" fill="#FFFFFF" stroke="#11694F" stroke-width="1.5"/>
+  <line x1="896" y1="182" x2="896" y2="187" stroke="#11694F" stroke-width="1.5"/>
+  <rect x="506" y="188" width="322" height="398" rx="10" fill="url(#gBoard)" stroke="#0A3D2E" stroke-width="2"/>
+  <text x="667.0" y="572" text-anchor="middle" class="t-lbl-w">Motherboard (1 Máy chủ Đa nhân)</text>
+  <g transform="translate(868,250)">
+    <rect x="-25" y="-25" width="50" height="50" rx="6" fill="#E6ECF2" stroke="#6B7A8A" stroke-width="1.6"/>
+    <path d="M 0 0 C 6.6 -3.4, 14.2 -10.5, 11.0 -16.3 C 4.8 -17.5, -1.5 -9.1, 0 0 Z" fill="#778596" transform="rotate(0)"/><path d="M 0 0 C 6.6 -3.4, 14.2 -10.5, 11.0 -16.3 C 4.8 -17.5, -1.5 -9.1, 0 0 Z" fill="#778596" transform="rotate(72)"/><path d="M 0 0 C 6.6 -3.4, 14.2 -10.5, 11.0 -16.3 C 4.8 -17.5, -1.5 -9.1, 0 0 Z" fill="#778596" transform="rotate(144)"/><path d="M 0 0 C 6.6 -3.4, 14.2 -10.5, 11.0 -16.3 C 4.8 -17.5, -1.5 -9.1, 0 0 Z" fill="#778596" transform="rotate(216)"/><path d="M 0 0 C 6.6 -3.4, 14.2 -10.5, 11.0 -16.3 C 4.8 -17.5, -1.5 -9.1, 0 0 Z" fill="#778596" transform="rotate(288)"/>
+    <circle cx="0" cy="0" r="4.5" fill="#46525E"/>
+  </g>
+  <text x="868" y="290" text-anchor="middle" class="t-mini">Cooling</text>
+  <g transform="translate(868,342)">
+    <rect x="-25" y="-25" width="50" height="50" rx="6" fill="#E6ECF2" stroke="#6B7A8A" stroke-width="1.6"/>
+    <path d="M 0 0 C 6.6 -3.4, 14.2 -10.5, 11.0 -16.3 C 4.8 -17.5, -1.5 -9.1, 0 0 Z" fill="#778596" transform="rotate(0)"/><path d="M 0 0 C 6.6 -3.4, 14.2 -10.5, 11.0 -16.3 C 4.8 -17.5, -1.5 -9.1, 0 0 Z" fill="#778596" transform="rotate(72)"/><path d="M 0 0 C 6.6 -3.4, 14.2 -10.5, 11.0 -16.3 C 4.8 -17.5, -1.5 -9.1, 0 0 Z" fill="#778596" transform="rotate(144)"/><path d="M 0 0 C 6.6 -3.4, 14.2 -10.5, 11.0 -16.3 C 4.8 -17.5, -1.5 -9.1, 0 0 Z" fill="#778596" transform="rotate(216)"/><path d="M 0 0 C 6.6 -3.4, 14.2 -10.5, 11.0 -16.3 C 4.8 -17.5, -1.5 -9.1, 0 0 Z" fill="#778596" transform="rotate(288)"/>
+    <circle cx="0" cy="0" r="4.5" fill="#46525E"/>
+  </g>
+  <rect x="842" y="420" width="54" height="150" rx="6" fill="#E1E7ED" stroke="#6B7A8A" stroke-width="1.3"/>
+  <text x="869" y="498" text-anchor="middle" class="t-mini" transform="rotate(-90 869 498)">I/O &amp; PSU</text>
+  <text x="556" y="210" text-anchor="middle" class="t-lbl-w">Shared RAM</text>
+  <rect x="526" y="222" width="10" height="136" rx="2" fill="#1E252D" stroke="#46525E" stroke-width="1.2"/>
+  <rect x="528.5" y="228" width="5" height="124" rx="1" fill="#46525E"/>
+  <rect x="542" y="222" width="10" height="136" rx="2" fill="#1E252D" stroke="#46525E" stroke-width="1.2"/>
+  <rect x="544.5" y="228" width="5" height="124" rx="1" fill="#46525E"/>
+  <rect x="558" y="222" width="10" height="136" rx="2" fill="#1E252D" stroke="#46525E" stroke-width="1.2"/>
+  <rect x="560.5" y="228" width="5" height="124" rx="1" fill="#46525E"/>
+  <rect x="574" y="222" width="10" height="136" rx="2" fill="#1E252D" stroke="#46525E" stroke-width="1.2"/>
+  <rect x="576.5" y="228" width="5" height="124" rx="1" fill="#46525E"/>
+
+    <line x1="590" y1="265" x2="634" y2="265" stroke="#3FB68A" stroke-width="2.6"/>
+    <line x1="590" y1="290" x2="634" y2="290" stroke="#3FB68A" stroke-width="2.6"/>
+    <line x1="590" y1="315" x2="634" y2="315" stroke="#3FB68A" stroke-width="2.6"/>
+  <rect x="634" y="246" width="174" height="86" rx="9" fill="#FFFFFF" stroke="#6B7A8A" stroke-width="1.6"/>
+  <rect x="644" y="256" width="154" height="66" rx="5" fill="#DCFCE7" stroke="#11694F" stroke-width="1.2"/>
+  <text x="721.0" y="285.0" text-anchor="middle" class="t-lbl">Shared L3 Cache</text>
+  <text x="721.0" y="301.0" text-anchor="middle" class="t-mini">Coherent Bus (MESI)</text>
+
+    <line x1="680" y1="332" x2="680" y2="366" stroke="#3FB68A" stroke-width="2.4"/>
+    <line x1="762" y1="332" x2="762" y2="366" stroke="#3FB68A" stroke-width="2.4"/>
+    <line x1="600" y1="350" x2="762" y2="350" stroke="#3FB68A" stroke-width="2.4"/>
+    <line x1="600" y1="350" x2="600" y2="366" stroke="#3FB68A" stroke-width="2.4"/>
+
+        <rect x="524" y="368" width="132" height="82" rx="9" fill="#FFFFFF" stroke="#6B7A8A" stroke-width="1.6"/>
+        <rect x="534" y="378" width="38" height="20" rx="4" fill="#FEF3C7" stroke="#D97706" stroke-width="1.1"/>
+        <text x="553" y="392" text-anchor="middle" class="t-mini">CU</text>
+        <rect x="578" y="378" width="68" height="20" rx="4" fill="#F0F4F8" stroke="#93A1B0" stroke-width="1"/>
+        <text x="612" y="392" text-anchor="middle" class="t-mini">L1 / L2</text>
+        <text x="590" y="428" text-anchor="middle" class="t-lbl">Core 0</text>
+        <text x="590" y="443" text-anchor="middle" class="t-mini">Thread 0</text>
+
+        <rect x="674" y="368" width="132" height="82" rx="9" fill="#FFFFFF" stroke="#6B7A8A" stroke-width="1.6"/>
+        <rect x="684" y="378" width="38" height="20" rx="4" fill="#FEF3C7" stroke="#D97706" stroke-width="1.1"/>
+        <text x="703" y="392" text-anchor="middle" class="t-mini">CU</text>
+        <rect x="728" y="378" width="68" height="20" rx="4" fill="#F0F4F8" stroke="#93A1B0" stroke-width="1"/>
+        <text x="762" y="392" text-anchor="middle" class="t-mini">L1 / L2</text>
+        <text x="740" y="428" text-anchor="middle" class="t-lbl">Core 1</text>
+        <text x="740" y="443" text-anchor="middle" class="t-mini">Thread 1</text>
+
+        <rect x="524" y="464" width="132" height="82" rx="9" fill="#FFFFFF" stroke="#6B7A8A" stroke-width="1.6"/>
+        <rect x="534" y="474" width="38" height="20" rx="4" fill="#FEF3C7" stroke="#D97706" stroke-width="1.1"/>
+        <text x="553" y="488" text-anchor="middle" class="t-mini">CU</text>
+        <rect x="578" y="474" width="68" height="20" rx="4" fill="#F0F4F8" stroke="#93A1B0" stroke-width="1"/>
+        <text x="612" y="488" text-anchor="middle" class="t-mini">L1 / L2</text>
+        <text x="590" y="524" text-anchor="middle" class="t-lbl">Core 2</text>
+        <text x="590" y="539" text-anchor="middle" class="t-mini">Thread 2</text>
+
+        <rect x="674" y="464" width="132" height="82" rx="9" fill="#FFFFFF" stroke="#6B7A8A" stroke-width="1.6"/>
+        <rect x="684" y="474" width="38" height="20" rx="4" fill="#FEF3C7" stroke="#D97706" stroke-width="1.1"/>
+        <text x="703" y="488" text-anchor="middle" class="t-mini">CU</text>
+        <rect x="728" y="474" width="68" height="20" rx="4" fill="#F0F4F8" stroke="#93A1B0" stroke-width="1"/>
+        <text x="762" y="488" text-anchor="middle" class="t-mini">L1 / L2</text>
+        <text x="740" y="524" text-anchor="middle" class="t-lbl">Core 3</text>
+        <text x="740" y="539" text-anchor="middle" class="t-mini">Thread 3</text>
+  <text x="700" y="644" text-anchor="middle" class="t-lbl">Đặc điểm: Đọc/ghi trực tiếp qua con trỏ chung</text>
+  <text x="700" y="663" text-anchor="middle" class="t-sec-sub">Cần đồng bộ (mutex/atomic) tránh Race Condition</text>
+  <circle cx="990" cy="112" r="5" fill="#2563EB"/>
+  <text x="1002" y="117" class="t-sec">3. Distributed Memory (MPI)</text>
+  <text x="1002" y="136" class="t-sec-sub">Mỗi máy có RAM riêng, trao đổi gói tin qua mạng</text>
+  <rect x="1010" y="160" width="320" height="72" rx="12" fill="#1E252D" stroke="#46525E" stroke-width="2"/>
+  <text x="1170.0" y="184" text-anchor="middle" class="t-lbl-w">Network Switch (InfiniBand / Ethernet)</text>
+  <rect x="1034.0" y="196" width="26" height="18" rx="3" fill="#46525E" stroke="#6B7A8A" stroke-width="1"/>
+  <circle cx="1047.0" cy="205" r="3" fill="#3FB68A"/>
+  <rect x="1083.2" y="196" width="26" height="18" rx="3" fill="#46525E" stroke="#6B7A8A" stroke-width="1"/>
+  <circle cx="1096.2" cy="205" r="3" fill="#3FB68A"/>
+  <rect x="1132.4" y="196" width="26" height="18" rx="3" fill="#46525E" stroke="#6B7A8A" stroke-width="1"/>
+  <circle cx="1145.4" cy="205" r="3" fill="#3FB68A"/>
+  <rect x="1181.6" y="196" width="26" height="18" rx="3" fill="#46525E" stroke="#6B7A8A" stroke-width="1"/>
+  <circle cx="1194.6" cy="205" r="3" fill="#3FB68A"/>
+  <rect x="1230.8" y="196" width="26" height="18" rx="3" fill="#46525E" stroke="#6B7A8A" stroke-width="1"/>
+  <circle cx="1243.8" cy="205" r="3" fill="#3FB68A"/>
+  <rect x="1280.0" y="196" width="26" height="18" rx="3" fill="#46525E" stroke="#6B7A8A" stroke-width="1"/>
+  <circle cx="1293.0" cy="205" r="3" fill="#3FB68A"/>
+
+    <path d="M 1058 232 C 1058 278, 1020 282, 1020 342" stroke="#2563EB" stroke-width="2.2" stroke-dasharray="6 4" fill="none" marker-end="url(#arrBlue)" marker-start="url(#arrBlue)"/>
+    <path d="M 1168 232 L 1168 342" stroke="#2563EB" stroke-width="2.2" stroke-dasharray="6 4" fill="none" marker-end="url(#arrBlue)" marker-start="url(#arrBlue)"/>
+    <path d="M 1278 232 C 1278 278, 1316 282, 1316 342" stroke="#2563EB" stroke-width="2.2" stroke-dasharray="6 4" fill="none" marker-end="url(#arrBlue)" marker-start="url(#arrBlue)"/>
+  <rect x="1094.0" y="274.0" width="148" height="30" rx="15.0" fill="#DBEAFE" stroke="#2563EB" stroke-width="1.5"/>
+  <text x="1168" y="293" text-anchor="middle" class="t-code" fill="#1D4ED8">MPI_Send / Recv</text>
+  <rect x="958" y="350" width="124" height="266" rx="14" fill="#D6DDE5" stroke="#6F7E8F" stroke-width="2"/>
+  <rect x="1004" y="344" width="32" height="14" rx="3" fill="#1E252D" stroke="#46525E" stroke-width="1.2"/>
+  <rect x="970" y="370" width="100" height="208" rx="10" fill="url(#gBoard)" stroke="#0A3D2E" stroke-width="2"/>
+  <text x="1020" y="390" text-anchor="middle" class="t-mini-w">RAM riêng</text>
+  <rect x="1000" y="398" width="14" height="58" rx="2" fill="#1E252D" stroke="#46525E" stroke-width="1.2"/>
+  <rect x="1002.5" y="404" width="9" height="46" rx="1" fill="#46525E"/>
+  <rect x="1026" y="398" width="14" height="58" rx="2" fill="#1E252D" stroke="#46525E" stroke-width="1.2"/>
+  <rect x="1028.5" y="404" width="9" height="46" rx="1" fill="#46525E"/>
+  <line x1="1020" y1="456" x2="1020" y2="482" stroke="#3FB68A" stroke-width="2.2"/>
+  <rect x="982" y="484" width="76" height="76" rx="9" fill="#FFFFFF" stroke="#6B7A8A" stroke-width="1.6"/>
+  <rect x="992" y="494" width="56" height="56" rx="5" fill="#F0F4F8" stroke="#6B7A8A" stroke-width="1.2"/>
+  <text x="1020.0" y="518.0" text-anchor="middle" class="t-lbl">CPU</text>
+  <text x="1020.0" y="534.0" text-anchor="middle" class="t-mini">Rank 0</text>
+  <text x="1020" y="601" text-anchor="middle" class="t-lbl">Node 0</text>
+  <rect x="1106" y="350" width="124" height="266" rx="14" fill="#D6DDE5" stroke="#6F7E8F" stroke-width="2"/>
+  <rect x="1152" y="344" width="32" height="14" rx="3" fill="#1E252D" stroke="#46525E" stroke-width="1.2"/>
+  <rect x="1118" y="370" width="100" height="208" rx="10" fill="url(#gBoard)" stroke="#0A3D2E" stroke-width="2"/>
+  <text x="1168" y="390" text-anchor="middle" class="t-mini-w">RAM riêng</text>
+  <rect x="1148" y="398" width="14" height="58" rx="2" fill="#1E252D" stroke="#46525E" stroke-width="1.2"/>
+  <rect x="1150.5" y="404" width="9" height="46" rx="1" fill="#46525E"/>
+  <rect x="1174" y="398" width="14" height="58" rx="2" fill="#1E252D" stroke="#46525E" stroke-width="1.2"/>
+  <rect x="1176.5" y="404" width="9" height="46" rx="1" fill="#46525E"/>
+  <line x1="1168" y1="456" x2="1168" y2="482" stroke="#3FB68A" stroke-width="2.2"/>
+  <rect x="1130" y="484" width="76" height="76" rx="9" fill="#FFFFFF" stroke="#6B7A8A" stroke-width="1.6"/>
+  <rect x="1140" y="494" width="56" height="56" rx="5" fill="#F0F4F8" stroke="#6B7A8A" stroke-width="1.2"/>
+  <text x="1168.0" y="518.0" text-anchor="middle" class="t-lbl">CPU</text>
+  <text x="1168.0" y="534.0" text-anchor="middle" class="t-mini">Rank 1</text>
+  <text x="1168" y="601" text-anchor="middle" class="t-lbl">Node 1</text>
+  <rect x="1254" y="350" width="124" height="266" rx="14" fill="#D6DDE5" stroke="#6F7E8F" stroke-width="2"/>
+  <rect x="1300" y="344" width="32" height="14" rx="3" fill="#1E252D" stroke="#46525E" stroke-width="1.2"/>
+  <rect x="1266" y="370" width="100" height="208" rx="10" fill="url(#gBoard)" stroke="#0A3D2E" stroke-width="2"/>
+  <text x="1316" y="390" text-anchor="middle" class="t-mini-w">RAM riêng</text>
+  <rect x="1296" y="398" width="14" height="58" rx="2" fill="#1E252D" stroke="#46525E" stroke-width="1.2"/>
+  <rect x="1298.5" y="404" width="9" height="46" rx="1" fill="#46525E"/>
+  <rect x="1322" y="398" width="14" height="58" rx="2" fill="#1E252D" stroke="#46525E" stroke-width="1.2"/>
+  <rect x="1324.5" y="404" width="9" height="46" rx="1" fill="#46525E"/>
+  <line x1="1316" y1="456" x2="1316" y2="482" stroke="#3FB68A" stroke-width="2.2"/>
+  <rect x="1278" y="484" width="76" height="76" rx="9" fill="#FFFFFF" stroke="#6B7A8A" stroke-width="1.6"/>
+  <rect x="1288" y="494" width="56" height="56" rx="5" fill="#F0F4F8" stroke="#6B7A8A" stroke-width="1.2"/>
+  <text x="1316.0" y="518.0" text-anchor="middle" class="t-lbl">CPU</text>
+  <text x="1316.0" y="534.0" text-anchor="middle" class="t-mini">Rank 2</text>
+  <text x="1316" y="601" text-anchor="middle" class="t-lbl">Node 2</text>
+  <text x="1168" y="644" text-anchor="middle" class="t-lbl">Đặc điểm: Không dùng chung địa chỉ RAM</text>
+  <text x="1168" y="663" text-anchor="middle" class="t-sec-sub">Mở rộng tới hàng nghìn máy chủ (Siêu máy tính)</text>
+  <line x1="64" y1="696" x2="1376" y2="696" stroke="#CBD5E1" stroke-width="1.2"/>
+  <circle cx="290" cy="718" r="5.5" fill="#D97706"/>
+  <text x="303" y="723" class="t-legend">Luồng điều khiển lệnh (Control Unit)</text>
+  <circle cx="650" cy="718" r="5.5" fill="#11694F"/>
+  <text x="663" y="723" class="t-legend">Bo mạch &amp; Bộ nhớ nội bộ (PCB / RAM)</text>
+  <circle cx="1000" cy="718" r="5.5" fill="#2563EB"/>
+  <text x="1013" y="723" class="t-legend">Dữ liệu vector / Gói tin mạng (MPI)</text>
 </svg>

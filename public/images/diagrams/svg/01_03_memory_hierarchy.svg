@@ -1,43 +1,126 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 700 285" width="700" height="285" font-family="'Segoe UI', 'Helvetica Neue', Arial, sans-serif">
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1440 700" width="1440" height="700">
   <defs>
-    <pattern id="dotgrid" width="20" height="20" patternUnits="userSpaceOnUse">
-      <circle cx="2" cy="2" r="1" fill="#e2e8f0"/>
+    <pattern id="dotGrid" width="18" height="18" patternUnits="userSpaceOnUse">
+      <circle cx="9" cy="9" r="1.15" fill="#CBD5E1" opacity="0.65"/>
     </pattern>
-    <pattern id="h-blue" width="8" height="8" patternUnits="userSpaceOnUse" patternTransform="rotate(45)">
-      <line x1="0" y1="0" x2="0" y2="8" stroke="#bfdbfe" stroke-width="2"/>
-    </pattern>
-    <pattern id="h-teal" width="8" height="8" patternUnits="userSpaceOnUse" patternTransform="rotate(45)">
-      <line x1="0" y1="0" x2="0" y2="8" stroke="#99f6e4" stroke-width="2"/>
-    </pattern>
-    <pattern id="h-violet" width="8" height="8" patternUnits="userSpaceOnUse" patternTransform="rotate(45)">
-      <line x1="0" y1="0" x2="0" y2="8" stroke="#ddd6fe" stroke-width="2"/>
-    </pattern>
-    <pattern id="h-rose" width="8" height="8" patternUnits="userSpaceOnUse" patternTransform="rotate(45)">
-      <line x1="0" y1="0" x2="0" y2="8" stroke="#fecdd3" stroke-width="2"/>
-    </pattern>
-    <pattern id="h-amber" width="8" height="8" patternUnits="userSpaceOnUse" patternTransform="rotate(45)">
-      <line x1="0" y1="0" x2="0" y2="8" stroke="#fde68a" stroke-width="2"/>
-    </pattern>
-    <marker id="arr" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
-      <path d="M 0 1 L 10 5 L 0 9 z" fill="context-stroke"/>
+    <linearGradient id="gBoard" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#147A5C"/>
+      <stop offset="100%" stop-color="#0E5A43"/>
+    </linearGradient>
+    <linearGradient id="gPanel" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#FFFFFF"/>
+      <stop offset="100%" stop-color="#F5F8FB"/>
+    </linearGradient>
+    <marker id="arrAmber" viewBox="0 0 10 10" refX="7.5" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+      <path d="M 1 1.5 L 8.5 5 L 1 8.5 z" fill="#D97706"/>
     </marker>
+    <marker id="arrBlue" viewBox="0 0 10 10" refX="7.5" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+      <path d="M 1 1.5 L 8.5 5 L 1 8.5 z" fill="#2563EB"/>
+    </marker>
+    <marker id="arrGreen" viewBox="0 0 10 10" refX="7.5" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+      <path d="M 1 1.5 L 8.5 5 L 1 8.5 z" fill="#11694F"/>
+    </marker>
+    <marker id="arrRed" viewBox="0 0 10 10" refX="7.5" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+      <path d="M 1 1.5 L 8.5 5 L 1 8.5 z" fill="#DC2626"/>
+    </marker>
+    <marker id="arrWire" viewBox="0 0 10 10" refX="7.5" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+      <path d="M 1 1.5 L 8.5 5 L 1 8.5 z" fill="#728192"/>
+    </marker>
+    <style>
+      .t-title { font-family: "DejaVu Sans", Arial, sans-serif; font-size: 24px; font-weight: 700; fill: #131D27; }
+      .t-sub { font-family: "DejaVu Sans", Arial, sans-serif; font-size: 14px; fill: #4B5A6A; }
+      .t-sec { font-family: "DejaVu Sans", Arial, sans-serif; font-size: 17px; font-weight: 700; fill: #131D27; }
+      .t-sec-sub { font-family: "DejaVu Sans", Arial, sans-serif; font-size: 12.5px; fill: #4B5A6A; }
+      .t-lbl { font-family: "DejaVu Sans", Arial, sans-serif; font-size: 13px; font-weight: 700; fill: #131D27; }
+      .t-lbl-w { font-family: "DejaVu Sans", Arial, sans-serif; font-size: 12.5px; font-weight: 700; fill: #F4F7F5; }
+      .t-die { font-family: "DejaVu Sans", Arial, sans-serif; font-size: 13px; font-weight: 700; fill: #E4EAF5; }
+      .t-die-sm { font-family: "DejaVu Sans", Arial, sans-serif; font-size: 11px; font-weight: 600; fill: #CBD5E1; }
+      .t-mini { font-family: "DejaVu Sans", Arial, sans-serif; font-size: 11px; font-weight: 700; fill: #4B5A6A; }
+      .t-mini-w { font-family: "DejaVu Sans", Arial, sans-serif; font-size: 11px; font-weight: 700; fill: #E4EAF5; }
+      .t-code { font-family: "DejaVu Sans Mono", monospace; font-size: 11.5px; font-weight: 700; fill: #131D27; }
+      .t-code-w { font-family: "DejaVu Sans Mono", monospace; font-size: 11.5px; font-weight: 700; fill: #E4EAF5; }
+      .t-legend { font-family: "DejaVu Sans", Arial, sans-serif; font-size: 13px; font-weight: 600; fill: #131D27; }
+    </style>
   </defs>
-  <rect width="700" height="285" rx="12" fill="#ffffff" stroke="#e2e8f0" stroke-width="1.5"/>
-  <rect width="700" height="285" rx="12" fill="url(#dotgrid)"/>
-  <text x="350.0" y="34" text-anchor="middle" font-size="15" font-weight="700" fill="#1e293b">Kim tự tháp Phân cấp Bộ nhớ (Tốc độ vs. Dung lượng)</text>
-  <line x1="36" y1="46" x2="664" y2="46" stroke="#e2e8f0" stroke-width="1.2"/>
-  <polygon points="350,68 295,106 405,106" fill="url(#h-rose)" stroke="#e11d48" stroke-width="2.2" stroke-linejoin="round"/>
-  <text x="350" y="98" text-anchor="middle" font-size="11" font-weight="700" fill="#e11d48">Registers</text>
-  <polygon points="295,108 255,146 445,146 405,108" fill="url(#h-amber)" stroke="#d97706" stroke-width="2.2" stroke-linejoin="round"/>
-  <text x="350" y="132" text-anchor="middle" font-size="11.5" font-weight="700" fill="#d97706">L1 / L2 Cache (ns)</text>
-  <polygon points="255,148 210,186 490,186 445,148" fill="url(#h-teal)" stroke="#0d9488" stroke-width="2.2" stroke-linejoin="round"/>
-  <text x="350" y="172" text-anchor="middle" font-size="11.5" font-weight="700" fill="#0d9488">L3 Cache dùng chung (~10 ns)</text>
-  <polygon points="210,188 155,228 545,228 490,188" fill="url(#h-blue)" stroke="#2563eb" stroke-width="2.2" stroke-linejoin="round"/>
-  <text x="350" y="213" text-anchor="middle" font-size="12" font-weight="700" fill="#2563eb">DRAM / Bộ nhớ chính (~60–100 ns)</text>
-  <polygon points="155,230 110,266 590,266 545,230" fill="#f1f5f9" stroke="#475569" stroke-width="2.2" stroke-linejoin="round"/>
-  <text x="350" y="253" text-anchor="middle" font-size="12" font-weight="700" fill="#475569">NVMe SSD / Lưu trữ phân tán (μs – ms)</text>
-  <line x1="80" y1="250" x2="80" y2="82" stroke="#e11d48" stroke-width="2.2" stroke-linecap="round" marker-end="url(#arr)"/>
-  <text x="58" y="166" text-anchor="middle" font-size="11" font-weight="700" fill="#e11d48">Nhanh hơn</text>
-  <line x1="620" y1="82" x2="620" y2="250" stroke="#2563eb" stroke-width="2.2" stroke-linecap="round" marker-end="url(#arr)"/>
-  <text x="642" y="166" text-anchor="middle" font-size="11" font-weight="700" fill="#2563eb">Lớn hơn</text>
+  <rect width="1440" height="700" fill="#F8FAFC"/>
+  <rect width="1440" height="700" fill="url(#dotGrid)"/>
+  <text x="720.0" y="44" text-anchor="middle" class="t-title">Phân cấp Bộ nhớ (Memory Hierarchy) &amp; Nguyên lý Cục bộ Dữ liệu</text>
+  <text x="720.0" y="68" text-anchor="middle" class="t-sub">Chênh lệch tốc độ hàng trăm lần giữa Thanh ghi và RAM là lý do Locality quyết định hiệu năng song song</text>
+  <rect x="64" y="160" width="230" height="380" rx="14" fill="#252A34" stroke="#5A6580" stroke-width="2"/>
+  <text x="179" y="196" text-anchor="middle" class="t-die">CPU Core</text>
+  <rect x="88" y="218" width="182" height="110" rx="8" fill="#333A48" stroke="#5A6580" stroke-width="1.5"/>
+  <text x="102" y="242" class="t-die">ALU</text>
+  <text x="102" y="260" class="t-die-sm">Thực thi lệnh</text>
+  <rect x="88" y="352" width="182" height="156" rx="9" fill="#FEF3C7" stroke="#D97706" stroke-width="1.8"/>
+  <text x="179" y="394" text-anchor="middle" class="t-lbl">Registers</text>
+  <text x="179" y="422" text-anchor="middle" class="t-code">~1 chu kỳ (0.3 ns)</text>
+  <text x="179" y="448" text-anchor="middle" class="t-sec-sub">&lt; 1 KB / nhân</text>
+  <text x="179" y="476" text-anchor="middle" class="t-mini">Nhanh nhất • Nhỏ nhất</text>
+  <rect x="354" y="140" width="250" height="420" rx="14" fill="url(#gPanel)" stroke="#93A1B0" stroke-width="1.6"/>
+  <rect x="378" y="166" width="202" height="170" rx="10" fill="#DCFCE7" stroke="#11694F" stroke-width="1.6"/>
+  <text x="479" y="206" text-anchor="middle" class="t-sec">L1 Cache</text>
+  <text x="479" y="234" text-anchor="middle" class="t-code">~4 chu kỳ (1 ns)</text>
+  <text x="479" y="260" text-anchor="middle" class="t-sec-sub">32 – 64 KB / nhân</text>
+  <text x="479" y="294" text-anchor="middle" class="t-mini">Đơn vị truyền: 64B Line</text>
+  <rect x="378" y="362" width="202" height="170" rx="10" fill="#E0F2FE" stroke="#0284C7" stroke-width="1.6"/>
+  <text x="479" y="402" text-anchor="middle" class="t-sec">L2 Cache</text>
+  <text x="479" y="430" text-anchor="middle" class="t-code">~12 chu kỳ (4 ns)</text>
+  <text x="479" y="456" text-anchor="middle" class="t-sec-sub">256 KB – 2 MB / nhân</text>
+  <text x="479" y="490" text-anchor="middle" class="t-mini">SRAM riêng từng nhân</text>
+  <rect x="664" y="120" width="260" height="460" rx="18" fill="#D6DDE5" stroke="#6F7E8F" stroke-width="2"/>
+  <rect x="676" y="132" width="236" height="436" rx="12" fill="#F3F6F9" stroke="#93A1B0" stroke-width="1.2"/>
+  <rect x="692" y="148" width="204" height="404" rx="10" fill="url(#gPanel)" stroke="#93A1B0" stroke-width="1.6"/>
+  <text x="794" y="194" text-anchor="middle" class="t-sec">L3 Cache</text>
+  <text x="794" y="222" text-anchor="middle" class="t-code">~40 chu kỳ (15 ns)</text>
+  <text x="794" y="248" text-anchor="middle" class="t-sec-sub">16 – 128 MB</text>
+  <text x="794" y="272" text-anchor="middle" class="t-mini">Dùng chung toàn chip</text>
+  <rect x="716" y="304" width="156" height="32" rx="5" fill="#F0F4F8" stroke="#93A1B0"/>
+  <text x="794" y="325" text-anchor="middle" class="t-code">Cache Line 0 (64B)</text>
+  <rect x="716" y="346" width="156" height="32" rx="5" fill="#F0F4F8" stroke="#93A1B0"/>
+  <text x="794" y="367" text-anchor="middle" class="t-code">Cache Line 1 (64B)</text>
+  <rect x="716" y="388" width="156" height="32" rx="5" fill="#F0F4F8" stroke="#93A1B0"/>
+  <text x="794" y="409" text-anchor="middle" class="t-code">Cache Line 2 (64B)</text>
+  <rect x="716" y="430" width="156" height="32" rx="5" fill="#F0F4F8" stroke="#93A1B0"/>
+  <text x="794" y="451" text-anchor="middle" class="t-code">Cache Line 3 (64B)</text>
+  <rect x="716" y="472" width="156" height="32" rx="5" fill="#F0F4F8" stroke="#93A1B0"/>
+  <text x="794" y="493" text-anchor="middle" class="t-code">Cache Line 4 (64B)</text>
+  <rect x="984" y="100" width="392" height="500" rx="18" fill="#D6DDE5" stroke="#6F7E8F" stroke-width="2"/>
+  <rect x="996" y="112" width="368" height="476" rx="12" fill="#F3F6F9" stroke="#93A1B0" stroke-width="1.2"/>
+  <circle cx="1350" cy="126" r="6" fill="#FFFFFF" stroke="#11694F" stroke-width="1.5"/>
+  <line x1="1350" y1="122" x2="1350" y2="127" stroke="#11694F" stroke-width="1.5"/>
+  <rect x="1012" y="130" width="336" height="440" rx="10" fill="url(#gBoard)" stroke="#0A3D2E" stroke-width="2"/>
+  <text x="1180.0" y="556" text-anchor="middle" class="t-lbl-w">Main RAM (DDR5 / HBM)</text>
+  <rect x="1036" y="156" width="16" height="166" rx="2" fill="#1E252D" stroke="#46525E" stroke-width="1.2"/>
+  <rect x="1038.5" y="162" width="11" height="154" rx="1" fill="#46525E"/>
+  <rect x="1060" y="156" width="16" height="166" rx="2" fill="#1E252D" stroke="#46525E" stroke-width="1.2"/>
+  <rect x="1062.5" y="162" width="11" height="154" rx="1" fill="#46525E"/>
+  <rect x="1084" y="156" width="16" height="166" rx="2" fill="#1E252D" stroke="#46525E" stroke-width="1.2"/>
+  <rect x="1086.5" y="162" width="11" height="154" rx="1" fill="#46525E"/>
+  <rect x="1108" y="156" width="16" height="166" rx="2" fill="#1E252D" stroke="#46525E" stroke-width="1.2"/>
+  <rect x="1110.5" y="162" width="11" height="154" rx="1" fill="#46525E"/>
+  <rect x="1148" y="156" width="180" height="166" rx="8" fill="url(#gPanel)" stroke="#93A1B0" stroke-width="1.6"/>
+  <text x="1238" y="194" text-anchor="middle" class="t-lbl">Main RAM</text>
+  <text x="1238" y="220" text-anchor="middle" class="t-code">~200 chu kỳ</text>
+  <text x="1238" y="244" text-anchor="middle" class="t-sec-sub">16 GB – 1 TB</text>
+  <rect x="1164" y="264" width="148" height="38" rx="6" fill="#FEE2E2" stroke="#DC2626"/>
+  <text x="1238" y="287" text-anchor="middle" class="t-mini">Miss → Stall CPU</text>
+  <rect x="1036" y="344" width="292" height="180" rx="8" fill="url(#gPanel)" stroke="#93A1B0" stroke-width="1.6"/>
+  <text x="1182" y="376" text-anchor="middle" class="t-lbl">2 Nguyên lý Cục bộ (Locality)</text>
+  <rect x="1054" y="394" width="256" height="52" rx="6" fill="#DCFCE7" stroke="#11694F"/>
+  <text x="1182" y="416" text-anchor="middle" class="t-lbl">Temporal Locality</text>
+  <text x="1182" y="435" text-anchor="middle" class="t-mini">Dùng lại biến vừa đọc (vd: biến tổng)</text>
+  <rect x="1054" y="458" width="256" height="52" rx="6" fill="#DBEAFE" stroke="#2563EB"/>
+  <text x="1182" y="480" text-anchor="middle" class="t-lbl">Spatial Locality</text>
+  <text x="1182" y="499" text-anchor="middle" class="t-mini">Duyệt liền kề a[i], a[i+1] (64B Line)</text>
+
+    <line x1="294" y1="350" x2="354" y2="350" stroke="#11694F" stroke-width="3" marker-end="url(#arrGreen)" marker-start="url(#arrGreen)"/>
+    <line x1="604" y1="350" x2="664" y2="350" stroke="#11694F" stroke-width="3" marker-end="url(#arrGreen)" marker-start="url(#arrGreen)"/>
+    <line x1="924" y1="350" x2="984" y2="350" stroke="#DC2626" stroke-width="3" stroke-dasharray="6 4" marker-end="url(#arrRed)" marker-start="url(#arrRed)"/>
+  <line x1="64" y1="642" x2="1376" y2="642" stroke="#CBD5E1" stroke-width="1.2"/>
+  <circle cx="250" cy="664" r="5.5" fill="#D97706"/>
+  <text x="263" y="669" class="t-legend">Thanh ghi (~1 chu kỳ)</text>
+  <circle cx="560" cy="664" r="5.5" fill="#11694F"/>
+  <text x="573" y="669" class="t-legend">Cache SRAM L1/L2/L3 (4–40 chu kỳ)</text>
+  <circle cx="940" cy="664" r="5.5" fill="#DC2626"/>
+  <text x="953" y="669" class="t-legend">Cache Miss xuống RAM (~200 chu kỳ)</text>
 </svg>

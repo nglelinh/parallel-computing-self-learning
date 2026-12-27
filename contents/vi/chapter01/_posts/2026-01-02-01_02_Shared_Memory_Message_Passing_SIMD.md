@@ -47,3 +47,8 @@ Trong một hệ thống tính toán hiện đại, bạn không phải chọn 1
 1. Nếu bạn chạy chương trình chỉ dùng **1 luồng duy nhất** trên 1 nhân CPU, chương trình đó vẫn có thể tận dụng **SIMD** được không? Giải thích vì sao.
 2. Tại sao câu lệnh `if (a[i] > 0) ... else ...` lại làm giảm hiệu quả của SIMD, trong khi hai nhân MIMD chạy hai nhánh khác nhau lại không bị ảnh hưởng?
 3. Vì sao kiến trúc Shared Memory (RAM chung) khó mở rộng lên 10.000 nhân CPU như kiến trúc Message Passing (RAM riêng)?
+
+
+### Minh họa tương tác từng bước
+
+{% include interactive-frame.html path="interactives/chapter01/simd_shared_distributed.html" title="Minh họa từng bước: SIMD vs Shared Memory vs Distributed Memory" height="520px" %}

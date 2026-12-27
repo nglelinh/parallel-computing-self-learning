@@ -34,6 +34,11 @@ Chỉ cần tỷ lệ trượt $m$ giảm từ $10\%$ xuống $1\%$ (với $t_{\
 
 Nếu vòng lặp duyệt mảng `int` (4B) với bước nhảy `stride = 16` (64B), mỗi lần đọc nhảy sang một dòng cache mới ⇒ $m \approx 100\%$, lãng phí $15/16$ băng thông RAM.
 
+
+### Minh họa tương tác từng bước
+
+{% include interactive-frame.html path="interactives/chapter01/memory_hierarchy_walkthrough.html" title="Minh họa từng bước: Phân cấp Bộ nhớ & Cache Hit vs Miss" height="500px" %}
+
 ## Bài tập tự kiểm tra
 
 1. Tính AMAT khi $t_{\text{hit}} = 2\text{ ns}$, $t_{\text{miss}} = 100\text{ ns}$ và tỷ lệ hit là $96\%$.

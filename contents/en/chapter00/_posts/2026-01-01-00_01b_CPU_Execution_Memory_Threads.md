@@ -58,3 +58,8 @@ Loop (2) cannot simply be split across threads; unlocking parallelism requires r
 
 1. If an instruction performs 1 `float` add (1 cycle) on data fetched from main RAM (~250 cycles), is the core compute-bound or memory-bound?
 2. Can two threads in the same process dereference the same `float* data` pointer? What about two MPI processes on separate nodes?
+
+
+### Step-by-Step Interactive Walkthrough
+
+{% include interactive-frame.html path="interactives/chapter00/cpu_execution_threads.html?lang=en" title="Step-by-Step Walkthrough: Inside 1 CPU Core, Cache & Threads" height="520px" %}

@@ -1,73 +1,175 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 920 422" width="920" height="422" font-family="'Segoe UI', 'Helvetica Neue', Arial, sans-serif">
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1440 720" width="1440" height="720">
   <defs>
-    <pattern id="dotgrid" width="20" height="20" patternUnits="userSpaceOnUse">
-      <circle cx="2" cy="2" r="1" fill="#e2e8f0"/>
+    <pattern id="dotGrid" width="18" height="18" patternUnits="userSpaceOnUse">
+      <circle cx="9" cy="9" r="1.15" fill="#CBD5E1" opacity="0.65"/>
     </pattern>
-    <pattern id="h-blue" width="8" height="8" patternUnits="userSpaceOnUse" patternTransform="rotate(45)">
-      <line x1="0" y1="0" x2="0" y2="8" stroke="#bfdbfe" stroke-width="2"/>
-    </pattern>
-    <pattern id="h-teal" width="8" height="8" patternUnits="userSpaceOnUse" patternTransform="rotate(45)">
-      <line x1="0" y1="0" x2="0" y2="8" stroke="#99f6e4" stroke-width="2"/>
-    </pattern>
-    <pattern id="h-violet" width="8" height="8" patternUnits="userSpaceOnUse" patternTransform="rotate(45)">
-      <line x1="0" y1="0" x2="0" y2="8" stroke="#ddd6fe" stroke-width="2"/>
-    </pattern>
-    <pattern id="h-rose" width="8" height="8" patternUnits="userSpaceOnUse" patternTransform="rotate(45)">
-      <line x1="0" y1="0" x2="0" y2="8" stroke="#fecdd3" stroke-width="2"/>
-    </pattern>
-    <pattern id="h-amber" width="8" height="8" patternUnits="userSpaceOnUse" patternTransform="rotate(45)">
-      <line x1="0" y1="0" x2="0" y2="8" stroke="#fde68a" stroke-width="2"/>
-    </pattern>
-    <marker id="arr" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
-      <path d="M 0 1 L 10 5 L 0 9 z" fill="context-stroke"/>
+    <linearGradient id="gBoard" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#147A5C"/>
+      <stop offset="100%" stop-color="#0E5A43"/>
+    </linearGradient>
+    <linearGradient id="gPanel" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#FFFFFF"/>
+      <stop offset="100%" stop-color="#F5F8FB"/>
+    </linearGradient>
+    <marker id="arrAmber" viewBox="0 0 10 10" refX="7.5" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+      <path d="M 1 1.5 L 8.5 5 L 1 8.5 z" fill="#D97706"/>
     </marker>
+    <marker id="arrBlue" viewBox="0 0 10 10" refX="7.5" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+      <path d="M 1 1.5 L 8.5 5 L 1 8.5 z" fill="#2563EB"/>
+    </marker>
+    <marker id="arrGreen" viewBox="0 0 10 10" refX="7.5" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+      <path d="M 1 1.5 L 8.5 5 L 1 8.5 z" fill="#11694F"/>
+    </marker>
+    <marker id="arrRed" viewBox="0 0 10 10" refX="7.5" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+      <path d="M 1 1.5 L 8.5 5 L 1 8.5 z" fill="#DC2626"/>
+    </marker>
+    <marker id="arrWire" viewBox="0 0 10 10" refX="7.5" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+      <path d="M 1 1.5 L 8.5 5 L 1 8.5 z" fill="#728192"/>
+    </marker>
+    <style>
+      .t-title { font-family: "DejaVu Sans", Arial, sans-serif; font-size: 24px; font-weight: 700; fill: #131D27; }
+      .t-sub { font-family: "DejaVu Sans", Arial, sans-serif; font-size: 14px; fill: #4B5A6A; }
+      .t-sec { font-family: "DejaVu Sans", Arial, sans-serif; font-size: 17px; font-weight: 700; fill: #131D27; }
+      .t-sec-sub { font-family: "DejaVu Sans", Arial, sans-serif; font-size: 12.5px; fill: #4B5A6A; }
+      .t-lbl { font-family: "DejaVu Sans", Arial, sans-serif; font-size: 13px; font-weight: 700; fill: #131D27; }
+      .t-lbl-w { font-family: "DejaVu Sans", Arial, sans-serif; font-size: 12.5px; font-weight: 700; fill: #F4F7F5; }
+      .t-die { font-family: "DejaVu Sans", Arial, sans-serif; font-size: 13px; font-weight: 700; fill: #E4EAF5; }
+      .t-die-sm { font-family: "DejaVu Sans", Arial, sans-serif; font-size: 11px; font-weight: 600; fill: #CBD5E1; }
+      .t-mini { font-family: "DejaVu Sans", Arial, sans-serif; font-size: 11px; font-weight: 700; fill: #4B5A6A; }
+      .t-mini-w { font-family: "DejaVu Sans", Arial, sans-serif; font-size: 11px; font-weight: 700; fill: #E4EAF5; }
+      .t-code { font-family: "DejaVu Sans Mono", monospace; font-size: 11.5px; font-weight: 700; fill: #131D27; }
+      .t-code-w { font-family: "DejaVu Sans Mono", monospace; font-size: 11.5px; font-weight: 700; fill: #E4EAF5; }
+      .t-legend { font-family: "DejaVu Sans", Arial, sans-serif; font-size: 13px; font-weight: 600; fill: #131D27; }
+    </style>
   </defs>
-  <rect width="920" height="422" rx="12" fill="#ffffff" stroke="#e2e8f0" stroke-width="1.5"/>
-  <rect width="920" height="422" rx="12" fill="url(#dotgrid)"/>
-  <text x="460.0" y="34" text-anchor="middle" font-size="15" font-weight="700" fill="#1e293b">Hardware Foundations Before Parallel Computing: Core, Latency, Threads &amp; Dependencies</text>
-  <line x1="36" y1="46" x2="884" y2="46" stroke="#e2e8f0" stroke-width="1.2"/>
-  <rect x="34" y="62" width="416" height="168" rx="12" fill="#f8fafc" stroke="#2563eb" stroke-width="2"/>
-  <text x="242" y="86" text-anchor="middle" font-size="13" font-weight="700" fill="#2563eb">1. Inside 1 CPU Core (Executing c = a + b)</text>
-  <rect x="54" y="104" width="118" height="56" rx="8" fill="url(#h-amber)" stroke="#d97706" stroke-width="1.8"/>
-  <text x="113" y="128" text-anchor="middle" font-size="12" font-weight="700" fill="#d97706">Control Unit</text>
-  <text x="113" y="146" text-anchor="middle" font-size="10.5" font-weight="500" fill="#1e293b">Fetch &amp; Decode</text>
-  <line x1="172" y1="132" x2="204" y2="132" stroke="#d97706" stroke-width="2" stroke-linecap="round" marker-end="url(#arr)"/>
-  <rect x="208" y="104" width="104" height="56" rx="8" fill="url(#h-blue)" stroke="#2563eb" stroke-width="1.8"/>
-  <text x="260" y="128" text-anchor="middle" font-size="12.5" font-weight="700" fill="#2563eb">ALU</text>
-  <text x="260" y="146" text-anchor="middle" font-size="10.5" font-weight="500" fill="#1e293b">Add / Mul</text>
-  <line x1="312" y1="132" x2="342" y2="132" stroke="#0d9488" stroke-width="2" stroke-linecap="round" marker-end="url(#arr)"/>
-  <rect x="346" y="104" width="86" height="56" rx="8" fill="url(#h-teal)" stroke="#0d9488" stroke-width="1.8"/>
-  <text x="389" y="128" text-anchor="middle" font-size="11.5" font-weight="700" fill="#0d9488">Registers</text>
-  <text x="389" y="146" text-anchor="middle" font-size="10.5" font-weight="600" fill="#16a34a">~1 cycle</text>
-  <text x="242" y="196" text-anchor="middle" font-size="11.5" font-weight="600" fill="#1e293b">SIMD keeps 1 Control Unit &amp; multiplies ALU lanes (8–16x)!</text>
-  <rect x="470" y="62" width="416" height="168" rx="12" fill="#f8fafc" stroke="#7c3aed" stroke-width="2"/>
-  <text x="678" y="86" text-anchor="middle" font-size="13" font-weight="700" fill="#7c3aed">2. Memory Latency Gap (Orders of Magnitude)</text>
-  <text x="545" y="117" text-anchor="end" font-size="11" font-weight="700" fill="#1e293b">Register</text>
-  <rect x="554" y="104" width="34.56" height="20" rx="5" fill="url(#h-teal)" stroke="#16a34a" stroke-width="1.6"/>
-  <text x="596.56" y="118" text-anchor="start" font-size="11" font-weight="700" fill="#16a34a">~1 cycle</text>
-  <text x="545" y="147" text-anchor="end" font-size="11" font-weight="700" fill="#1e293b">L1 Cache</text>
-  <rect x="554" y="134" width="69.12" height="20" rx="5" fill="url(#h-blue)" stroke="#2563eb" stroke-width="1.6"/>
-  <text x="631.12" y="148" text-anchor="start" font-size="11" font-weight="700" fill="#2563eb">~4 cycles</text>
-  <text x="545" y="177" text-anchor="end" font-size="11" font-weight="700" fill="#1e293b">Main RAM</text>
-  <rect x="554" y="164" width="154.79999999999998" height="20" rx="5" fill="url(#h-amber)" stroke="#d97706" stroke-width="1.6"/>
-  <text x="716.8" y="178" text-anchor="start" font-size="11" font-weight="700" fill="#d97706">~250 cycles</text>
-  <text x="545" y="207" text-anchor="end" font-size="11" font-weight="700" fill="#1e293b">Network / PCIe</text>
-  <rect x="554" y="194" width="223.2" height="20" rx="5" fill="url(#h-rose)" stroke="#e11d48" stroke-width="1.6"/>
-  <text x="785.2" y="208" text-anchor="start" font-size="11" font-weight="700" fill="#e11d48">~5,000+ cycles</text>
-  <rect x="34" y="248" width="416" height="152" rx="12" fill="#f8fafc" stroke="#0d9488" stroke-width="2"/>
-  <text x="242" y="272" text-anchor="middle" font-size="12.5" font-weight="700" fill="#0d9488">3. Threads (Shared RAM) vs. Processes (Isolated RAM)</text>
-  <rect x="54" y="290" width="178" height="92" rx="8" fill="#f0fdfa" stroke="#0d9488" stroke-width="1.8"/>
-  <text x="143" y="312" text-anchor="middle" font-size="11.5" font-weight="700" fill="#0d9488">1 Process -&gt; Threads</text>
-  <text x="143" y="334" text-anchor="middle" font-size="11" font-weight="600" fill="#1e293b">[T0] [T1] [T2] [T3]</text>
-  <text x="143" y="356" text-anchor="middle" font-size="11" font-weight="700" fill="#16a34a">Shared RAM (OpenMP)</text>
-  <rect x="252" y="290" width="178" height="92" rx="8" fill="#eff6ff" stroke="#2563eb" stroke-width="1.8"/>
-  <text x="341" y="312" text-anchor="middle" font-size="11.5" font-weight="700" fill="#2563eb">Separate Processes</text>
-  <text x="341" y="334" text-anchor="middle" font-size="11" font-weight="600" fill="#1e293b">[P0|RAM] &lt;-&gt; [P1|RAM]</text>
-  <text x="341" y="356" text-anchor="middle" font-size="11" font-weight="700" fill="#2563eb">Message Passing (MPI)</text>
-  <rect x="470" y="248" width="416" height="152" rx="12" fill="#f8fafc" stroke="#d97706" stroke-width="2"/>
-  <text x="678" y="272" text-anchor="middle" font-size="12.5" font-weight="700" fill="#d97706">4. What Can Run in Parallel? (Data Dependency)</text>
-  <rect x="492" y="292" width="372" height="40" rx="8" fill="#f0fdf4" stroke="#16a34a" stroke-width="1.6"/>
-  <text x="678" y="317" text-anchor="middle" font-size="11.5" font-weight="700" fill="#16a34a">c[i] = a[i] + b[i]  -&gt; Independent! 100% Parallel</text>
-  <rect x="492" y="344" width="372" height="40" rx="8" fill="#fef2f2" stroke="#e11d48" stroke-width="1.6"/>
-  <text x="678" y="369" text-anchor="middle" font-size="11.5" font-weight="700" fill="#e11d48">a[i] = a[i-1] + 1   -&gt; Loop-Carried Dependency (Serial)</text>
+  <rect width="1440" height="720" fill="#F8FAFC"/>
+  <rect width="1440" height="720" fill="url(#dotGrid)"/>
+  <text x="720.0" y="44" text-anchor="middle" class="t-title">Bên trong 1 Nhân CPU, Bộ nhớ RAM và Mô hình Process / Thread</text>
+  <text x="720.0" y="68" text-anchor="middle" class="t-sub">Nền tảng phần cứng trước khi bước vào lập trình song song: CPU tính trên thanh ghi, Cache giảm trễ RAM, Thread chia sẻ Heap</text>
+  <rect x="64" y="240" width="184" height="184" rx="10" fill="url(#gBoard)" stroke="#0A3D2E" stroke-width="2"/>
+  <circle cx="86" cy="254" r="3.2" fill="#C99A3C"/>
+  <circle cx="86" cy="410" r="3.2" fill="#C99A3C"/>
+  <circle cx="109" cy="254" r="3.2" fill="#C99A3C"/>
+  <circle cx="109" cy="410" r="3.2" fill="#C99A3C"/>
+  <circle cx="132" cy="254" r="3.2" fill="#C99A3C"/>
+  <circle cx="132" cy="410" r="3.2" fill="#C99A3C"/>
+  <circle cx="155" cy="254" r="3.2" fill="#C99A3C"/>
+  <circle cx="155" cy="410" r="3.2" fill="#C99A3C"/>
+  <circle cx="178" cy="254" r="3.2" fill="#C99A3C"/>
+  <circle cx="178" cy="410" r="3.2" fill="#C99A3C"/>
+  <circle cx="201" cy="254" r="3.2" fill="#C99A3C"/>
+  <circle cx="201" cy="410" r="3.2" fill="#C99A3C"/>
+  <circle cx="224" cy="254" r="3.2" fill="#C99A3C"/>
+  <circle cx="224" cy="410" r="3.2" fill="#C99A3C"/>
+  <rect x="106" y="282" width="100" height="100" rx="8" fill="#252A34" stroke="#5A6580" stroke-width="2"/>
+  <text x="156" y="337" text-anchor="middle" class="t-die">CPU Die</text>
+  <text x="156" y="452" text-anchor="middle" class="t-lbl">CPU Package</text>
+  <text x="156" y="470" text-anchor="middle" class="t-sec-sub">(1 Nhân vật lý)</text>
+  <path d="M 206 282 L 304 114 M 206 382 L 304 624" stroke="#728192" stroke-width="1.8" stroke-dasharray="6 5" fill="none"/>
+  <rect x="304" y="114" width="590" height="510" rx="14" fill="#252A34" stroke="#5A6580" stroke-width="2"/>
+  <text x="599" y="652" text-anchor="middle" class="t-lbl">Phóng to 1 Nhân CPU (Core Floorplan)</text>
+  <rect x="328" y="138" width="260" height="140" rx="8" fill="#333A48" stroke="#5A6580" stroke-width="1.5"/>
+  <text x="342" y="162" class="t-die">Control Unit &amp; Decoder</text>
+  <text x="342" y="180" class="t-die-sm">Fetch → Decode → Execute</text>
+
+    <rect x="346" y="196" width="54" height="30" rx="5" fill="#46506A"/><text x="373" y="216" text-anchor="middle" class="t-code-w">Fetch</text>
+    <rect x="422" y="196" width="60" height="30" rx="5" fill="#46506A"/><text x="452" y="216" text-anchor="middle" class="t-code-w">Decode</text>
+    <rect x="504" y="196" width="56" height="30" rx="5" fill="#46506A"/><text x="532" y="216" text-anchor="middle" class="t-code-w">Exec</text>
+    <path d="M 400 211 H 422 M 482 211 H 504" stroke="#C99A3C" stroke-width="2"/>
+    <path d="M 346 254 h 16 v -14 h 20 v 14 h 20 v -14 h 20 v 14 h 20" stroke="#3FB68A" stroke-width="1.8" fill="none"/>
+    <text x="466" y="258" class="t-die-sm">Clock (GHz)</text>
+  <rect x="608" y="138" width="262" height="140" rx="8" fill="#333A48" stroke="#5A6580" stroke-width="1.5"/>
+  <text x="622" y="162" class="t-die">Registers (Thanh ghi)</text>
+  <text x="622" y="180" class="t-die-sm">~1 chu kỳ • 64-bit &amp; SIMD</text>
+  <rect x="626" y="194" width="38" height="26" rx="2" fill="#46506A"/>
+  <rect x="672" y="194" width="38" height="26" rx="2" fill="#46506A"/>
+  <rect x="718" y="194" width="38" height="26" rx="2" fill="#46506A"/>
+  <rect x="764" y="194" width="38" height="26" rx="2" fill="#46506A"/>
+  <rect x="810" y="194" width="38" height="26" rx="2" fill="#46506A"/>
+  <rect x="626" y="228" width="38" height="26" rx="2" fill="#46506A"/>
+  <rect x="672" y="228" width="38" height="26" rx="2" fill="#46506A"/>
+  <rect x="718" y="228" width="38" height="26" rx="2" fill="#46506A"/>
+  <rect x="764" y="228" width="38" height="26" rx="2" fill="#46506A"/>
+  <rect x="810" y="228" width="38" height="26" rx="2" fill="#46506A"/>
+  <rect x="328" y="296" width="260" height="152" rx="8" fill="#333A48" stroke="#5A6580" stroke-width="1.5"/>
+  <text x="342" y="320" class="t-die">ALU (Số học &amp; Logic)</text>
+  <text x="342" y="338" class="t-die-sm">Cộng, nhân, vector SIMD</text>
+  <path d="M 382 356 h 50 l 16 22 l 16 -22 h 50 l -30 76 h -72 Z" fill="#46506A" stroke="#728192" stroke-width="1.4"/>
+  <text x="448" y="408" text-anchor="middle" class="t-code-w">A op B</text>
+  <rect x="608" y="296" width="262" height="152" rx="8" fill="#333A48" stroke="#5A6580" stroke-width="1.5"/>
+  <text x="622" y="320" class="t-die">L1 / L2 Cache (SRAM)</text>
+  <text x="622" y="338" class="t-die-sm">~4–12 chu kỳ • 64B Line</text>
+  <rect x="626" y="352" width="22" height="20" rx="2" fill="#46506A"/>
+  <rect x="654" y="352" width="22" height="20" rx="2" fill="#46506A"/>
+  <rect x="682" y="352" width="22" height="20" rx="2" fill="#46506A"/>
+  <rect x="710" y="352" width="22" height="20" rx="2" fill="#46506A"/>
+  <rect x="738" y="352" width="22" height="20" rx="2" fill="#46506A"/>
+  <rect x="766" y="352" width="22" height="20" rx="2" fill="#46506A"/>
+  <rect x="794" y="352" width="22" height="20" rx="2" fill="#46506A"/>
+  <rect x="822" y="352" width="22" height="20" rx="2" fill="#46506A"/>
+  <rect x="626" y="380" width="22" height="20" rx="2" fill="#46506A"/>
+  <rect x="654" y="380" width="22" height="20" rx="2" fill="#46506A"/>
+  <rect x="682" y="380" width="22" height="20" rx="2" fill="#46506A"/>
+  <rect x="710" y="380" width="22" height="20" rx="2" fill="#46506A"/>
+  <rect x="738" y="380" width="22" height="20" rx="2" fill="#46506A"/>
+  <rect x="766" y="380" width="22" height="20" rx="2" fill="#46506A"/>
+  <rect x="794" y="380" width="22" height="20" rx="2" fill="#46506A"/>
+  <rect x="822" y="380" width="22" height="20" rx="2" fill="#46506A"/>
+  <rect x="626" y="408" width="22" height="20" rx="2" fill="#46506A"/>
+  <rect x="654" y="408" width="22" height="20" rx="2" fill="#46506A"/>
+  <rect x="682" y="408" width="22" height="20" rx="2" fill="#46506A"/>
+  <rect x="710" y="408" width="22" height="20" rx="2" fill="#46506A"/>
+  <rect x="738" y="408" width="22" height="20" rx="2" fill="#46506A"/>
+  <rect x="766" y="408" width="22" height="20" rx="2" fill="#46506A"/>
+  <rect x="794" y="408" width="22" height="20" rx="2" fill="#46506A"/>
+  <rect x="822" y="408" width="22" height="20" rx="2" fill="#46506A"/>
+  <rect x="328" y="466" width="542" height="136" rx="8" fill="#333A48" stroke="#5A6580" stroke-width="1.5"/>
+  <text x="342" y="490" class="t-die">Ngữ cảnh Luồng (Threads trong cùng 1 Process)</text>
+  <text x="342" y="508" class="t-die-sm">Mỗi luồng giữ PC &amp; Stack riêng nhưng cùng thấy chung Heap</text>
+
+    <rect x="348" y="522" width="238" height="62" rx="7" fill="#1E252D" stroke="#3FB68A" stroke-width="1.5"/>
+    <text x="467" y="546" text-anchor="middle" class="t-die">Thread 0 (PC0, Stack0)</text>
+    <text x="467" y="568" text-anchor="middle" class="t-code-w">sum_0 += a[0..N/2]</text>
+    <rect x="610" y="522" width="238" height="62" rx="7" fill="#1E252D" stroke="#2563EB" stroke-width="1.5"/>
+    <text x="729" y="546" text-anchor="middle" class="t-die">Thread 1 (PC1, Stack1)</text>
+    <text x="729" y="568" text-anchor="middle" class="t-code-w">sum_1 += a[N/2..N]</text>
+
+    <line x1="894" y1="348" x2="996" y2="348" stroke="#3FB68A" stroke-width="3"/>
+    <line x1="894" y1="370" x2="996" y2="370" stroke="#3FB68A" stroke-width="3"/>
+    <line x1="894" y1="392" x2="996" y2="392" stroke="#3FB68A" stroke-width="3"/>
+    <text x="945" y="334" text-anchor="middle" class="t-mini">Memory Bus</text>
+  <rect x="996" y="114" width="380" height="510" rx="18" fill="#D6DDE5" stroke="#6F7E8F" stroke-width="2"/>
+  <rect x="1008" y="126" width="356" height="486" rx="12" fill="#F3F6F9" stroke="#93A1B0" stroke-width="1.2"/>
+  <circle cx="1350" cy="140" r="6" fill="#FFFFFF" stroke="#11694F" stroke-width="1.5"/>
+  <line x1="1350" y1="136" x2="1350" y2="141" stroke="#11694F" stroke-width="1.5"/>
+  <rect x="1022" y="144" width="328" height="450" rx="10" fill="url(#gBoard)" stroke="#0A3D2E" stroke-width="2"/>
+  <text x="1186.0" y="580" text-anchor="middle" class="t-lbl-w">Main RAM (DDR5 • ~150–200 chu kỳ)</text>
+  <rect x="1046" y="168" width="14" height="118" rx="2" fill="#1E252D" stroke="#46525E" stroke-width="1.2"/>
+  <rect x="1048.5" y="174" width="9" height="106" rx="1" fill="#46525E"/>
+  <rect x="1068" y="168" width="14" height="118" rx="2" fill="#1E252D" stroke="#46525E" stroke-width="1.2"/>
+  <rect x="1070.5" y="174" width="9" height="106" rx="1" fill="#46525E"/>
+  <rect x="1090" y="168" width="14" height="118" rx="2" fill="#1E252D" stroke="#46525E" stroke-width="1.2"/>
+  <rect x="1092.5" y="174" width="9" height="106" rx="1" fill="#46525E"/>
+  <rect x="1112" y="168" width="14" height="118" rx="2" fill="#1E252D" stroke="#46525E" stroke-width="1.2"/>
+  <rect x="1114.5" y="174" width="9" height="106" rx="1" fill="#46525E"/>
+  <rect x="1148" y="168" width="180" height="118" rx="8" fill="url(#gPanel)" stroke="#93A1B0" stroke-width="1.6"/>
+  <text x="1238" y="204" text-anchor="middle" class="t-lbl">Process</text>
+  <text x="1238" y="226" text-anchor="middle" class="t-sec-sub">Không gian địa chỉ</text>
+  <text x="1238" y="246" text-anchor="middle" class="t-sec-sub">cô lập bởi HĐH</text>
+  <rect x="1046" y="306" width="282" height="118" rx="8" fill="url(#gPanel)" stroke="#93A1B0" stroke-width="1.6"/>
+  <text x="1187" y="332" text-anchor="middle" class="t-lbl">Shared Heap &amp; Code</text>
+  <rect x="1066" y="346" width="242" height="58" rx="6" fill="#DCFCE7" stroke="#11694F"/>
+  <text x="1187" y="372" text-anchor="middle" class="t-code">Mảng dữ liệu a[0..N-1]</text>
+  <text x="1187" y="392" text-anchor="middle" class="t-mini">T0 &amp; T1 cùng đọc/ghi trực tiếp</text>
+  <rect x="1046" y="442" width="134" height="116" rx="8" fill="url(#gPanel)" stroke="#93A1B0" stroke-width="1.6"/>
+  <text x="1113" y="476" text-anchor="middle" class="t-lbl">Stack T0</text><text x="1113" y="500" text-anchor="middle" class="t-mini">Biến cục bộ</text><text x="1113" y="520" text-anchor="middle" class="t-mini">riêng của T0</text>
+  <rect x="1194" y="442" width="134" height="116" rx="8" fill="url(#gPanel)" stroke="#93A1B0" stroke-width="1.6"/>
+  <text x="1261" y="476" text-anchor="middle" class="t-lbl">Stack T1</text><text x="1261" y="500" text-anchor="middle" class="t-mini">Biến cục bộ</text><text x="1261" y="520" text-anchor="middle" class="t-mini">riêng của T1</text>
+  <line x1="64" y1="668" x2="1376" y2="668" stroke="#CBD5E1" stroke-width="1.2"/>
+  <circle cx="280" cy="690" r="5.5" fill="#C99A3C"/>
+  <text x="293" y="695" class="t-legend">Tín hiệu điều khiển &amp; Chân tiếp xúc</text>
+  <circle cx="650" cy="690" r="5.5" fill="#11694F"/>
+  <text x="663" y="695" class="t-legend">Bo mạch chủ &amp; RAM dùng chung</text>
+  <circle cx="1000" cy="690" r="5.5" fill="#2563EB"/>
+  <text x="1013" y="695" class="t-legend">Ngữ cảnh Thread &amp; Dữ liệu</text>
 </svg>

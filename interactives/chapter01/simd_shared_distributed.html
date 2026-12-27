@@ -1,0 +1,455 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>SIMD vs Shared Memory vs Distributed Memory</title>
+<style>
+  :root {
+    --bg: #F8FAFC;
+    --case: #D6DDE5; --case-edge: #6F7E8F;
+    --board: #11694F; --board-edge: #0A3D2E; --trace: #3FB68A;
+    --chip: #1E252D; --chip-edge: #46525E;
+    --metal: #E1E7ED; --metal-edge: #6B7A8A; --metal-lt: #F3F6F9;
+    --gold: #C99A3C;
+    --panel: #FFFFFF; --panel-edge: #93A1B0;
+    --die: #252A34; --die-block: #333A48; --die-edge: #5A6580; --die-cell: #46506A; --die-text: #E4EAF5;
+    --fan: #E6ECF2; --blade: #778596;
+    --wire: #728192; --text: #131D27; --text-mut: #4B5A6A;
+    --signal: #2563EB; --accent: #11694F; --amber: #D97706; --red: #DC2626;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "DejaVu Sans", sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    display: flex;
+    flex-direction: column;
+    height: 100vh;
+    overflow: hidden;
+  }
+  .stage-wrap {
+    flex: 1;
+    min-height: 0;
+    position: relative;
+    background-color: var(--bg);
+    background-image: radial-gradient(#CBD5E1 1.15px, transparent 1.15px);
+    background-size: 18px 18px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 8px 12px 4px;
+  }
+  svg#scene {
+    width: 100%;
+    height: 100%;
+    max-height: 100%;
+    display: block;
+  }
+  /* Spotlight dimming like inside-the-computer */
+  svg#scene.animating [data-part] {
+    transition: opacity 0.35s ease, filter 0.35s ease;
+    opacity: 0.28;
+  }
+  svg#scene.animating [data-part].lit {
+    opacity: 1;
+    filter: drop-shadow(0 0 8px rgba(37, 99, 235, 0.22));
+  }
+  .dfx-dot { filter: drop-shadow(0 0 3px rgba(0,0,0,0.25)); }
+  .dfx-bits { font-family: "DejaVu Sans Mono", monospace; font-size: 11px; font-weight: 700; fill: #FFFFFF; paint-order: stroke; stroke: #131D27; stroke-width: 3px; stroke-linejoin: round; }
+  .dfx-glow { pointer-events: none; }
+  .dfx-ring { fill: none; stroke-width: 2.5; pointer-events: none; }
+  .dfx-tag rect { fill: #131D27; opacity: 0.92; }
+  .dfx-tag text { fill: #F8FAFC; font-size: 12px; font-weight: 700; font-family: "DejaVu Sans", sans-serif; }
+
+  /* Bottom interactive walkthrough bar */
+  .hud {
+    background: #FFFFFF;
+    border-top: 1px solid #CBD5E1;
+    padding: 10px 16px;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+  }
+  .caption-row {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    min-height: 40px;
+  }
+  .step-badge {
+    flex-shrink: 0;
+    background: #E0F2FE;
+    color: #0369A1;
+    border: 1px solid #7DD3FC;
+    font-size: 12px;
+    font-weight: 700;
+    padding: 3px 10px;
+    border-radius: 999px;
+  }
+  .caption-text {
+    font-size: 13.5px;
+    line-height: 1.42;
+    color: #1E293B;
+  }
+  .caption-text b { color: #0F172A; }
+  .controls {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    flex-wrap: wrap;
+  }
+  .btn-group { display: flex; align-items: center; gap: 6px; }
+  button {
+    appearance: none;
+    border: 1px solid #94A3B8;
+    background: #F8FAFC;
+    color: #0F172A;
+    font-size: 12.5px;
+    font-weight: 600;
+    padding: 5px 12px;
+    border-radius: 8px;
+    cursor: pointer;
+    transition: all 0.15s ease;
+  }
+  button:hover { background: #E2E8F0; border-color: #64748B; }
+  button.primary { background: #11694F; color: #FFFFFF; border-color: #0A3D2E; }
+  button.primary:hover { background: #0E5A43; }
+  button.active-pill { background: #DBEAFE; color: #1D4ED8; border-color: #2563EB; }
+  .dots-nav { display: flex; gap: 6px; align-items: center; }
+  .step-dot {
+    width: 26px; height: 26px; border-radius: 999px;
+    padding: 0; display: inline-flex; align-items: center; justify-content: center;
+    font-size: 12px;
+  }
+</style>
+</head>
+<body>
+  <div class="stage-wrap">
+    <svg id="scene" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 540">
+  <defs>
+    <linearGradient id="gBoard" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#147A5C"/><stop offset="100%" stop-color="#0E5A43"/></linearGradient>
+    <style>
+      .t { font-family: "DejaVu Sans", Arial, sans-serif; font-size: 13px; font-weight: 700; fill: #131D27; }
+      .t-sec { font-family: "DejaVu Sans", Arial, sans-serif; font-size: 15px; font-weight: 700; fill: #131D27; }
+      .t-sm { font-family: "DejaVu Sans", Arial, sans-serif; font-size: 11px; font-weight: 600; fill: #4B5A6A; }
+      .t-w { font-family: "DejaVu Sans", Arial, sans-serif; font-size: 12px; font-weight: 700; fill: #F4F7F5; }
+      .t-code { font-family: "DejaVu Sans Mono", monospace; font-size: 11px; font-weight: 700; fill: #131D27; }
+    </style>
+  </defs>
+
+  <!-- 1. SIMD (Left) -->
+  <g data-part="simd">
+    <circle cx="44" cy="30" r="5" fill="#D97706"/>
+    <text x="56" y="35" class="t-sec">1. SIMD (Trong 1 nhân CPU)</text>
+    <rect x="26" y="54" width="330" height="444" rx="16" fill="#D6DDE5" stroke="#6F7E8F" stroke-width="2"/>
+    <rect x="38" y="66" width="306" height="420" rx="10" fill="#F3F6F9" stroke="#93A1B0" stroke-width="1.2"/>
+    <rect x="52" y="80" width="278" height="392" rx="9" fill="url(#gBoard)" stroke="#0A3D2E" stroke-width="1.8"/>
+    <text x="191" y="458" text-anchor="middle" class="t-w">1 Nhân CPU (Single Core)</text>
+
+    <!-- 1 CU -->
+    <rect x="96" y="98" width="190" height="58" rx="8" fill="#FFFFFF" stroke="#6B7A8A" stroke-width="1.6"/>
+    <rect x="106" y="108" width="170" height="38" rx="5" fill="#FEF3C7" stroke="#D97706" stroke-width="1.2"/>
+    <text x="191" y="125" text-anchor="middle" class="t">1 Control Unit (CU)</text>
+    <text x="191" y="140" text-anchor="middle" class="t-code">ADD v0, v1, v2</text>
+
+    <!-- Broadcast bus -->
+    <path d="M 191 156 V 182 M 94 182 H 288 M 94 182 V 214 M 159 182 V 214 M 223 182 V 214 M 288 182 V 214" stroke="#F59E0B" stroke-width="2" stroke-dasharray="5 3" fill="none"/>
+
+    <!-- 4 ALUs -->
+    <rect x="68" y="216" width="52" height="52" rx="6" fill="#1E252D" stroke="#93A1B0"/><text x="94" y="246" text-anchor="middle" class="t-w">A0</text>
+    <rect x="133" y="216" width="52" height="52" rx="6" fill="#1E252D" stroke="#93A1B0"/><text x="159" y="246" text-anchor="middle" class="t-w">A1</text>
+    <rect x="197" y="216" width="52" height="52" rx="6" fill="#1E252D" stroke="#93A1B0"/><text x="223" y="246" text-anchor="middle" class="t-w">A2</text>
+    <rect x="262" y="216" width="52" height="52" rx="6" fill="#1E252D" stroke="#93A1B0"/><text x="288" y="246" text-anchor="middle" class="t-w">A3</text>
+
+    <line x1="94" y1="268" x2="94" y2="314" stroke="#93C5FD" stroke-width="2.2"/>
+    <line x1="159" y1="268" x2="159" y2="314" stroke="#93C5FD" stroke-width="2.2"/>
+    <line x1="223" y1="268" x2="223" y2="314" stroke="#93C5FD" stroke-width="2.2"/>
+    <line x1="288" y1="268" x2="288" y2="314" stroke="#93C5FD" stroke-width="2.2"/>
+
+    <!-- Vector Register -->
+    <rect x="66" y="316" width="250" height="106" rx="8" fill="#FFFFFF" stroke="#6B7A8A" stroke-width="1.5"/>
+    <text x="191" y="336" text-anchor="middle" class="t-sm">Thanh ghi Vector (AVX / NEON)</text>
+    <rect x="76" y="348" width="52" height="58" rx="5" fill="#DBEAFE" stroke="#2563EB"/><text x="102" y="381" text-anchor="middle" class="t-code">v[0]</text>
+    <rect x="136" y="348" width="52" height="58" rx="5" fill="#DBEAFE" stroke="#2563EB"/><text x="162" y="381" text-anchor="middle" class="t-code">v[1]</text>
+    <rect x="196" y="348" width="52" height="58" rx="5" fill="#DBEAFE" stroke="#2563EB"/><text x="222" y="381" text-anchor="middle" class="t-code">v[2]</text>
+    <rect x="256" y="348" width="52" height="58" rx="5" fill="#DBEAFE" stroke="#2563EB"/><text x="282" y="381" text-anchor="middle" class="t-code">v[3]</text>
+  </g>
+
+  <!-- 2. Shared Memory (Center) -->
+  <g data-part="shared">
+    <circle cx="408" cy="30" r="5" fill="#11694F"/>
+    <text x="420" y="35" class="t-sec">2. Shared Memory (OpenMP)</text>
+    <rect x="384" y="54" width="388" height="444" rx="16" fill="#D6DDE5" stroke="#6F7E8F" stroke-width="2"/>
+    <rect x="396" y="66" width="364" height="420" rx="10" fill="#F3F6F9" stroke="#93A1B0" stroke-width="1.2"/>
+    <rect x="408" y="80" width="280" height="392" rx="9" fill="url(#gBoard)" stroke="#0A3D2E" stroke-width="1.8"/>
+    <text x="548" y="458" text-anchor="middle" class="t-w">Motherboard (1 Máy đa nhân)</text>
+
+    <!-- Spinning Cooling Fan -->
+    <g transform="translate(724,142)">
+      <rect x="-24" y="-24" width="48" height="48" rx="6" fill="#E6ECF2" stroke="#6B7A8A" stroke-width="1.5"/>
+      <g>
+        <path d="M 0 0 C 6 -3, 13 -10, 10 -15 C 4 -16, -2 -8, 0 0 Z" fill="#778596"/>
+        <path d="M 0 0 C 6 -3, 13 -10, 10 -15 C 4 -16, -2 -8, 0 0 Z" fill="#778596" transform="rotate(72)"/>
+        <path d="M 0 0 C 6 -3, 13 -10, 10 -15 C 4 -16, -2 -8, 0 0 Z" fill="#778596" transform="rotate(144)"/>
+        <path d="M 0 0 C 6 -3, 13 -10, 10 -15 C 4 -16, -2 -8, 0 0 Z" fill="#778596" transform="rotate(216)"/>
+        <path d="M 0 0 C 6 -3, 13 -10, 10 -15 C 4 -16, -2 -8, 0 0 Z" fill="#778596" transform="rotate(288)"/>
+        <animateTransform attributeName="transform" type="rotate" from="0 0 0" to="360 0 0" dur="3.5s" repeatCount="indefinite"/>
+      </g>
+      <circle cx="0" cy="0" r="4" fill="#46525E"/>
+    </g>
+    <text x="724" y="182" text-anchor="middle" class="t-sm">Cooling</text>
+
+    <!-- Shared RAM DIMMs -->
+    <text x="454" y="102" text-anchor="middle" class="t-w">Shared RAM</text>
+    <rect x="424" y="112" width="10" height="114" rx="2" fill="#1E252D" stroke="#46525E"/>
+    <rect x="440" y="112" width="10" height="114" rx="2" fill="#1E252D" stroke="#46525E"/>
+    <rect x="456" y="112" width="10" height="114" rx="2" fill="#1E252D" stroke="#46525E"/>
+    <rect x="472" y="112" width="10" height="114" rx="2" fill="#1E252D" stroke="#46525E"/>
+
+    <!-- Traces -->
+    <line x1="482" y1="150" x2="522" y2="150" stroke="#3FB68A" stroke-width="2.4"/>
+    <line x1="482" y1="175" x2="522" y2="175" stroke="#3FB68A" stroke-width="2.4"/>
+    <line x1="482" y1="200" x2="522" y2="200" stroke="#3FB68A" stroke-width="2.4"/>
+
+    <!-- Shared L3 Cache -->
+    <rect x="522" y="132" width="150" height="84" rx="9" fill="#FFFFFF" stroke="#6B7A8A" stroke-width="1.6"/>
+    <rect x="532" y="142" width="130" height="64" rx="6" fill="#DCFCE7" stroke="#11694F" stroke-width="1.3"/>
+    <text x="597" y="170" text-anchor="middle" class="t">Shared L3</text>
+    <text x="597" y="188" text-anchor="middle" class="t-sm">Coherent Bus</text>
+
+    <path d="M 556 216 V 252 M 638 216 V 252 M 482 234 H 638 M 482 234 V 252" stroke="#3FB68A" stroke-width="2.2" fill="none"/>
+
+    <!-- 4 Independent Cores -->
+    <rect x="424" y="254" width="116" height="80" rx="8" fill="#FFFFFF" stroke="#6B7A8A" stroke-width="1.5"/>
+    <rect x="434" y="264" width="32" height="18" rx="3" fill="#FEF3C7" stroke="#D97706"/><text x="450" y="277" text-anchor="middle" class="t-sm">CU</text>
+    <text x="482" y="312" text-anchor="middle" class="t">Core 0</text>
+
+    <rect x="556" y="254" width="116" height="80" rx="8" fill="#FFFFFF" stroke="#6B7A8A" stroke-width="1.5"/>
+    <rect x="566" y="264" width="32" height="18" rx="3" fill="#FEF3C7" stroke="#D97706"/><text x="582" y="277" text-anchor="middle" class="t-sm">CU</text>
+    <text x="614" y="312" text-anchor="middle" class="t">Core 1</text>
+
+    <rect x="424" y="350" width="116" height="80" rx="8" fill="#FFFFFF" stroke="#6B7A8A" stroke-width="1.5"/>
+    <rect x="434" y="360" width="32" height="18" rx="3" fill="#FEF3C7" stroke="#D97706"/><text x="450" y="373" text-anchor="middle" class="t-sm">CU</text>
+    <text x="482" y="408" text-anchor="middle" class="t">Core 2</text>
+
+    <rect x="556" y="350" width="116" height="80" rx="8" fill="#FFFFFF" stroke="#6B7A8A" stroke-width="1.5"/>
+    <rect x="566" y="360" width="32" height="18" rx="3" fill="#FEF3C7" stroke="#D97706"/><text x="582" y="373" text-anchor="middle" class="t-sm">CU</text>
+    <text x="614" y="408" text-anchor="middle" class="t">Core 3</text>
+  </g>
+
+  <!-- 3. Distributed Memory (Right) -->
+  <g data-part="dist">
+    <circle cx="822" cy="30" r="5" fill="#2563EB"/>
+    <text x="834" y="35" class="t-sec">3. Distributed Memory (MPI)</text>
+
+    <!-- Network Switch -->
+    <rect x="836" y="54" width="304" height="68" rx="12" fill="#1E252D" stroke="#46525E" stroke-width="2"/>
+    <text x="988" y="78" text-anchor="middle" class="t-w">Network Switch (InfiniBand)</text>
+    <rect x="872" y="90" width="28" height="18" rx="3" fill="#46525E"/><circle cx="886" cy="99" r="3" fill="#3FB68A"/>
+    <rect x="926" y="90" width="28" height="18" rx="3" fill="#46525E"/><circle cx="940" cy="99" r="3" fill="#3FB68A"/>
+    <rect x="980" y="90" width="28" height="18" rx="3" fill="#46525E"/><circle cx="994" cy="99" r="3" fill="#3FB68A"/>
+    <rect x="1034" y="90" width="28" height="18" rx="3" fill="#46525E"/><circle cx="1048" cy="99" r="3" fill="#3FB68A"/>
+    <rect x="1088" y="90" width="28" height="18" rx="3" fill="#46525E"/><circle cx="1102" cy="99" r="3" fill="#3FB68A"/>
+
+    <!-- Dashed Fiber Cables -->
+    <path d="M 886 122 C 886 174, 858 180, 858 238" stroke="#2563EB" stroke-width="2.2" stroke-dasharray="6 4" fill="none"/>
+    <path d="M 994 122 V 238" stroke="#2563EB" stroke-width="2.2" stroke-dasharray="6 4" fill="none"/>
+    <path d="M 1102 122 C 1102 174, 1130 180, 1130 238" stroke="#2563EB" stroke-width="2.2" stroke-dasharray="6 4" fill="none"/>
+
+    <!-- 3 Isolated Nodes -->
+    <g>
+      <rect x="802" y="242" width="112" height="256" rx="14" fill="#D6DDE5" stroke="#6F7E8F" stroke-width="2"/>
+      <rect x="842" y="236" width="32" height="12" rx="3" fill="#1E252D"/>
+      <rect x="814" y="260" width="88" height="200" rx="8" fill="url(#gBoard)" stroke="#0A3D2E" stroke-width="1.6"/>
+      <text x="858" y="280" text-anchor="middle" class="t-w">RAM riêng</text>
+      <rect x="840" y="288" width="12" height="54" rx="2" fill="#1E252D"/><rect x="862" y="288" width="12" height="54" rx="2" fill="#1E252D"/>
+      <line x1="858" y1="342" x2="858" y2="372" stroke="#3FB68A" stroke-width="2"/>
+      <rect x="826" y="374" width="64" height="64" rx="7" fill="#FFFFFF" stroke="#6B7A8A"/><text x="858" y="411" text-anchor="middle" class="t">CPU 0</text>
+      <text x="858" y="484" text-anchor="middle" class="t">Node 0</text>
+    </g>
+    <g>
+      <rect x="938" y="242" width="112" height="256" rx="14" fill="#D6DDE5" stroke="#6F7E8F" stroke-width="2"/>
+      <rect x="978" y="236" width="32" height="12" rx="3" fill="#1E252D"/>
+      <rect x="950" y="260" width="88" height="200" rx="8" fill="url(#gBoard)" stroke="#0A3D2E" stroke-width="1.6"/>
+      <text x="994" y="280" text-anchor="middle" class="t-w">RAM riêng</text>
+      <rect x="976" y="288" width="12" height="54" rx="2" fill="#1E252D"/><rect x="998" y="288" width="12" height="54" rx="2" fill="#1E252D"/>
+      <line x1="994" y1="342" x2="994" y2="372" stroke="#3FB68A" stroke-width="2"/>
+      <rect x="962" y="374" width="64" height="64" rx="7" fill="#FFFFFF" stroke="#6B7A8A"/><text x="994" y="411" text-anchor="middle" class="t">CPU 1</text>
+      <text x="994" y="484" text-anchor="middle" class="t">Node 1</text>
+    </g>
+    <g>
+      <rect x="1074" y="242" width="112" height="256" rx="14" fill="#D6DDE5" stroke="#6F7E8F" stroke-width="2"/>
+      <rect x="1114" y="236" width="32" height="12" rx="3" fill="#1E252D"/>
+      <rect x="1086" y="260" width="88" height="200" rx="8" fill="url(#gBoard)" stroke="#0A3D2E" stroke-width="1.6"/>
+      <text x="1130" y="280" text-anchor="middle" class="t-w">RAM riêng</text>
+      <rect x="1112" y="288" width="12" height="54" rx="2" fill="#1E252D"/><rect x="1134" y="288" width="12" height="54" rx="2" fill="#1E252D"/>
+      <line x1="1130" y1="342" x2="1130" y2="372" stroke="#3FB68A" stroke-width="2"/>
+      <rect x="1098" y="374" width="64" height="64" rx="7" fill="#FFFFFF" stroke="#6B7A8A"/><text x="1130" y="411" text-anchor="middle" class="t">CPU 2</text>
+      <text x="1130" y="484" text-anchor="middle" class="t">Node 2</text>
+    </g>
+  </g>
+
+  <g id="fx-layer"></g>
+</svg>
+  </div>
+  <div class="hud">
+    <div class="caption-row">
+      <span class="step-badge" id="stepBadge">Bước 1</span>
+      <div class="caption-text" id="captionText"></div>
+    </div>
+    <div class="controls">
+      <div class="btn-group">
+        <button id="btnPlay" class="primary">▶ Chạy từng bước</button>
+        <button id="btnPrev">← Trước</button>
+        <button id="btnNext">Tiếp →</button>
+        <button id="btnReset">↺ Tổng quan</button>
+      </div>
+      <div class="dots-nav" id="dotsNav"></div>
+    </div>
+  </div>
+
+<script>
+const LANG = new URLSearchParams(location.search).get('lang') === 'en' ? 'en' : 'vi';
+const STEPS = [{"title_vi": "Tổng quan 3 kiến trúc", "title_en": "Overview of 3 Architectures", "parts": [], "fx": "overview", "caption_vi": "<b>So sánh trực quan 3 kiến trúc song song:</b> Nhấn <b>Chạy từng bước</b> để quan sát luồng lệnh và dữ liệu chạy khác nhau như thế nào ở từng mô hình.", "caption_en": "<b>3 Core Parallel Architectures:</b> Click <b>Play steps</b> to compare how instructions and data move in each model."}, {"title_vi": "SIMD — 1 lệnh, nhiều làn dữ liệu", "title_en": "SIMD — 1 Instruction, Many Lanes", "parts": ["simd"], "fx": "simd", "caption_vi": "<b>1. SIMD (Bên trong 1 nhân):</b> Chỉ có <b>1 Control Unit</b> phát đồng thời cùng một lệnh <code>ADD</code> tới cả 4 ALU để cộng 4 phần tử <code>v[0..3]</code> trong 1 nhịp đồng hồ.", "caption_en": "<b>1. SIMD (Inside 1 Core):</b> A single <b>Control Unit</b> broadcasts one <code>ADD</code> instruction to all 4 ALUs in lockstep on <code>v[0..3]</code>."}, {"title_vi": "Shared Memory — RAM chung", "title_en": "Shared Memory (OpenMP)", "parts": ["shared"], "fx": "shared", "caption_vi": "<b>2. Shared Memory (MIMD):</b> Cả 4 nhân có <b>CU riêng</b> (chạy lệnh độc lập) và cùng đọc/ghi một dải <b>Shared RAM</b> qua Shared L3 Cache &amp; Coherent Bus.", "caption_en": "<b>2. Shared Memory (MIMD):</b> 4 independent cores (each with its own CU) read and write one unified <b>Shared RAM</b> via the coherent L3 bus."}, {"title_vi": "Distributed Memory — Gửi thông điệp", "title_en": "Distributed Memory (MPI)", "parts": ["dist"], "fx": "dist", "caption_vi": "<b>3. Distributed Memory (MPI):</b> Mỗi Node là một máy tính độc lập có <b>RAM riêng</b>. Muốn trao đổi dữ liệu, CPU phải đóng gói gửi <b>MPI_Send / MPI_Recv</b> qua Network Switch.", "caption_en": "<b>3. Distributed Memory (MPI):</b> Each Node owns private RAM. Sharing data requires explicit <b>MPI_Send / MPI_Recv</b> packets over the Network Switch."}];
+
+function DEVICE_FX(t0) {
+  const at = d => `begin="${(t0 + (+d || 0)).toFixed(2)}s"`;
+  const C = { sig: '#2563EB', amber: '#D97706', green: '#15803D', red: '#DC2626', cyan: '#0284C7', violet: '#7C3AED' };
+  const col = c => C[c] || c || C.sig;
+  const pathD = pts => 'M' + pts.map(p => p[0] + ' ' + p[1]).join('L');
+  const range = n => Array.from({length: n}, (_, i) => i);
+  const loop = 'repeatCount="indefinite"';
+  return {
+    dots(pts, o = {}) {
+      const n = o.n || 3, dur = o.dur || 1.6, r = o.r || 6, c = col(o.c), dl = o.delay || 0;
+      return range(n).map(i => `<circle r="${r}" class="dfx-dot" style="fill:${c}" opacity="0">` +
+        `<set attributeName="opacity" to="1" ${at(dl + i * dur / n)}/>` +
+        `<animateMotion path="${pathD(pts)}" dur="${dur}s" ${loop} ${at(dl + i * dur / n)}/></circle>`).join('');
+    },
+    bits(pts, text, o = {}) {
+      const n = o.n || 2, dur = o.dur || 2.0, dl = o.delay || 0;
+      return range(n).map(i => `<text class="dfx-bits" text-anchor="middle" dy="4" opacity="0">${text}` +
+        `<set attributeName="opacity" to="1" ${at(dl + i * dur / n)}/>` +
+        `<animateMotion path="${pathD(pts)}" dur="${dur}s" ${loop} ${at(dl + i * dur / n)}/></text>`).join('');
+    },
+    glow(x, y, w, h, o = {}) {
+      return `<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="${o.rx ?? 8}" class="dfx-glow" style="fill:${col(o.c)}" opacity="0">` +
+        `<animate attributeName="opacity" values="${o.lo ?? 0.08};${o.hi ?? 0.36};${o.lo ?? 0.08}" dur="${o.dur || 1.2}s" ${loop} ${at(o.delay)}/></rect>`;
+    },
+    ring(cx, cy, r, o = {}) {
+      return `<circle cx="${cx}" cy="${cy}" r="${r}" class="dfx-ring" style="stroke:${col(o.c)}" opacity="0">` +
+        `<animate attributeName="r" values="${r};${r + (o.grow || 18)}" dur="${o.dur || 1.2}s" ${loop} ${at(o.delay)}/>` +
+        `<animate attributeName="opacity" values="0.9;0" dur="${o.dur || 1.2}s" ${loop} ${at(o.delay)}/></circle>`;
+    },
+    tag(x, y, text, o = {}) {
+      const w = Math.max(90, text.length * 7.6 + 24), x0 = x - w / 2;
+      return `<g class="dfx-tag" opacity="0"><set attributeName="opacity" to="1" ${at(o.delay ?? 0.15)}/>` +
+        `<rect x="${x0}" y="${y - 15}" width="${w}" height="30" rx="15"/><text x="${x}" y="${y + 4.5}" text-anchor="middle">${text}</text></g>`;
+    }
+  };
+}
+
+const FX_BUILDERS = {
+      overview: () => '',
+      simd: (F, lang) =>
+        F.glow(96, 98, 190, 58, {c: 'amber'}) +
+        F.dots([[191, 156], [191, 182], [94, 182], [94, 216]], {c: 'amber', n: 3, dur: 1.4}) +
+        F.dots([[191, 156], [191, 182], [159, 182], [159, 216]], {c: 'amber', n: 3, dur: 1.4}) +
+        F.dots([[191, 156], [191, 182], [223, 182], [223, 216]], {c: 'amber', n: 3, dur: 1.4}) +
+        F.dots([[191, 156], [191, 182], [288, 182], [288, 216]], {c: 'amber', n: 3, dur: 1.4}) +
+        F.dots([[94, 268], [94, 348]], {c: 'sig', n: 2, dur: 1.1}) +
+        F.dots([[159, 268], [159, 348]], {c: 'sig', n: 2, dur: 1.1}) +
+        F.dots([[223, 268], [223, 348]], {c: 'sig', n: 2, dur: 1.1}) +
+        F.dots([[288, 268], [288, 348]], {c: 'sig', n: 2, dur: 1.1}) +
+        F.tag(191, 514, lang === 'en' ? 'Lockstep: 1 instruction → 4 elements' : 'Đồng bộ tuyệt đối: 1 lệnh → 4 phần tử'),
+      shared: (F, lang) =>
+        F.glow(522, 132, 150, 84, {c: 'green'}) +
+        F.dots([[482, 254], [482, 234], [556, 234], [556, 216]], {c: 'green', n: 3, dur: 1.3}) +
+        F.dots([[614, 254], [614, 234], [638, 234], [638, 216]], {c: 'green', n: 3, dur: 1.3}) +
+        F.dots([[522, 175], [472, 175]], {c: 'green', n: 3, dur: 1.2}) +
+        F.dots([[472, 150], [522, 150]], {c: 'sig', n: 3, dur: 1.2}) +
+        F.tag(578, 514, lang === 'en' ? 'Shared pointers via coherent L3' : 'Truy cập trực tiếp RAM chung qua L3'),
+      dist: (F, lang) =>
+        F.glow(836, 54, 304, 68, {c: 'sig'}) +
+        F.dots([[858, 238], [886, 122], [994, 122], [994, 238]], {c: 'sig', n: 3, dur: 2.0}) +
+        F.dots([[1130, 238], [1102, 122], [994, 122], [994, 238]], {c: 'amber', n: 3, dur: 2.0}) +
+        F.bits([[858, 238], [886, 122], [1102, 122], [1130, 238]], 'MPI', {n: 2, dur: 2.4}) +
+        F.tag(994, 184, lang === 'en' ? 'MPI_Send / MPI_Recv packets' : 'Gói tin MPI_Send / Recv qua mạng')
+    };
+
+const svg = document.getElementById('scene');
+const fxLayer = document.getElementById('fx-layer');
+const stepBadge = document.getElementById('stepBadge');
+const captionText = document.getElementById('captionText');
+const dotsNav = document.getElementById('dotsNav');
+const btnPlay = document.getElementById('btnPlay');
+const btnPrev = document.getElementById('btnPrev');
+const btnNext = document.getElementById('btnNext');
+const btnReset = document.getElementById('btnReset');
+
+if (LANG === 'en') {
+  btnPlay.textContent = '▶ Play steps';
+  btnPrev.textContent = '← Prev';
+  btnNext.textContent = 'Next →';
+  btnReset.textContent = '↺ Overview';
+}
+
+let current = 0;
+let playing = false;
+let timer = null;
+
+function renderDots() {
+  dotsNav.innerHTML = '';
+  STEPS.forEach((s, i) => {
+    const b = document.createElement('button');
+    b.className = 'step-dot' + (i === current ? ' active-pill' : '');
+    b.textContent = String(i + 1);
+    b.title = LANG === 'en' ? s.title_en : s.title_vi;
+    b.onclick = () => { stopPlay(); showStep(i); };
+    dotsNav.appendChild(b);
+  });
+}
+
+function showStep(idx) {
+  current = idx;
+  const step = STEPS[idx];
+  const isOverview = !step.parts || step.parts.length === 0;
+  svg.classList.toggle('animating', !isOverview);
+  svg.querySelectorAll('[data-part]').forEach(el => {
+    const lit = !isOverview && step.parts.includes(el.dataset.part);
+    el.classList.toggle('lit', lit);
+  });
+  stepBadge.textContent = (LANG === 'en' ? `Step ${idx + 1}/${STEPS.length}` : `Bước ${idx + 1}/${STEPS.length}`);
+  captionText.innerHTML = LANG === 'en' ? step.caption_en : step.caption_vi;
+  const t0 = svg.getCurrentTime ? svg.getCurrentTime() : 0;
+  const F = DEVICE_FX(t0);
+  const builder = FX_BUILDERS[step.fx];
+  fxLayer.innerHTML = builder ? builder(F, LANG) : '';
+  renderDots();
+}
+
+function stopPlay() {
+  playing = false;
+  if (timer) { clearInterval(timer); timer = null; }
+  btnPlay.textContent = LANG === 'en' ? '▶ Play steps' : '▶ Chạy từng bước';
+}
+
+btnPlay.onclick = () => {
+  if (playing) { stopPlay(); return; }
+  playing = true;
+  btnPlay.textContent = LANG === 'en' ? '⏸ Pause' : '⏸ Tạm dừng';
+  showStep((current + 1) % STEPS.length);
+  timer = setInterval(() => {
+    showStep((current + 1) % STEPS.length);
+  }, 4200);
+};
+btnPrev.onclick = () => { stopPlay(); showStep((current - 1 + STEPS.length) % STEPS.length); };
+btnNext.onclick = () => { stopPlay(); showStep((current + 1) % STEPS.length); };
+btnReset.onclick = () => { stopPlay(); showStep(0); };
+
+showStep(0);
+</script>
+</body>
+</html>

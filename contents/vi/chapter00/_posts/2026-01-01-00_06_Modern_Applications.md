@@ -2,7 +2,7 @@
 layout: post
 title: "Ứng dụng hiện đại"
 chapter: '00'
-order: 6
+order: 7
 lang: vi
 categories:
 - chapter00

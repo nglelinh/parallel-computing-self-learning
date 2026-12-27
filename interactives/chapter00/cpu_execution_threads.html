@@ -1,0 +1,409 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>CPU Execution, Cache & Threads</title>
+<style>
+  :root {
+    --bg: #F8FAFC;
+    --case: #D6DDE5; --case-edge: #6F7E8F;
+    --board: #11694F; --board-edge: #0A3D2E; --trace: #3FB68A;
+    --chip: #1E252D; --chip-edge: #46525E;
+    --metal: #E1E7ED; --metal-edge: #6B7A8A; --metal-lt: #F3F6F9;
+    --gold: #C99A3C;
+    --panel: #FFFFFF; --panel-edge: #93A1B0;
+    --die: #252A34; --die-block: #333A48; --die-edge: #5A6580; --die-cell: #46506A; --die-text: #E4EAF5;
+    --fan: #E6ECF2; --blade: #778596;
+    --wire: #728192; --text: #131D27; --text-mut: #4B5A6A;
+    --signal: #2563EB; --accent: #11694F; --amber: #D97706; --red: #DC2626;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "DejaVu Sans", sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    display: flex;
+    flex-direction: column;
+    height: 100vh;
+    overflow: hidden;
+  }
+  .stage-wrap {
+    flex: 1;
+    min-height: 0;
+    position: relative;
+    background-color: var(--bg);
+    background-image: radial-gradient(#CBD5E1 1.15px, transparent 1.15px);
+    background-size: 18px 18px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 8px 12px 4px;
+  }
+  svg#scene {
+    width: 100%;
+    height: 100%;
+    max-height: 100%;
+    display: block;
+  }
+  /* Spotlight dimming like inside-the-computer */
+  svg#scene.animating [data-part] {
+    transition: opacity 0.35s ease, filter 0.35s ease;
+    opacity: 0.28;
+  }
+  svg#scene.animating [data-part].lit {
+    opacity: 1;
+    filter: drop-shadow(0 0 8px rgba(37, 99, 235, 0.22));
+  }
+  .dfx-dot { filter: drop-shadow(0 0 3px rgba(0,0,0,0.25)); }
+  .dfx-bits { font-family: "DejaVu Sans Mono", monospace; font-size: 11px; font-weight: 700; fill: #FFFFFF; paint-order: stroke; stroke: #131D27; stroke-width: 3px; stroke-linejoin: round; }
+  .dfx-glow { pointer-events: none; }
+  .dfx-ring { fill: none; stroke-width: 2.5; pointer-events: none; }
+  .dfx-tag rect { fill: #131D27; opacity: 0.92; }
+  .dfx-tag text { fill: #F8FAFC; font-size: 12px; font-weight: 700; font-family: "DejaVu Sans", sans-serif; }
+
+  /* Bottom interactive walkthrough bar */
+  .hud {
+    background: #FFFFFF;
+    border-top: 1px solid #CBD5E1;
+    padding: 10px 16px;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+  }
+  .caption-row {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    min-height: 40px;
+  }
+  .step-badge {
+    flex-shrink: 0;
+    background: #E0F2FE;
+    color: #0369A1;
+    border: 1px solid #7DD3FC;
+    font-size: 12px;
+    font-weight: 700;
+    padding: 3px 10px;
+    border-radius: 999px;
+  }
+  .caption-text {
+    font-size: 13.5px;
+    line-height: 1.42;
+    color: #1E293B;
+  }
+  .caption-text b { color: #0F172A; }
+  .controls {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    flex-wrap: wrap;
+  }
+  .btn-group { display: flex; align-items: center; gap: 6px; }
+  button {
+    appearance: none;
+    border: 1px solid #94A3B8;
+    background: #F8FAFC;
+    color: #0F172A;
+    font-size: 12.5px;
+    font-weight: 600;
+    padding: 5px 12px;
+    border-radius: 8px;
+    cursor: pointer;
+    transition: all 0.15s ease;
+  }
+  button:hover { background: #E2E8F0; border-color: #64748B; }
+  button.primary { background: #11694F; color: #FFFFFF; border-color: #0A3D2E; }
+  button.primary:hover { background: #0E5A43; }
+  button.active-pill { background: #DBEAFE; color: #1D4ED8; border-color: #2563EB; }
+  .dots-nav { display: flex; gap: 6px; align-items: center; }
+  .step-dot {
+    width: 26px; height: 26px; border-radius: 999px;
+    padding: 0; display: inline-flex; align-items: center; justify-content: center;
+    font-size: 12px;
+  }
+</style>
+</head>
+<body>
+  <div class="stage-wrap">
+    <svg id="scene" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1100 560">
+  <defs>
+    <linearGradient id="gBoard" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#147A5C"/><stop offset="100%" stop-color="#0E5A43"/></linearGradient>
+    <style>
+      .t { font-family: "DejaVu Sans", Arial, sans-serif; font-size: 13px; font-weight: 700; fill: #131D27; }
+      .t-sm { font-family: "DejaVu Sans", Arial, sans-serif; font-size: 11px; font-weight: 600; fill: #4B5A6A; }
+      .t-w { font-family: "DejaVu Sans", Arial, sans-serif; font-size: 13px; font-weight: 700; fill: #F4F7F5; }
+      .t-die { font-family: "DejaVu Sans", Arial, sans-serif; font-size: 13px; font-weight: 700; fill: #E4EAF5; }
+      .t-die-sm { font-family: "DejaVu Sans", Arial, sans-serif; font-size: 11px; fill: #CBD5E1; }
+      .t-code { font-family: "DejaVu Sans Mono", monospace; font-size: 11px; font-weight: 700; fill: #E4EAF5; }
+    </style>
+  </defs>
+
+  <!-- Left: Physical CPU Package + Zoom Lines -->
+  <g data-part="pkg">
+    <rect x="28" y="150" width="160" height="160" rx="12" fill="url(#gBoard)" stroke="#0A3D2E" stroke-width="2"/>
+    <circle cx="48" cy="164" r="3" fill="#C99A3C"/><circle cx="72" cy="164" r="3" fill="#C99A3C"/><circle cx="96" cy="164" r="3" fill="#C99A3C"/><circle cx="120" cy="164" r="3" fill="#C99A3C"/><circle cx="144" cy="164" r="3" fill="#C99A3C"/><circle cx="168" cy="164" r="3" fill="#C99A3C"/>
+    <circle cx="48" cy="296" r="3" fill="#C99A3C"/><circle cx="72" cy="296" r="3" fill="#C99A3C"/><circle cx="96" cy="296" r="3" fill="#C99A3C"/><circle cx="120" cy="296" r="3" fill="#C99A3C"/><circle cx="144" cy="296" r="3" fill="#C99A3C"/><circle cx="168" cy="296" r="3" fill="#C99A3C"/>
+    <rect x="64" y="186" width="88" height="88" rx="6" fill="#252A34" stroke="#5A6580" stroke-width="1.8"/>
+    <text x="108" y="234" text-anchor="middle" class="t-die">CPU Die</text>
+    <text x="108" y="332" text-anchor="middle" class="t">CPU Package</text>
+    <text x="108" y="348" text-anchor="middle" class="t-sm">(1 Nhân vật lý)</text>
+    <path d="M 152 186 L 236 42 M 152 274 L 236 498" stroke="#728192" stroke-width="1.6" stroke-dasharray="6 5" fill="none"/>
+  </g>
+
+  <!-- Center: Magnified CPU Core Die Floorplan (exact Inside-the-Computer style!) -->
+  <rect x="236" y="42" width="496" height="456" rx="14" fill="#252A34" stroke="#5A6580" stroke-width="2"/>
+  <text x="484" y="520" text-anchor="middle" class="t">Sơ đồ bên trong 1 Nhân CPU (CPU Core Floorplan)</text>
+
+  <!-- Control Unit + Decoder -->
+  <g data-part="cu">
+    <rect x="256" y="62" width="218" height="122" rx="8" fill="#333A48" stroke="#5A6580" stroke-width="1.5"/>
+    <text x="270" y="86" class="t-die">Control Unit &amp; Decoder</text>
+    <rect x="272" y="102" width="46" height="28" rx="5" fill="#46506A"/><text x="295" y="120" text-anchor="middle" class="t-code">Fetch</text>
+    <rect x="336" y="102" width="54" height="28" rx="5" fill="#46506A"/><text x="363" y="120" text-anchor="middle" class="t-code">Decode</text>
+    <rect x="408" y="102" width="52" height="28" rx="5" fill="#46506A"/><text x="434" y="120" text-anchor="middle" class="t-code">Exec</text>
+    <path d="M 318 116 L 336 116 M 390 116 L 408 116" stroke="#C99A3C" stroke-width="2"/>
+    <text x="270" y="156" class="t-die-sm">PC (Program Counter) &amp; Clock</text>
+    <path d="M 272 170 h 14 v -12 h 16 v 12 h 16 v -12 h 16 v 12 h 16" stroke="#3FB68A" stroke-width="1.6" fill="none"/>
+  </g>
+
+  <!-- Registers -->
+  <g data-part="reg">
+    <rect x="492" y="62" width="220" height="122" rx="8" fill="#333A48" stroke="#5A6580" stroke-width="1.5"/>
+    <text x="506" y="86" class="t-die">Registers (Thanh ghi)</text>
+    <text x="506" y="104" class="t-die-sm">~1 chu kỳ • vài trăm byte</text>
+    <rect x="508" y="118" width="42" height="24" rx="4" fill="#46506A"/><text x="529" y="134" text-anchor="middle" class="t-code">R0</text>
+    <rect x="558" y="118" width="42" height="24" rx="4" fill="#46506A"/><text x="579" y="134" text-anchor="middle" class="t-code">R1</text>
+    <rect x="608" y="118" width="42" height="24" rx="4" fill="#46506A"/><text x="629" y="134" text-anchor="middle" class="t-code">R2</text>
+    <rect x="658" y="118" width="42" height="24" rx="4" fill="#46506A"/><text x="679" y="134" text-anchor="middle" class="t-code">SP</text>
+    <rect x="508" y="150" width="92" height="22" rx="4" fill="#46506A"/><text x="554" y="165" text-anchor="middle" class="t-code">YMM0 (SIMD)</text>
+    <rect x="608" y="150" width="92" height="22" rx="4" fill="#46506A"/><text x="654" y="165" text-anchor="middle" class="t-code">YMM1 (SIMD)</text>
+  </g>
+
+  <!-- ALU -->
+  <g data-part="alu">
+    <rect x="256" y="202" width="218" height="132" rx="8" fill="#333A48" stroke="#5A6580" stroke-width="1.5"/>
+    <text x="270" y="226" class="t-die">ALU (Bộ tính toán)</text>
+    <path d="M 304 244 h 46 l 14 20 l 14 -20 h 46 l -28 74 h -64 Z" fill="#46506A" stroke="#728192" stroke-width="1.4"/>
+    <text x="364" y="294" text-anchor="middle" class="t-code">A + B, A × B</text>
+  </g>
+
+  <!-- L1 / L2 Cache -->
+  <g data-part="cache">
+    <rect x="492" y="202" width="220" height="132" rx="8" fill="#333A48" stroke="#5A6580" stroke-width="1.5"/>
+    <text x="506" y="226" class="t-die">L1 / L2 Cache (SRAM)</text>
+    <text x="506" y="244" class="t-die-sm">~4–12 chu kỳ • 64B Cache Line</text>
+    <g fill="#46506A">
+      <rect x="508" y="258" width="28" height="22" rx="3"/><rect x="542" y="258" width="28" height="22" rx="3"/><rect x="576" y="258" width="28" height="22" rx="3"/><rect x="610" y="258" width="28" height="22" rx="3"/><rect x="644" y="258" width="28" height="22" rx="3"/><rect x="678" y="258" width="22" height="22" rx="3"/>
+      <rect x="508" y="288" width="28" height="22" rx="3"/><rect x="542" y="288" width="28" height="22" rx="3"/><rect x="576" y="288" width="28" height="22" rx="3"/><rect x="610" y="288" width="28" height="22" rx="3"/><rect x="644" y="288" width="28" height="22" rx="3"/><rect x="678" y="288" width="22" height="22" rx="3"/>
+    </g>
+  </g>
+
+  <!-- Thread Contexts inside Core (Process vs Threads) -->
+  <g data-part="threads">
+    <rect x="256" y="352" width="456" height="128" rx="8" fill="#333A48" stroke="#5A6580" stroke-width="1.5"/>
+    <text x="270" y="376" class="t-die">OS Thread Context (Ngữ cảnh luồng trên nhân)</text>
+    <rect x="272" y="390" width="202" height="76" rx="6" fill="#1E252D" stroke="#3FB68A" stroke-width="1.4"/>
+    <text x="373" y="412" text-anchor="middle" class="t-die">Thread 0 (Stack + PC riêng)</text>
+    <text x="373" y="432" text-anchor="middle" class="t-die-sm">Dùng chung Heap trong RAM</text>
+    <text x="373" y="452" text-anchor="middle" class="t-code">sum_0 += a[0..N/2]</text>
+    <rect x="494" y="390" width="202" height="76" rx="6" fill="#1E252D" stroke="#2563EB" stroke-width="1.4"/>
+    <text x="595" y="412" text-anchor="middle" class="t-die">Thread 1 (Stack + PC riêng)</text>
+    <text x="595" y="432" text-anchor="middle" class="t-die-sm">Đổi ngữ cảnh cực nhanh</text>
+    <text x="595" y="452" text-anchor="middle" class="t-code">sum_1 += a[N/2..N]</text>
+  </g>
+
+  <!-- Memory Bus to RAM -->
+  <g data-part="bus">
+    <path d="M 732 250 L 826 250 M 732 270 L 826 270 M 732 290 L 826 290" stroke="#3FB68A" stroke-width="2.6" fill="none"/>
+    <text x="779" y="236" text-anchor="middle" class="t-sm">Memory Bus</text>
+  </g>
+
+  <!-- Right: Main RAM (Process Address Space) -->
+  <g data-part="ram">
+    <rect x="826" y="62" width="242" height="436" rx="14" fill="url(#gBoard)" stroke="#0A3D2E" stroke-width="2"/>
+    <text x="947" y="90" text-anchor="middle" class="t-w">Main RAM (DDR5)</text>
+    <text x="947" y="108" text-anchor="middle" class="t-die-sm">~100–200 chu kỳ • Dung lượng GB</text>
+    <!-- 4 Vertical RAM Sticks -->
+    <rect x="852" y="124" width="14" height="90" rx="2" fill="#1E252D" stroke="#46525E"/><rect x="874" y="124" width="14" height="90" rx="2" fill="#1E252D" stroke="#46525E"/>
+    <rect x="896" y="124" width="14" height="90" rx="2" fill="#1E252D" stroke="#46525E"/><rect x="918" y="124" width="14" height="90" rx="2" fill="#1E252D" stroke="#46525E"/>
+    <rect x="946" y="124" width="104" height="90" rx="8" fill="#FFFFFF" stroke="#93A1B0" stroke-width="1.4"/>
+    <text x="998" y="156" text-anchor="middle" class="t">Process</text>
+    <text x="998" y="176" text-anchor="middle" class="t-sm">Không gian</text>
+    <text x="998" y="192" text-anchor="middle" class="t-sm">địa chỉ riêng</text>
+
+    <!-- Shared Heap + Code -->
+    <rect x="846" y="232" width="202" height="114" rx="8" fill="#FFFFFF" stroke="#93A1B0" stroke-width="1.5"/>
+    <text x="947" y="256" text-anchor="middle" class="t">Shared Heap &amp; Code</text>
+    <text x="947" y="278" text-anchor="middle" class="t-sm">Mảng a[0..N] nằm ở đây</text>
+    <rect x="862" y="294" width="170" height="36" rx="5" fill="#DCFCE7" stroke="#11694F"/>
+    <text x="947" y="317" text-anchor="middle" class="t">Mọi Thread cùng thấy!</text>
+
+    <!-- Separate Stacks -->
+    <rect x="846" y="362" width="96" height="116" rx="8" fill="#F0F4F8" stroke="#6B7A8A" stroke-width="1.4"/>
+    <text x="894" y="390" text-anchor="middle" class="t">Stack T0</text>
+    <text x="894" y="414" text-anchor="middle" class="t-sm">Biến cục bộ</text>
+    <text x="894" y="434" text-anchor="middle" class="t-sm">riêng của T0</text>
+
+    <rect x="952" y="362" width="96" height="116" rx="8" fill="#F0F4F8" stroke="#6B7A8A" stroke-width="1.4"/>
+    <text x="1000" y="390" text-anchor="middle" class="t">Stack T1</text>
+    <text x="1000" y="414" text-anchor="middle" class="t-sm">Biến cục bộ</text>
+    <text x="1000" y="434" text-anchor="middle" class="t-sm">riêng của T1</text>
+  </g>
+
+  <g id="fx-layer"></g>
+</svg>
+  </div>
+  <div class="hud">
+    <div class="caption-row">
+      <span class="step-badge" id="stepBadge">Bước 1</span>
+      <div class="caption-text" id="captionText"></div>
+    </div>
+    <div class="controls">
+      <div class="btn-group">
+        <button id="btnPlay" class="primary">▶ Chạy từng bước</button>
+        <button id="btnPrev">← Trước</button>
+        <button id="btnNext">Tiếp →</button>
+        <button id="btnReset">↺ Tổng quan</button>
+      </div>
+      <div class="dots-nav" id="dotsNav"></div>
+    </div>
+  </div>
+
+<script>
+const LANG = new URLSearchParams(location.search).get('lang') === 'en' ? 'en' : 'vi';
+const STEPS = [{"title_vi": "Tổng quan", "title_en": "Overview", "parts": [], "fx": "overview", "caption_vi": "<b>Tổng quan phần cứng 1 nhân CPU &amp; RAM:</b> Nhấn <b>Chạy từng bước</b> hoặc chọn số bước bên phải để xem lệnh và dữ liệu di chuyển như thế nào.", "caption_en": "<b>Overview of 1 CPU Core &amp; RAM:</b> Click <b>Play steps</b> or pick a step to watch instructions and data move through the hardware."}, {"title_vi": "Chu trình Fetch-Decode-Execute", "title_en": "Fetch-Decode-Execute Cycle", "parts": ["cu", "reg", "alu"], "fx": "fde", "caption_vi": "<b>Bước 1 — Chu trình lệnh:</b> Control Unit lấy lệnh, giải mã rồi điều khiển <b>ALU</b> tính trực tiếp trên các <b>Thanh ghi (Registers)</b> cực nhanh (~1 chu kỳ).", "caption_en": "<b>Step 1 — Instruction Cycle:</b> The Control Unit fetches and decodes each instruction, driving the <b>ALU</b> on 1-cycle <b>Registers</b>."}, {"title_vi": "Nút cổ chai RAM & Vai trò Cache", "title_en": "RAM Wall & Cache", "parts": ["cache", "bus", "ram"], "fx": "cache_ram", "caption_vi": "<b>Bước 2 — Chênh lệch tốc độ bộ nhớ:</b> Truy cập <b>RAM</b> tốn 100–200 chu kỳ (CPU phải đứng chờ). <b>L1/L2 Cache</b> giữ bản sao dữ liệu gần ALU để giảm thời gian chờ xuống ~4 chu kỳ.", "caption_en": "<b>Step 2 — The Memory Wall:</b> Fetching from <b>RAM</b> takes 100–200 cycles. <b>L1/L2 Cache</b> keeps hot 64B cache lines right next to the ALU (~4 cycles)."}, {"title_vi": "Process vs Thread", "title_en": "Process vs Thread", "parts": ["threads", "bus", "ram"], "fx": "threads", "caption_vi": "<b>Bước 3 — Process &amp; Thread:</b> Một <b>Process</b> có không gian RAM riêng. Nhiều <b>Thread</b> bên trong cùng chia sẻ <b>Heap</b> (mảng dữ liệu) nhưng giữ <b>Stack &amp; PC</b> riêng để chạy song song trên nhiều nhân.", "caption_en": "<b>Step 3 — Process &amp; Threads:</b> A <b>Process</b> owns isolated RAM. Multiple <b>Threads</b> share the <b>Heap</b> while keeping private <b>Stacks &amp; PCs</b> to run concurrently across cores."}];
+
+function DEVICE_FX(t0) {
+  const at = d => `begin="${(t0 + (+d || 0)).toFixed(2)}s"`;
+  const C = { sig: '#2563EB', amber: '#D97706', green: '#15803D', red: '#DC2626', cyan: '#0284C7', violet: '#7C3AED' };
+  const col = c => C[c] || c || C.sig;
+  const pathD = pts => 'M' + pts.map(p => p[0] + ' ' + p[1]).join('L');
+  const range = n => Array.from({length: n}, (_, i) => i);
+  const loop = 'repeatCount="indefinite"';
+  return {
+    dots(pts, o = {}) {
+      const n = o.n || 3, dur = o.dur || 1.6, r = o.r || 6, c = col(o.c), dl = o.delay || 0;
+      return range(n).map(i => `<circle r="${r}" class="dfx-dot" style="fill:${c}" opacity="0">` +
+        `<set attributeName="opacity" to="1" ${at(dl + i * dur / n)}/>` +
+        `<animateMotion path="${pathD(pts)}" dur="${dur}s" ${loop} ${at(dl + i * dur / n)}/></circle>`).join('');
+    },
+    bits(pts, text, o = {}) {
+      const n = o.n || 2, dur = o.dur || 2.0, dl = o.delay || 0;
+      return range(n).map(i => `<text class="dfx-bits" text-anchor="middle" dy="4" opacity="0">${text}` +
+        `<set attributeName="opacity" to="1" ${at(dl + i * dur / n)}/>` +
+        `<animateMotion path="${pathD(pts)}" dur="${dur}s" ${loop} ${at(dl + i * dur / n)}/></text>`).join('');
+    },
+    glow(x, y, w, h, o = {}) {
+      return `<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="${o.rx ?? 8}" class="dfx-glow" style="fill:${col(o.c)}" opacity="0">` +
+        `<animate attributeName="opacity" values="${o.lo ?? 0.08};${o.hi ?? 0.36};${o.lo ?? 0.08}" dur="${o.dur || 1.2}s" ${loop} ${at(o.delay)}/></rect>`;
+    },
+    ring(cx, cy, r, o = {}) {
+      return `<circle cx="${cx}" cy="${cy}" r="${r}" class="dfx-ring" style="stroke:${col(o.c)}" opacity="0">` +
+        `<animate attributeName="r" values="${r};${r + (o.grow || 18)}" dur="${o.dur || 1.2}s" ${loop} ${at(o.delay)}/>` +
+        `<animate attributeName="opacity" values="0.9;0" dur="${o.dur || 1.2}s" ${loop} ${at(o.delay)}/></circle>`;
+    },
+    tag(x, y, text, o = {}) {
+      const w = Math.max(90, text.length * 7.6 + 24), x0 = x - w / 2;
+      return `<g class="dfx-tag" opacity="0"><set attributeName="opacity" to="1" ${at(o.delay ?? 0.15)}/>` +
+        `<rect x="${x0}" y="${y - 15}" width="${w}" height="30" rx="15"/><text x="${x}" y="${y + 4.5}" text-anchor="middle">${text}</text></g>`;
+    }
+  };
+}
+
+const FX_BUILDERS = {
+      overview: () => '',
+      fde: (F, lang) =>
+        F.glow(256, 62, 218, 122, {c: 'amber'}) +
+        F.glow(256, 202, 218, 132, {c: 'sig'}) +
+        F.dots([[365, 184], [365, 240]], {c: 'amber', n: 3, dur: 1.1}) +
+        F.dots([[530, 184], [474, 240], [420, 265]], {c: 'sig', n: 3, dur: 1.2}) +
+        F.tag(365, 36, lang === 'en' ? '1-cycle Register → ALU compute' : 'Tính toán trực tiếp trên Thanh ghi (~1 chu kỳ)'),
+      cache_ram: (F, lang) =>
+        F.glow(492, 202, 220, 132, {c: 'green'}) +
+        F.dots([[846, 270], [712, 270]], {c: 'green', n: 4, dur: 1.8}) +
+        F.bits([[846, 290], [712, 290]], '64B', {n: 2, dur: 1.9}) +
+        F.tag(779, 204, lang === 'en' ? 'RAM → L1/L2 Cache Line' : 'Nạp Cache Line 64B từ RAM'),
+      threads: (F, lang) =>
+        F.glow(256, 352, 456, 128, {c: 'sig'}) +
+        F.glow(846, 232, 202, 114, {c: 'green'}) +
+        F.dots([[712, 415], [779, 415], [779, 290], [846, 290]], {c: 'green', n: 4, dur: 1.7}) +
+        F.dots([[846, 315], [779, 315], [779, 435], [712, 435]], {c: 'sig', n: 4, dur: 1.7}) +
+        F.tag(595, 342, lang === 'en' ? 'Shared Heap, Private Stacks' : 'Dùng chung Heap, Stack riêng từng Thread')
+    };
+
+const svg = document.getElementById('scene');
+const fxLayer = document.getElementById('fx-layer');
+const stepBadge = document.getElementById('stepBadge');
+const captionText = document.getElementById('captionText');
+const dotsNav = document.getElementById('dotsNav');
+const btnPlay = document.getElementById('btnPlay');
+const btnPrev = document.getElementById('btnPrev');
+const btnNext = document.getElementById('btnNext');
+const btnReset = document.getElementById('btnReset');
+
+if (LANG === 'en') {
+  btnPlay.textContent = '▶ Play steps';
+  btnPrev.textContent = '← Prev';
+  btnNext.textContent = 'Next →';
+  btnReset.textContent = '↺ Overview';
+}
+
+let current = 0;
+let playing = false;
+let timer = null;
+
+function renderDots() {
+  dotsNav.innerHTML = '';
+  STEPS.forEach((s, i) => {
+    const b = document.createElement('button');
+    b.className = 'step-dot' + (i === current ? ' active-pill' : '');
+    b.textContent = String(i + 1);
+    b.title = LANG === 'en' ? s.title_en : s.title_vi;
+    b.onclick = () => { stopPlay(); showStep(i); };
+    dotsNav.appendChild(b);
+  });
+}
+
+function showStep(idx) {
+  current = idx;
+  const step = STEPS[idx];
+  const isOverview = !step.parts || step.parts.length === 0;
+  svg.classList.toggle('animating', !isOverview);
+  svg.querySelectorAll('[data-part]').forEach(el => {
+    const lit = !isOverview && step.parts.includes(el.dataset.part);
+    el.classList.toggle('lit', lit);
+  });
+  stepBadge.textContent = (LANG === 'en' ? `Step ${idx + 1}/${STEPS.length}` : `Bước ${idx + 1}/${STEPS.length}`);
+  captionText.innerHTML = LANG === 'en' ? step.caption_en : step.caption_vi;
+  const t0 = svg.getCurrentTime ? svg.getCurrentTime() : 0;
+  const F = DEVICE_FX(t0);
+  const builder = FX_BUILDERS[step.fx];
+  fxLayer.innerHTML = builder ? builder(F, LANG) : '';
+  renderDots();
+}
+
+function stopPlay() {
+  playing = false;
+  if (timer) { clearInterval(timer); timer = null; }
+  btnPlay.textContent = LANG === 'en' ? '▶ Play steps' : '▶ Chạy từng bước';
+}
+
+btnPlay.onclick = () => {
+  if (playing) { stopPlay(); return; }
+  playing = true;
+  btnPlay.textContent = LANG === 'en' ? '⏸ Pause' : '⏸ Tạm dừng';
+  showStep((current + 1) % STEPS.length);
+  timer = setInterval(() => {
+    showStep((current + 1) % STEPS.length);
+  }, 4200);
+};
+btnPrev.onclick = () => { stopPlay(); showStep((current - 1 + STEPS.length) % STEPS.length); };
+btnNext.onclick = () => { stopPlay(); showStep((current + 1) % STEPS.length); };
+btnReset.onclick = () => { stopPlay(); showStep(0); };
+
+showStep(0);
+</script>
+</body>
+</html>

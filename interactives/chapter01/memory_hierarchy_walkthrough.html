@@ -1,0 +1,365 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Memory Hierarchy & Cache Locality</title>
+<style>
+  :root {
+    --bg: #F8FAFC;
+    --case: #D6DDE5; --case-edge: #6F7E8F;
+    --board: #11694F; --board-edge: #0A3D2E; --trace: #3FB68A;
+    --chip: #1E252D; --chip-edge: #46525E;
+    --metal: #E1E7ED; --metal-edge: #6B7A8A; --metal-lt: #F3F6F9;
+    --gold: #C99A3C;
+    --panel: #FFFFFF; --panel-edge: #93A1B0;
+    --die: #252A34; --die-block: #333A48; --die-edge: #5A6580; --die-cell: #46506A; --die-text: #E4EAF5;
+    --fan: #E6ECF2; --blade: #778596;
+    --wire: #728192; --text: #131D27; --text-mut: #4B5A6A;
+    --signal: #2563EB; --accent: #11694F; --amber: #D97706; --red: #DC2626;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "DejaVu Sans", sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    display: flex;
+    flex-direction: column;
+    height: 100vh;
+    overflow: hidden;
+  }
+  .stage-wrap {
+    flex: 1;
+    min-height: 0;
+    position: relative;
+    background-color: var(--bg);
+    background-image: radial-gradient(#CBD5E1 1.15px, transparent 1.15px);
+    background-size: 18px 18px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 8px 12px 4px;
+  }
+  svg#scene {
+    width: 100%;
+    height: 100%;
+    max-height: 100%;
+    display: block;
+  }
+  /* Spotlight dimming like inside-the-computer */
+  svg#scene.animating [data-part] {
+    transition: opacity 0.35s ease, filter 0.35s ease;
+    opacity: 0.28;
+  }
+  svg#scene.animating [data-part].lit {
+    opacity: 1;
+    filter: drop-shadow(0 0 8px rgba(37, 99, 235, 0.22));
+  }
+  .dfx-dot { filter: drop-shadow(0 0 3px rgba(0,0,0,0.25)); }
+  .dfx-bits { font-family: "DejaVu Sans Mono", monospace; font-size: 11px; font-weight: 700; fill: #FFFFFF; paint-order: stroke; stroke: #131D27; stroke-width: 3px; stroke-linejoin: round; }
+  .dfx-glow { pointer-events: none; }
+  .dfx-ring { fill: none; stroke-width: 2.5; pointer-events: none; }
+  .dfx-tag rect { fill: #131D27; opacity: 0.92; }
+  .dfx-tag text { fill: #F8FAFC; font-size: 12px; font-weight: 700; font-family: "DejaVu Sans", sans-serif; }
+
+  /* Bottom interactive walkthrough bar */
+  .hud {
+    background: #FFFFFF;
+    border-top: 1px solid #CBD5E1;
+    padding: 10px 16px;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+  }
+  .caption-row {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    min-height: 40px;
+  }
+  .step-badge {
+    flex-shrink: 0;
+    background: #E0F2FE;
+    color: #0369A1;
+    border: 1px solid #7DD3FC;
+    font-size: 12px;
+    font-weight: 700;
+    padding: 3px 10px;
+    border-radius: 999px;
+  }
+  .caption-text {
+    font-size: 13.5px;
+    line-height: 1.42;
+    color: #1E293B;
+  }
+  .caption-text b { color: #0F172A; }
+  .controls {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    flex-wrap: wrap;
+  }
+  .btn-group { display: flex; align-items: center; gap: 6px; }
+  button {
+    appearance: none;
+    border: 1px solid #94A3B8;
+    background: #F8FAFC;
+    color: #0F172A;
+    font-size: 12.5px;
+    font-weight: 600;
+    padding: 5px 12px;
+    border-radius: 8px;
+    cursor: pointer;
+    transition: all 0.15s ease;
+  }
+  button:hover { background: #E2E8F0; border-color: #64748B; }
+  button.primary { background: #11694F; color: #FFFFFF; border-color: #0A3D2E; }
+  button.primary:hover { background: #0E5A43; }
+  button.active-pill { background: #DBEAFE; color: #1D4ED8; border-color: #2563EB; }
+  .dots-nav { display: flex; gap: 6px; align-items: center; }
+  .step-dot {
+    width: 26px; height: 26px; border-radius: 999px;
+    padding: 0; display: inline-flex; align-items: center; justify-content: center;
+    font-size: 12px;
+  }
+</style>
+</head>
+<body>
+  <div class="stage-wrap">
+    <svg id="scene" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1100 520">
+  <defs>
+    <linearGradient id="gBoard" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#147A5C"/><stop offset="100%" stop-color="#0E5A43"/></linearGradient>
+    <style>
+      .t { font-family: "DejaVu Sans", Arial, sans-serif; font-size: 13px; font-weight: 700; fill: #131D27; }
+      .t-sm { font-family: "DejaVu Sans", Arial, sans-serif; font-size: 11px; font-weight: 600; fill: #4B5A6A; }
+      .t-w { font-family: "DejaVu Sans", Arial, sans-serif; font-size: 13px; font-weight: 700; fill: #F4F7F5; }
+      .t-code { font-family: "DejaVu Sans Mono", monospace; font-size: 11px; font-weight: 700; fill: #131D27; }
+    </style>
+  </defs>
+
+  <!-- CPU Core (Left) -->
+  <g data-part="alu">
+    <rect x="44" y="130" width="164" height="260" rx="14" fill="#252A34" stroke="#5A6580" stroke-width="2"/>
+    <text x="126" y="160" text-anchor="middle" class="t-w">CPU Core</text>
+    <rect x="64" y="182" width="124" height="84" rx="8" fill="#333A48" stroke="#5A6580"/>
+    <text x="126" y="218" text-anchor="middle" class="t-w">ALU</text>
+    <text x="126" y="238" text-anchor="middle" class="t-sm" fill="#CBD5E1">Tính toán</text>
+    <rect x="64" y="284" width="124" height="84" rx="8" fill="#FEF3C7" stroke="#D97706" stroke-width="1.6"/>
+    <text x="126" y="318" text-anchor="middle" class="t">Registers</text>
+    <text x="126" y="338" text-anchor="middle" class="t-code">~1 cycle</text>
+    <text x="126" y="354" text-anchor="middle" class="t-sm">&lt; 1 KB</text>
+  </g>
+
+  <!-- Bus Connectors -->
+  <line x1="208" y1="260" x2="278" y2="260" stroke="#728192" stroke-width="3"/>
+  <line x1="438" y1="260" x2="508" y2="260" stroke="#728192" stroke-width="3"/>
+  <line x1="668" y1="260" x2="738" y2="260" stroke="#3FB68A" stroke-width="3" stroke-dasharray="6 4"/>
+
+  <!-- L1 / L2 Cache -->
+  <g data-part="l12">
+    <rect x="278" y="102" width="160" height="316" rx="14" fill="#FFFFFF" stroke="#6B7A8A" stroke-width="1.8"/>
+    <rect x="294" y="120" width="128" height="126" rx="8" fill="#DCFCE7" stroke="#11694F" stroke-width="1.5"/>
+    <text x="358" y="156" text-anchor="middle" class="t">L1 Cache</text>
+    <text x="358" y="178" text-anchor="middle" class="t-code">~4 cycles</text>
+    <text x="358" y="198" text-anchor="middle" class="t-sm">32–64 KB / core</text>
+    <text x="358" y="220" text-anchor="middle" class="t-sm">Cache Line = 64B</text>
+
+    <rect x="294" y="268" width="128" height="130" rx="8" fill="#E0F2FE" stroke="#0284C7" stroke-width="1.5"/>
+    <text x="358" y="304" text-anchor="middle" class="t">L2 Cache</text>
+    <text x="358" y="326" text-anchor="middle" class="t-code">~12 cycles</text>
+    <text x="358" y="346" text-anchor="middle" class="t-sm">256 KB – 2 MB</text>
+    <text x="358" y="368" text-anchor="middle" class="t-sm">Riêng từng nhân</text>
+  </g>
+
+  <!-- L3 Shared Cache -->
+  <g data-part="l3">
+    <rect x="508" y="84" width="160" height="352" rx="14" fill="#D6DDE5" stroke="#6F7E8F" stroke-width="1.8"/>
+    <rect x="524" y="102" width="128" height="316" rx="9" fill="#FFFFFF" stroke="#93A1B0" stroke-width="1.4"/>
+    <text x="588" y="156" text-anchor="middle" class="t">L3 Cache</text>
+    <text x="588" y="180" text-anchor="middle" class="t-code">~40 cycles</text>
+    <text x="588" y="204" text-anchor="middle" class="t-sm">16 – 128 MB</text>
+    <text x="588" y="226" text-anchor="middle" class="t-sm">Dùng chung các nhân</text>
+    <rect x="542" y="254" width="92" height="132" rx="6" fill="#F0F4F8" stroke="#93A1B0"/>
+    <line x1="542" y1="286" x2="634" y2="286" stroke="#CBD5E1"/>
+    <line x1="542" y1="318" x2="634" y2="318" stroke="#CBD5E1"/>
+    <line x1="542" y1="350" x2="634" y2="350" stroke="#CBD5E1"/>
+    <text x="588" y="274" text-anchor="middle" class="t-code">Line 0</text>
+    <text x="588" y="306" text-anchor="middle" class="t-code">Line 1</text>
+    <text x="588" y="338" text-anchor="middle" class="t-code">Line 2</text>
+    <text x="588" y="370" text-anchor="middle" class="t-code">Line 3</text>
+  </g>
+
+  <!-- Main RAM (DDR5) -->
+  <g data-part="ram">
+    <rect x="738" y="56" width="316" height="408" rx="16" fill="url(#gBoard)" stroke="#0A3D2E" stroke-width="2"/>
+    <text x="896" y="88" text-anchor="middle" class="t-w">Main RAM (DDR5 / HBM)</text>
+    <text x="896" y="108" text-anchor="middle" class="t-sm" fill="#E4EAF5">~150–250 cycles • 16 GB – 1 TB</text>
+    <!-- 4 vertical sticks -->
+    <rect x="768" y="126" width="16" height="160" rx="2" fill="#1E252D" stroke="#46525E"/>
+    <rect x="794" y="126" width="16" height="160" rx="2" fill="#1E252D" stroke="#46525E"/>
+    <rect x="820" y="126" width="16" height="160" rx="2" fill="#1E252D" stroke="#46525E"/>
+    <rect x="846" y="126" width="16" height="160" rx="2" fill="#1E252D" stroke="#46525E"/>
+
+    <rect x="880" y="126" width="154" height="160" rx="8" fill="#FFFFFF" stroke="#93A1B0" stroke-width="1.4"/>
+    <text x="957" y="156" text-anchor="middle" class="t">Truy cập tuần tự</text>
+    <text x="957" y="178" text-anchor="middle" class="t-code">a[i], a[i+1]...</text>
+    <rect x="894" y="196" width="126" height="32" rx="5" fill="#DCFCE7" stroke="#11694F"/>
+    <text x="957" y="216" text-anchor="middle" class="t-sm">Spatial Locality ✓</text>
+    <rect x="894" y="238" width="126" height="32" rx="5" fill="#FEE2E2" stroke="#DC2626"/>
+    <text x="957" y="258" text-anchor="middle" class="t-sm">Nhảy cóc → Miss ✗</text>
+
+    <rect x="768" y="308" width="266" height="130" rx="8" fill="#1E252D" stroke="#46525E"/>
+    <text x="901" y="340" text-anchor="middle" class="t-w">Quy tắc 64-Byte Cache Line</text>
+    <text x="901" y="366" text-anchor="middle" class="t-sm" fill="#CBD5E1">Dù chỉ đọc 1 biến float (4B),</text>
+    <text x="901" y="388" text-anchor="middle" class="t-sm" fill="#CBD5E1">RAM luôn kéo cả khối 64B (16 float)</text>
+    <text x="901" y="410" text-anchor="middle" class="t-sm" fill="#3FB68A">→ Duyệt theo hàng nhanh gấp 5–10×</text>
+  </g>
+
+  <g id="fx-layer"></g>
+</svg>
+  </div>
+  <div class="hud">
+    <div class="caption-row">
+      <span class="step-badge" id="stepBadge">Bước 1</span>
+      <div class="caption-text" id="captionText"></div>
+    </div>
+    <div class="controls">
+      <div class="btn-group">
+        <button id="btnPlay" class="primary">▶ Chạy từng bước</button>
+        <button id="btnPrev">← Trước</button>
+        <button id="btnNext">Tiếp →</button>
+        <button id="btnReset">↺ Tổng quan</button>
+      </div>
+      <div class="dots-nav" id="dotsNav"></div>
+    </div>
+  </div>
+
+<script>
+const LANG = new URLSearchParams(location.search).get('lang') === 'en' ? 'en' : 'vi';
+const STEPS = [{"title_vi": "Tổng quan phân cấp bộ nhớ", "title_en": "Memory Hierarchy Overview", "parts": [], "fx": "overview", "caption_vi": "<b>Tháp tốc độ vs dung lượng:</b> Càng gần ALU càng nhanh (1 chu kỳ) nhưng rất nhỏ; càng ra xa (RAM) càng lớn nhưng trễ hàng trăm chu kỳ.", "caption_en": "<b>Speed vs Capacity Pyramid:</b> Closer to the ALU means 1-cycle latency but tiny size; main RAM is huge but hundreds of cycles away."}, {"title_vi": "Cache Hit (L1 — 4 chu kỳ)", "title_en": "L1 Cache Hit (~4 cycles)", "parts": ["alu", "l12"], "fx": "hit", "caption_vi": "<b>Trường hợp lý tưởng — Cache Hit:</b> Dữ liệu đã nằm sẵn trong <b>L1 Cache</b> (nhờ duyệt tuần tự). CPU lấy dữ liệu chỉ mất ~4 chu kỳ và tính liên tục.", "caption_en": "<b>Best Case — L1 Cache Hit:</b> Data is already warm in <b>L1 Cache</b> (sequential access). The ALU gets it in ~4 cycles with zero stalls."}, {"title_vi": "Cache Miss (Phải đi tới RAM — 200 chu kỳ)", "title_en": "Cache Miss (RAM Stall ~200 cycles)", "parts": ["alu", "l12", "l3", "ram"], "fx": "miss", "caption_vi": "<b>Trường hợp chậm — Cache Miss:</b> Dữ liệu không có trong L1/L2/L3. CPU phải <b>đứng chờ (stall)</b> ~200 chu kỳ để kéo một <b>Cache Line 64B</b> từ RAM về.", "caption_en": "<b>Slow Case — Cache Miss:</b> Missing L1/L2/L3 forces the CPU to <b>stall ~200 cycles</b> while fetching a <b>64B Cache Line</b> from main RAM."}];
+
+function DEVICE_FX(t0) {
+  const at = d => `begin="${(t0 + (+d || 0)).toFixed(2)}s"`;
+  const C = { sig: '#2563EB', amber: '#D97706', green: '#15803D', red: '#DC2626', cyan: '#0284C7', violet: '#7C3AED' };
+  const col = c => C[c] || c || C.sig;
+  const pathD = pts => 'M' + pts.map(p => p[0] + ' ' + p[1]).join('L');
+  const range = n => Array.from({length: n}, (_, i) => i);
+  const loop = 'repeatCount="indefinite"';
+  return {
+    dots(pts, o = {}) {
+      const n = o.n || 3, dur = o.dur || 1.6, r = o.r || 6, c = col(o.c), dl = o.delay || 0;
+      return range(n).map(i => `<circle r="${r}" class="dfx-dot" style="fill:${c}" opacity="0">` +
+        `<set attributeName="opacity" to="1" ${at(dl + i * dur / n)}/>` +
+        `<animateMotion path="${pathD(pts)}" dur="${dur}s" ${loop} ${at(dl + i * dur / n)}/></circle>`).join('');
+    },
+    bits(pts, text, o = {}) {
+      const n = o.n || 2, dur = o.dur || 2.0, dl = o.delay || 0;
+      return range(n).map(i => `<text class="dfx-bits" text-anchor="middle" dy="4" opacity="0">${text}` +
+        `<set attributeName="opacity" to="1" ${at(dl + i * dur / n)}/>` +
+        `<animateMotion path="${pathD(pts)}" dur="${dur}s" ${loop} ${at(dl + i * dur / n)}/></text>`).join('');
+    },
+    glow(x, y, w, h, o = {}) {
+      return `<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="${o.rx ?? 8}" class="dfx-glow" style="fill:${col(o.c)}" opacity="0">` +
+        `<animate attributeName="opacity" values="${o.lo ?? 0.08};${o.hi ?? 0.36};${o.lo ?? 0.08}" dur="${o.dur || 1.2}s" ${loop} ${at(o.delay)}/></rect>`;
+    },
+    ring(cx, cy, r, o = {}) {
+      return `<circle cx="${cx}" cy="${cy}" r="${r}" class="dfx-ring" style="stroke:${col(o.c)}" opacity="0">` +
+        `<animate attributeName="r" values="${r};${r + (o.grow || 18)}" dur="${o.dur || 1.2}s" ${loop} ${at(o.delay)}/>` +
+        `<animate attributeName="opacity" values="0.9;0" dur="${o.dur || 1.2}s" ${loop} ${at(o.delay)}/></circle>`;
+    },
+    tag(x, y, text, o = {}) {
+      const w = Math.max(90, text.length * 7.6 + 24), x0 = x - w / 2;
+      return `<g class="dfx-tag" opacity="0"><set attributeName="opacity" to="1" ${at(o.delay ?? 0.15)}/>` +
+        `<rect x="${x0}" y="${y - 15}" width="${w}" height="30" rx="15"/><text x="${x}" y="${y + 4.5}" text-anchor="middle">${text}</text></g>`;
+    }
+  };
+}
+
+const FX_BUILDERS = {
+      overview: () => '',
+      hit: (F, lang) =>
+        F.glow(294, 120, 128, 126, {c: 'green'}) +
+        F.dots([[294, 210], [188, 210]], {c: 'green', n: 4, dur: 0.7}) +
+        F.tag(242, 82, lang === 'en' ? 'L1 Cache Hit (~4 cycles)!' : 'L1 Cache Hit (~4 chu kỳ)!'),
+      miss: (F, lang) =>
+        F.glow(738, 56, 316, 408, {c: 'red'}) +
+        F.dots([[768, 260], [508, 260], [278, 260], [188, 260]], {c: 'red', n: 4, dur: 2.6}) +
+        F.bits([[768, 286], [208, 286]], '64B', {n: 2, dur: 2.6}) +
+        F.tag(550, 48, lang === 'en' ? 'Cache Miss → CPU stalls ~200 cycles!' : 'Cache Miss → CPU đứng chờ ~200 chu kỳ!')
+    };
+
+const svg = document.getElementById('scene');
+const fxLayer = document.getElementById('fx-layer');
+const stepBadge = document.getElementById('stepBadge');
+const captionText = document.getElementById('captionText');
+const dotsNav = document.getElementById('dotsNav');
+const btnPlay = document.getElementById('btnPlay');
+const btnPrev = document.getElementById('btnPrev');
+const btnNext = document.getElementById('btnNext');
+const btnReset = document.getElementById('btnReset');
+
+if (LANG === 'en') {
+  btnPlay.textContent = '▶ Play steps';
+  btnPrev.textContent = '← Prev';
+  btnNext.textContent = 'Next →';
+  btnReset.textContent = '↺ Overview';
+}
+
+let current = 0;
+let playing = false;
+let timer = null;
+
+function renderDots() {
+  dotsNav.innerHTML = '';
+  STEPS.forEach((s, i) => {
+    const b = document.createElement('button');
+    b.className = 'step-dot' + (i === current ? ' active-pill' : '');
+    b.textContent = String(i + 1);
+    b.title = LANG === 'en' ? s.title_en : s.title_vi;
+    b.onclick = () => { stopPlay(); showStep(i); };
+    dotsNav.appendChild(b);
+  });
+}
+
+function showStep(idx) {
+  current = idx;
+  const step = STEPS[idx];
+  const isOverview = !step.parts || step.parts.length === 0;
+  svg.classList.toggle('animating', !isOverview);
+  svg.querySelectorAll('[data-part]').forEach(el => {
+    const lit = !isOverview && step.parts.includes(el.dataset.part);
+    el.classList.toggle('lit', lit);
+  });
+  stepBadge.textContent = (LANG === 'en' ? `Step ${idx + 1}/${STEPS.length}` : `Bước ${idx + 1}/${STEPS.length}`);
+  captionText.innerHTML = LANG === 'en' ? step.caption_en : step.caption_vi;
+  const t0 = svg.getCurrentTime ? svg.getCurrentTime() : 0;
+  const F = DEVICE_FX(t0);
+  const builder = FX_BUILDERS[step.fx];
+  fxLayer.innerHTML = builder ? builder(F, LANG) : '';
+  renderDots();
+}
+
+function stopPlay() {
+  playing = false;
+  if (timer) { clearInterval(timer); timer = null; }
+  btnPlay.textContent = LANG === 'en' ? '▶ Play steps' : '▶ Chạy từng bước';
+}
+
+btnPlay.onclick = () => {
+  if (playing) { stopPlay(); return; }
+  playing = true;
+  btnPlay.textContent = LANG === 'en' ? '⏸ Pause' : '⏸ Tạm dừng';
+  showStep((current + 1) % STEPS.length);
+  timer = setInterval(() => {
+    showStep((current + 1) % STEPS.length);
+  }, 4200);
+};
+btnPrev.onclick = () => { stopPlay(); showStep((current - 1 + STEPS.length) % STEPS.length); };
+btnNext.onclick = () => { stopPlay(); showStep((current + 1) % STEPS.length); };
+btnReset.onclick = () => { stopPlay(); showStep(0); };
+
+showStep(0);
+</script>
+</body>
+</html>

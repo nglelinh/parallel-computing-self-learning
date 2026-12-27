@@ -45,3 +45,8 @@ Once a system has multiple independent cores (**MIMD**), memory organization def
 1. Can a **single-threaded** program running on 1 CPU core still exploit **SIMD**? Explain why.
 2. Why does `if (a[i] > 0) ... else ...` hurt SIMD throughput, whereas two MIMD cores taking opposite branches do not stall each other?
 3. Why does Shared Memory hit a hardware scaling wall far earlier than Message Passing?
+
+
+### Step-by-Step Interactive Walkthrough
+
+{% include interactive-frame.html path="interactives/chapter01/simd_shared_distributed.html?lang=en" title="Step-by-Step Walkthrough: SIMD vs Shared Memory vs Distributed Memory" height="520px" %}

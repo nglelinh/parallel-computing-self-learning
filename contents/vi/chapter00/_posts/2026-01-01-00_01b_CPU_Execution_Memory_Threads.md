@@ -61,3 +61,8 @@ for (int i = 1; i < N; ++i) a[i] = a[i - 1] + 1;
 
 1. Nếu một vòng lặp thực hiện 1 phép cộng `float` (1 chu kỳ) nhưng phải đọc 2 số từ RAM chính (~250 chu kỳ), nhân CPU đang bận tính toán hay đang ngồi chờ dữ liệu là chính?
 2. Hai thread trong cùng một process có thể dùng chung con trỏ `float* data` được không? Còn hai process chạy trên hai máy khác nhau trong cụm MPI thì sao?
+
+
+### Minh họa tương tác từng bước
+
+{% include interactive-frame.html path="interactives/chapter00/cpu_execution_threads.html" title="Minh họa từng bước: Bên trong 1 nhân CPU, Cache và Thread" height="520px" %}

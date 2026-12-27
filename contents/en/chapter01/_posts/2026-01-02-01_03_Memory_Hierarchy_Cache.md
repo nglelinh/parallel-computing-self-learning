@@ -46,3 +46,8 @@ Striding through a 4B `int` array with `stride = 16` (64B) lands on a new cache 
 2. **SoA**, because all `x[i]` values sit contiguously without `y, z` padding between them.
 
 </details>
+
+
+### Step-by-Step Interactive Walkthrough
+
+{% include interactive-frame.html path="interactives/chapter01/memory_hierarchy_walkthrough.html?lang=en" title="Step-by-Step Walkthrough: Memory Hierarchy & Cache Hit vs Miss" height="500px" %}

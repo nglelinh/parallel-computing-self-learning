@@ -1,0 +1,59 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 920 430" width="920" height="430" font-family="'Segoe UI', 'Helvetica Neue', Arial, sans-serif">
+  <defs>
+    <pattern id="dotgrid" width="20" height="20" patternUnits="userSpaceOnUse">
+      <circle cx="2" cy="2" r="1" fill="#e2e8f0"/>
+    </pattern>
+    <pattern id="h-blue" width="8" height="8" patternUnits="userSpaceOnUse" patternTransform="rotate(45)">
+      <line x1="0" y1="0" x2="0" y2="8" stroke="#bfdbfe" stroke-width="2"/>
+    </pattern>
+    <pattern id="h-teal" width="8" height="8" patternUnits="userSpaceOnUse" patternTransform="rotate(45)">
+      <line x1="0" y1="0" x2="0" y2="8" stroke="#99f6e4" stroke-width="2"/>
+    </pattern>
+    <pattern id="h-violet" width="8" height="8" patternUnits="userSpaceOnUse" patternTransform="rotate(45)">
+      <line x1="0" y1="0" x2="0" y2="8" stroke="#ddd6fe" stroke-width="2"/>
+    </pattern>
+    <pattern id="h-rose" width="8" height="8" patternUnits="userSpaceOnUse" patternTransform="rotate(45)">
+      <line x1="0" y1="0" x2="0" y2="8" stroke="#fecdd3" stroke-width="2"/>
+    </pattern>
+    <pattern id="h-amber" width="8" height="8" patternUnits="userSpaceOnUse" patternTransform="rotate(45)">
+      <line x1="0" y1="0" x2="0" y2="8" stroke="#fde68a" stroke-width="2"/>
+    </pattern>
+    <marker id="arr" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="context-stroke"/>
+    </marker>
+  </defs>
+  <rect width="920" height="430" rx="12" fill="#ffffff" stroke="#e2e8f0" stroke-width="1.5"/>
+  <rect width="920" height="430" rx="12" fill="url(#dotgrid)"/>
+  <text x="460.0" y="34" text-anchor="middle" font-size="15" font-weight="700" fill="#1e293b">Tiled Matrix Multiplication (GEMM): Reusing B x B Tiles in Shared Memory</text>
+  <line x1="36" y1="46" x2="884" y2="46" stroke="#e2e8f0" stroke-width="1.2"/>
+  <rect x="56" y="74" width="170" height="170" rx="8" fill="#f8fafc" stroke="#2563eb" stroke-width="2"/>
+  <text x="141" y="64" text-anchor="middle" font-size="12.5" font-weight="700" fill="#2563eb">Matrix A (N x N)</text>
+  <rect x="56" y="132" width="170" height="38" rx="0" fill="#eff6ff" stroke="#2563eb" stroke-width="1.2"/>
+  <rect x="120" y="132" width="38" height="38" rx="4" fill="url(#h-blue)" stroke="#2563eb" stroke-width="2.2"/>
+  <text x="139" y="156" text-anchor="middle" font-size="12" font-weight="700" fill="#1e293b">As</text>
+  <text x="141" y="266" text-anchor="middle" font-size="11" font-weight="600" fill="#2563eb">Slide tile across row -&gt;</text>
+  <text x="250" y="165" text-anchor="middle" font-size="22" font-weight="700" fill="#1e293b">x</text>
+  <rect x="276" y="74" width="170" height="170" rx="8" fill="#f8fafc" stroke="#0d9488" stroke-width="2"/>
+  <text x="361" y="64" text-anchor="middle" font-size="12.5" font-weight="700" fill="#0d9488">Matrix B (N x N)</text>
+  <rect x="342" y="74" width="38" height="170" rx="0" fill="#f0fdfa" stroke="#0d9488" stroke-width="1.2"/>
+  <rect x="342" y="132" width="38" height="38" rx="4" fill="url(#h-teal)" stroke="#0d9488" stroke-width="2.2"/>
+  <text x="361" y="156" text-anchor="middle" font-size="12" font-weight="700" fill="#1e293b">Bs</text>
+  <text x="361" y="266" text-anchor="middle" font-size="11" font-weight="600" fill="#0d9488">Slide tile down col v</text>
+  <text x="472" y="165" text-anchor="middle" font-size="22" font-weight="700" fill="#1e293b">=</text>
+  <rect x="498" y="74" width="170" height="170" rx="8" fill="#f8fafc" stroke="#7c3aed" stroke-width="2"/>
+  <text x="583" y="64" text-anchor="middle" font-size="12.5" font-weight="700" fill="#7c3aed">Matrix C (N x N)</text>
+  <rect x="564" y="132" width="38" height="38" rx="4" fill="url(#h-violet)" stroke="#7c3aed" stroke-width="2.2"/>
+  <text x="583" y="156" text-anchor="middle" font-size="11" font-weight="700" fill="#1e293b">Csub</text>
+  <text x="583" y="266" text-anchor="middle" font-size="11" font-weight="600" fill="#7c3aed">Accumulated in Registers</text>
+  <rect x="694" y="74" width="196" height="198" rx="10" fill="#fffbeb" stroke="#d97706" stroke-width="2"/>
+  <text x="792" y="104" text-anchor="middle" font-size="13" font-weight="700" fill="#d97706">Why Tiling Wins</text>
+  <text x="792" y="134" text-anchor="middle" font-size="12" font-weight="700" fill="#1e293b">Tile size B = 32</text>
+  <text x="792" y="162" text-anchor="middle" font-size="11.5" font-weight="500" fill="#1e293b">Load As, Bs once</text>
+  <text x="792" y="184" text-anchor="middle" font-size="11.5" font-weight="700" fill="#e11d48">__syncthreads()</text>
+  <text x="792" y="208" text-anchor="middle" font-size="11.5" font-weight="600" fill="#16a34a">32 FMA ops per load</text>
+  <text x="792" y="238" text-anchor="middle" font-size="11.5" font-weight="600" fill="#1e293b">Global DRAM reads</text>
+  <text x="792" y="256" text-anchor="middle" font-size="12.5" font-weight="700" fill="#16a34a">cut by B = 32x!</text>
+  <rect x="56" y="300" width="834" height="86" rx="10" fill="#f0fdf4" stroke="#16a34a" stroke-width="1.8"/>
+  <text x="473" y="330" text-anchor="middle" font-size="12.5" font-weight="700" fill="#16a34a">Arithmetic Intensity jumps from 0.25 FLOP/B (Naive) to B/4 = 8 FLOP/B (Tile 32x32, FP32)</text>
+  <text x="473" y="358" text-anchor="middle" font-size="12" font-weight="500" fill="#1e293b">Pushes GEMM from Memory-Bound right up to the Compute Roofline!</text>
+</svg>

@@ -1,0 +1,88 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 920 430" width="920" height="430" font-family="'Segoe UI', 'Helvetica Neue', Arial, sans-serif">
+  <defs>
+    <pattern id="dotgrid" width="20" height="20" patternUnits="userSpaceOnUse">
+      <circle cx="2" cy="2" r="1" fill="#e2e8f0"/>
+    </pattern>
+    <pattern id="h-blue" width="8" height="8" patternUnits="userSpaceOnUse" patternTransform="rotate(45)">
+      <line x1="0" y1="0" x2="0" y2="8" stroke="#bfdbfe" stroke-width="2"/>
+    </pattern>
+    <pattern id="h-teal" width="8" height="8" patternUnits="userSpaceOnUse" patternTransform="rotate(45)">
+      <line x1="0" y1="0" x2="0" y2="8" stroke="#99f6e4" stroke-width="2"/>
+    </pattern>
+    <pattern id="h-violet" width="8" height="8" patternUnits="userSpaceOnUse" patternTransform="rotate(45)">
+      <line x1="0" y1="0" x2="0" y2="8" stroke="#ddd6fe" stroke-width="2"/>
+    </pattern>
+    <pattern id="h-rose" width="8" height="8" patternUnits="userSpaceOnUse" patternTransform="rotate(45)">
+      <line x1="0" y1="0" x2="0" y2="8" stroke="#fecdd3" stroke-width="2"/>
+    </pattern>
+    <pattern id="h-amber" width="8" height="8" patternUnits="userSpaceOnUse" patternTransform="rotate(45)">
+      <line x1="0" y1="0" x2="0" y2="8" stroke="#fde68a" stroke-width="2"/>
+    </pattern>
+    <marker id="arr" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="context-stroke"/>
+    </marker>
+  </defs>
+  <rect width="920" height="430" rx="12" fill="#ffffff" stroke="#e2e8f0" stroke-width="1.5"/>
+  <rect width="920" height="430" rx="12" fill="url(#dotgrid)"/>
+  <text x="460.0" y="34" text-anchor="middle" font-size="15" font-weight="700" fill="#1e293b">CUDA Execution Hierarchy: Grid -&gt; Block -&gt; Warp (32 Threads)</text>
+  <line x1="36" y1="46" x2="884" y2="46" stroke="#e2e8f0" stroke-width="1.2"/>
+  <rect x="40" y="58" width="250" height="320" rx="12" fill="#f8fafc" stroke="#2563eb" stroke-width="2"/>
+  <text x="165" y="84" text-anchor="middle" font-size="14" font-weight="700" fill="#2563eb">Grid (Kernel Launch)</text>
+  <rect x="62" y="106" width="62" height="64" rx="8" fill="#ffffff" stroke="#2563eb" stroke-width="1.6"/>
+  <text x="93" y="142" text-anchor="middle" font-size="11" font-weight="600" fill="#1e293b">B(0,0)</text>
+  <rect x="134" y="106" width="62" height="64" rx="8" fill="#ffffff" stroke="#2563eb" stroke-width="1.6"/>
+  <text x="165" y="142" text-anchor="middle" font-size="11" font-weight="600" fill="#1e293b">B(1,0)</text>
+  <rect x="206" y="106" width="62" height="64" rx="8" fill="#ffffff" stroke="#2563eb" stroke-width="1.6"/>
+  <text x="237" y="142" text-anchor="middle" font-size="11" font-weight="600" fill="#1e293b">B(2,0)</text>
+  <rect x="62" y="184" width="62" height="64" rx="8" fill="#ffffff" stroke="#2563eb" stroke-width="1.6"/>
+  <text x="93" y="220" text-anchor="middle" font-size="11" font-weight="600" fill="#1e293b">B(0,1)</text>
+  <rect x="134" y="184" width="62" height="64" rx="8" fill="url(#h-blue)" stroke="#2563eb" stroke-width="1.6"/>
+  <text x="165" y="220" text-anchor="middle" font-size="11" font-weight="600" fill="#1e293b">B(1,1)</text>
+  <rect x="206" y="184" width="62" height="64" rx="8" fill="#ffffff" stroke="#2563eb" stroke-width="1.6"/>
+  <text x="237" y="220" text-anchor="middle" font-size="11" font-weight="600" fill="#1e293b">B(2,1)</text>
+  <rect x="62" y="262" width="62" height="64" rx="8" fill="#ffffff" stroke="#2563eb" stroke-width="1.6"/>
+  <text x="93" y="298" text-anchor="middle" font-size="11" font-weight="600" fill="#1e293b">B(0,2)</text>
+  <rect x="134" y="262" width="62" height="64" rx="8" fill="#ffffff" stroke="#2563eb" stroke-width="1.6"/>
+  <text x="165" y="298" text-anchor="middle" font-size="11" font-weight="600" fill="#1e293b">B(1,2)</text>
+  <rect x="206" y="262" width="62" height="64" rx="8" fill="#ffffff" stroke="#2563eb" stroke-width="1.6"/>
+  <text x="237" y="298" text-anchor="middle" font-size="11" font-weight="600" fill="#1e293b">B(2,2)</text>
+  <text x="165" y="358" text-anchor="middle" font-size="11" font-weight="500" fill="#64748b">Scheduled across SMs</text>
+  <line x1="295" y1="218" x2="345" y2="218" stroke="#2563eb" stroke-width="2.2" stroke-linecap="round" marker-end="url(#arr)"/>
+  <rect x="352" y="58" width="240" height="320" rx="12" fill="#f8fafc" stroke="#0d9488" stroke-width="2"/>
+  <text x="472" y="84" text-anchor="middle" font-size="14" font-weight="700" fill="#0d9488">Thread Block B(1,1)</text>
+  <text x="472" y="104" text-anchor="middle" font-size="11" font-weight="500" fill="#64748b">Shared Memory + __syncthreads()</text>
+  <rect x="374" y="124" width="196" height="44" rx="8" fill="url(#h-amber)" stroke="#d97706" stroke-width="1.8"/>
+  <text x="472" y="150" text-anchor="middle" font-size="11.5" font-weight="600" fill="#1e293b">Warp 0 (threads 0..31)</text>
+  <rect x="374" y="180" width="196" height="44" rx="8" fill="#ffffff" stroke="#0d9488" stroke-width="1.8"/>
+  <text x="472" y="206" text-anchor="middle" font-size="11.5" font-weight="600" fill="#1e293b">Warp 1 (threads 32..63)</text>
+  <rect x="374" y="236" width="196" height="44" rx="8" fill="#ffffff" stroke="#0d9488" stroke-width="1.8"/>
+  <text x="472" y="262" text-anchor="middle" font-size="11.5" font-weight="600" fill="#1e293b">Warp 2 (threads 64..95)</text>
+  <rect x="374" y="292" width="196" height="44" rx="8" fill="#ffffff" stroke="#0d9488" stroke-width="1.8"/>
+  <text x="472" y="318" text-anchor="middle" font-size="11.5" font-weight="600" fill="#1e293b">Warp 3 (threads 96..127)</text>
+  <text x="472" y="358" text-anchor="middle" font-size="11" font-weight="500" fill="#64748b">Co-resident on 1 SM</text>
+  <line x1="597" y1="146" x2="645" y2="146" stroke="#d97706" stroke-width="2.2" stroke-linecap="round" marker-end="url(#arr)"/>
+  <rect x="652" y="58" width="232" height="320" rx="12" fill="#fffbeb" stroke="#d97706" stroke-width="2"/>
+  <text x="768" y="84" text-anchor="middle" font-size="14" font-weight="700" fill="#d97706">Warp 0 (SIMT Lockstep)</text>
+  <text x="768" y="104" text-anchor="middle" font-size="11" font-weight="500" fill="#64748b">1 PC, 32 Lanes in Parallel</text>
+  <rect x="672" y="128" width="42" height="40" rx="6" fill="#ffffff" stroke="#16a34a" stroke-width="1.6"/>
+  <text x="693" y="152" text-anchor="middle" font-size="11" font-weight="700" fill="#16a34a">T0</text>
+  <rect x="720" y="128" width="42" height="40" rx="6" fill="#ffffff" stroke="#16a34a" stroke-width="1.6"/>
+  <text x="741" y="152" text-anchor="middle" font-size="11" font-weight="700" fill="#16a34a">T1</text>
+  <rect x="768" y="128" width="42" height="40" rx="6" fill="#ffffff" stroke="#16a34a" stroke-width="1.6"/>
+  <text x="789" y="152" text-anchor="middle" font-size="11" font-weight="700" fill="#16a34a">T2</text>
+  <rect x="816" y="128" width="42" height="40" rx="6" fill="#ffffff" stroke="#16a34a" stroke-width="1.6"/>
+  <text x="837" y="152" text-anchor="middle" font-size="11" font-weight="700" fill="#16a34a">T3</text>
+  <rect x="672" y="182" width="42" height="40" rx="6" fill="#ffffff" stroke="#e11d48" stroke-width="1.6"/>
+  <text x="693" y="206" text-anchor="middle" font-size="11" font-weight="700" fill="#e11d48">T4</text>
+  <rect x="720" y="182" width="42" height="40" rx="6" fill="#ffffff" stroke="#e11d48" stroke-width="1.6"/>
+  <text x="741" y="206" text-anchor="middle" font-size="11" font-weight="700" fill="#e11d48">T5</text>
+  <rect x="768" y="182" width="42" height="40" rx="6" fill="#ffffff" stroke="#e11d48" stroke-width="1.6"/>
+  <text x="789" y="206" text-anchor="middle" font-size="11" font-weight="700" fill="#e11d48">T6</text>
+  <rect x="816" y="182" width="42" height="40" rx="6" fill="#ffffff" stroke="#e11d48" stroke-width="1.6"/>
+  <text x="837" y="206" text-anchor="middle" font-size="11" font-weight="700" fill="#e11d48">T7</text>
+  <text x="768" y="250" text-anchor="middle" font-size="11" font-weight="500" fill="#64748b">... up to T31</text>
+  <rect x="672" y="272" width="192" height="86" rx="8" fill="#fef2f2" stroke="#e11d48" stroke-width="1.5"/>
+  <text x="768" y="296" text-anchor="middle" font-size="12" font-weight="700" fill="#e11d48">Branch Divergence:</text>
+  <text x="768" y="316" text-anchor="middle" font-size="11" font-weight="500" fill="#1e293b">Pass 1: T0..T3 active</text>
+  <text x="768" y="336" text-anchor="middle" font-size="11" font-weight="500" fill="#1e293b">Pass 2: T4..T7 active (2x time)</text>
+</svg>

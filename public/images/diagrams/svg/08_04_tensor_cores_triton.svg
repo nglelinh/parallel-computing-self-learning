@@ -1,0 +1,57 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 920 430" width="920" height="430" font-family="'Segoe UI', 'Helvetica Neue', Arial, sans-serif">
+  <defs>
+    <pattern id="dotgrid" width="20" height="20" patternUnits="userSpaceOnUse">
+      <circle cx="2" cy="2" r="1" fill="#e2e8f0"/>
+    </pattern>
+    <pattern id="h-blue" width="8" height="8" patternUnits="userSpaceOnUse" patternTransform="rotate(45)">
+      <line x1="0" y1="0" x2="0" y2="8" stroke="#bfdbfe" stroke-width="2"/>
+    </pattern>
+    <pattern id="h-teal" width="8" height="8" patternUnits="userSpaceOnUse" patternTransform="rotate(45)">
+      <line x1="0" y1="0" x2="0" y2="8" stroke="#99f6e4" stroke-width="2"/>
+    </pattern>
+    <pattern id="h-violet" width="8" height="8" patternUnits="userSpaceOnUse" patternTransform="rotate(45)">
+      <line x1="0" y1="0" x2="0" y2="8" stroke="#ddd6fe" stroke-width="2"/>
+    </pattern>
+    <pattern id="h-rose" width="8" height="8" patternUnits="userSpaceOnUse" patternTransform="rotate(45)">
+      <line x1="0" y1="0" x2="0" y2="8" stroke="#fecdd3" stroke-width="2"/>
+    </pattern>
+    <pattern id="h-amber" width="8" height="8" patternUnits="userSpaceOnUse" patternTransform="rotate(45)">
+      <line x1="0" y1="0" x2="0" y2="8" stroke="#fde68a" stroke-width="2"/>
+    </pattern>
+    <marker id="arr" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="context-stroke"/>
+    </marker>
+  </defs>
+  <rect width="920" height="430" rx="12" fill="#ffffff" stroke="#e2e8f0" stroke-width="1.5"/>
+  <rect width="920" height="430" rx="12" fill="url(#dotgrid)"/>
+  <text x="460.0" y="34" text-anchor="middle" font-size="15" font-weight="700" fill="#1e293b">Modern AI Kernels: Hardware Tensor Cores + Block-Level Triton Programming</text>
+  <line x1="36" y1="46" x2="884" y2="46" stroke="#e2e8f0" stroke-width="1.2"/>
+  <rect x="36" y="58" width="412" height="328" rx="12" fill="#f8fafc" stroke="#7c3aed" stroke-width="2"/>
+  <text x="242" y="84" text-anchor="middle" font-size="13" font-weight="700" fill="#7c3aed">Tensor Core MMA: D = A * B + C (1 Instruction)</text>
+  <rect x="64" y="118" width="86" height="86" rx="8" fill="url(#h-blue)" stroke="#2563eb" stroke-width="1.8"/>
+  <text x="107" y="156" text-anchor="middle" font-size="11.5" font-weight="700" fill="#1e293b">A (16x16)</text>
+  <text x="107" y="176" text-anchor="middle" font-size="10.5" font-weight="500" fill="#2563eb">FP16/BF16</text>
+  <text x="166" y="166" text-anchor="middle" font-size="16" font-weight="700" fill="#1e293b">x</text>
+  <rect x="182" y="118" width="86" height="86" rx="8" fill="url(#h-teal)" stroke="#0d9488" stroke-width="1.8"/>
+  <text x="225" y="156" text-anchor="middle" font-size="11.5" font-weight="700" fill="#1e293b">B (16x16)</text>
+  <text x="225" y="176" text-anchor="middle" font-size="10.5" font-weight="500" fill="#0d9488">FP16/BF16</text>
+  <text x="284" y="166" text-anchor="middle" font-size="16" font-weight="700" fill="#1e293b">+</text>
+  <rect x="300" y="118" width="120" height="86" rx="8" fill="url(#h-violet)" stroke="#7c3aed" stroke-width="1.8"/>
+  <text x="360" y="156" text-anchor="middle" font-size="11.5" font-weight="700" fill="#1e293b">C -&gt; D (16x16)</text>
+  <text x="360" y="176" text-anchor="middle" font-size="10.5" font-weight="600" fill="#7c3aed">FP32 Accum</text>
+  <text x="242" y="248" text-anchor="middle" font-size="12" font-weight="600" fill="#1e293b">Warp-cooperative matrix multiply-accumulate</text>
+  <text x="242" y="276" text-anchor="middle" font-size="12" font-weight="700" fill="#7c3aed">8x–16x higher TFLOPS than scalar CUDA cores</text>
+  <text x="242" y="306" text-anchor="middle" font-size="11.5" font-weight="500" fill="#64748b">Mixed Precision: FP16/BF16/FP8 inputs, FP32 sum</text>
+  <rect x="472" y="58" width="412" height="328" rx="12" fill="#f0fdf4" stroke="#0d9488" stroke-width="2"/>
+  <text x="678" y="84" text-anchor="middle" font-size="13" font-weight="700" fill="#0d9488">Triton: Program at Block/Tile Level in Python</text>
+  <rect x="500" y="116" width="356" height="56" rx="8" fill="#ffffff" stroke="#2563eb" stroke-width="1.8"/>
+  <text x="678" y="140" text-anchor="middle" font-size="12.5" font-weight="700" fill="#2563eb">1. tl.load(ptr, mask)</text>
+  <text x="678" y="160" text-anchor="middle" font-size="11" font-weight="500" fill="#1e293b">Auto-coalesced tile load into SRAM</text>
+  <rect x="500" y="188" width="356" height="56" rx="8" fill="#ffffff" stroke="#7c3aed" stroke-width="1.8"/>
+  <text x="678" y="212" text-anchor="middle" font-size="12.5" font-weight="700" fill="#7c3aed">2. tl.dot(a, b)</text>
+  <text x="678" y="232" text-anchor="middle" font-size="11" font-weight="500" fill="#1e293b">Compiler lowers directly to Tensor Cores</text>
+  <rect x="500" y="260" width="356" height="56" rx="8" fill="#ffffff" stroke="#16a34a" stroke-width="1.8"/>
+  <text x="678" y="284" text-anchor="middle" font-size="12.5" font-weight="700" fill="#16a34a">3. tl.store(out, acc)</text>
+  <text x="678" y="304" text-anchor="middle" font-size="11" font-weight="500" fill="#1e293b">Fused activation + coalesced writeback</text>
+  <text x="678" y="352" text-anchor="middle" font-size="11.5" font-weight="700" fill="#0d9488">No manual shared-memory bank padding or warp shuffles!</text>
+</svg>

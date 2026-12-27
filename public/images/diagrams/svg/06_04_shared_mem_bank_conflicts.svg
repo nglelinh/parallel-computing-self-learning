@@ -1,0 +1,85 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 920 430" width="920" height="430" font-family="'Segoe UI', 'Helvetica Neue', Arial, sans-serif">
+  <defs>
+    <pattern id="dotgrid" width="20" height="20" patternUnits="userSpaceOnUse">
+      <circle cx="2" cy="2" r="1" fill="#e2e8f0"/>
+    </pattern>
+    <pattern id="h-blue" width="8" height="8" patternUnits="userSpaceOnUse" patternTransform="rotate(45)">
+      <line x1="0" y1="0" x2="0" y2="8" stroke="#bfdbfe" stroke-width="2"/>
+    </pattern>
+    <pattern id="h-teal" width="8" height="8" patternUnits="userSpaceOnUse" patternTransform="rotate(45)">
+      <line x1="0" y1="0" x2="0" y2="8" stroke="#99f6e4" stroke-width="2"/>
+    </pattern>
+    <pattern id="h-violet" width="8" height="8" patternUnits="userSpaceOnUse" patternTransform="rotate(45)">
+      <line x1="0" y1="0" x2="0" y2="8" stroke="#ddd6fe" stroke-width="2"/>
+    </pattern>
+    <pattern id="h-rose" width="8" height="8" patternUnits="userSpaceOnUse" patternTransform="rotate(45)">
+      <line x1="0" y1="0" x2="0" y2="8" stroke="#fecdd3" stroke-width="2"/>
+    </pattern>
+    <pattern id="h-amber" width="8" height="8" patternUnits="userSpaceOnUse" patternTransform="rotate(45)">
+      <line x1="0" y1="0" x2="0" y2="8" stroke="#fde68a" stroke-width="2"/>
+    </pattern>
+    <marker id="arr" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="context-stroke"/>
+    </marker>
+  </defs>
+  <rect width="920" height="430" rx="12" fill="#ffffff" stroke="#e2e8f0" stroke-width="1.5"/>
+  <rect width="920" height="430" rx="12" fill="url(#dotgrid)"/>
+  <text x="460.0" y="34" text-anchor="middle" font-size="15" font-weight="700" fill="#1e293b">Shared Memory Banks (32 Banks, 4 Bytes/Bank): Conflict-Free vs 2-Way Conflict</text>
+  <line x1="36" y1="46" x2="884" y2="46" stroke="#e2e8f0" stroke-width="1.2"/>
+  <rect x="36" y="58" width="412" height="330" rx="12" fill="#f0fdf4" stroke="#16a34a" stroke-width="2"/>
+  <text x="242" y="84" text-anchor="middle" font-size="13.5" font-weight="700" fill="#16a34a">Stride = 1 (or Pad +1): 0 Bank Conflicts</text>
+  <rect x="64" y="112" width="72" height="34" rx="6" fill="#ffffff" stroke="#16a34a" stroke-width="1.6"/>
+  <text x="100" y="134" text-anchor="middle" font-size="12" font-weight="700" fill="#16a34a">T0</text>
+  <line x1="100" y1="146" x2="100" y2="206" stroke="#16a34a" stroke-width="2" stroke-linecap="round" marker-end="url(#arr)"/>
+  <rect x="64" y="212" width="72" height="62" rx="8" fill="url(#h-teal)" stroke="#16a34a" stroke-width="1.8"/>
+  <text x="100" y="240" text-anchor="middle" font-size="12" font-weight="700" fill="#1e293b">Bank 0</text>
+  <text x="100" y="258" text-anchor="middle" font-size="11" font-weight="500" fill="#64748b">s[0]</text>
+  <rect x="156" y="112" width="72" height="34" rx="6" fill="#ffffff" stroke="#16a34a" stroke-width="1.6"/>
+  <text x="192" y="134" text-anchor="middle" font-size="12" font-weight="700" fill="#16a34a">T1</text>
+  <line x1="192" y1="146" x2="192" y2="206" stroke="#16a34a" stroke-width="2" stroke-linecap="round" marker-end="url(#arr)"/>
+  <rect x="156" y="212" width="72" height="62" rx="8" fill="url(#h-teal)" stroke="#16a34a" stroke-width="1.8"/>
+  <text x="192" y="240" text-anchor="middle" font-size="12" font-weight="700" fill="#1e293b">Bank 1</text>
+  <text x="192" y="258" text-anchor="middle" font-size="11" font-weight="500" fill="#64748b">s[1]</text>
+  <rect x="248" y="112" width="72" height="34" rx="6" fill="#ffffff" stroke="#16a34a" stroke-width="1.6"/>
+  <text x="284" y="134" text-anchor="middle" font-size="12" font-weight="700" fill="#16a34a">T2</text>
+  <line x1="284" y1="146" x2="284" y2="206" stroke="#16a34a" stroke-width="2" stroke-linecap="round" marker-end="url(#arr)"/>
+  <rect x="248" y="212" width="72" height="62" rx="8" fill="url(#h-teal)" stroke="#16a34a" stroke-width="1.8"/>
+  <text x="284" y="240" text-anchor="middle" font-size="12" font-weight="700" fill="#1e293b">Bank 2</text>
+  <text x="284" y="258" text-anchor="middle" font-size="11" font-weight="500" fill="#64748b">s[2]</text>
+  <rect x="340" y="112" width="72" height="34" rx="6" fill="#ffffff" stroke="#16a34a" stroke-width="1.6"/>
+  <text x="376" y="134" text-anchor="middle" font-size="12" font-weight="700" fill="#16a34a">T3</text>
+  <line x1="376" y1="146" x2="376" y2="206" stroke="#16a34a" stroke-width="2" stroke-linecap="round" marker-end="url(#arr)"/>
+  <rect x="340" y="212" width="72" height="62" rx="8" fill="url(#h-teal)" stroke="#16a34a" stroke-width="1.8"/>
+  <text x="376" y="240" text-anchor="middle" font-size="12" font-weight="700" fill="#1e293b">Bank 3</text>
+  <text x="376" y="258" text-anchor="middle" font-size="11" font-weight="500" fill="#64748b">s[3]</text>
+  <text x="242" y="316" text-anchor="middle" font-size="12" font-weight="600" fill="#16a34a">All 32 threads served in 1 clock cycle</text>
+  <text x="242" y="342" text-anchor="middle" font-size="12" font-weight="700" fill="#1e293b">Tip: __shared__ float tile[32][33];</text>
+  <rect x="472" y="58" width="412" height="330" rx="12" fill="#fef2f2" stroke="#e11d48" stroke-width="2"/>
+  <text x="678" y="84" text-anchor="middle" font-size="13.5" font-weight="700" fill="#e11d48">Stride = 2 (or 32): Bank Conflict Serializes Warp</text>
+  <rect x="500" y="112" width="72" height="34" rx="6" fill="#ffffff" stroke="#e11d48" stroke-width="1.6"/>
+  <text x="536" y="134" text-anchor="middle" font-size="12" font-weight="700" fill="#e11d48">T0</text>
+  <rect x="592" y="112" width="72" height="34" rx="6" fill="#ffffff" stroke="#e11d48" stroke-width="1.6"/>
+  <text x="628" y="134" text-anchor="middle" font-size="12" font-weight="700" fill="#e11d48">T1</text>
+  <rect x="684" y="112" width="72" height="34" rx="6" fill="#ffffff" stroke="#e11d48" stroke-width="1.6"/>
+  <text x="720" y="134" text-anchor="middle" font-size="12" font-weight="700" fill="#e11d48">T2</text>
+  <rect x="776" y="112" width="72" height="34" rx="6" fill="#ffffff" stroke="#e11d48" stroke-width="1.6"/>
+  <text x="812" y="134" text-anchor="middle" font-size="12" font-weight="700" fill="#e11d48">T3</text>
+  <line x1="536" y1="146" x2="536" y2="206" stroke="#e11d48" stroke-width="2" stroke-linecap="round" marker-end="url(#arr)"/>
+  <line x1="720" y1="146" x2="550" y2="206" stroke="#e11d48" stroke-width="2" stroke-linecap="round" marker-end="url(#arr)"/>
+  <line x1="628" y1="146" x2="720" y2="206" stroke="#d97706" stroke-width="2" stroke-linecap="round" marker-end="url(#arr)"/>
+  <line x1="812" y1="146" x2="734" y2="206" stroke="#d97706" stroke-width="2" stroke-linecap="round" marker-end="url(#arr)"/>
+  <rect x="500" y="212" width="72" height="62" rx="8" fill="url(#h-rose)" stroke="#e11d48" stroke-width="1.8"/>
+  <text x="536" y="240" text-anchor="middle" font-size="12" font-weight="700" fill="#1e293b">Bank 0</text>
+  <text x="536" y="258" text-anchor="middle" font-size="11" font-weight="600" fill="#e11d48">2-way!</text>
+  <rect x="592" y="212" width="72" height="62" rx="8" fill="#ffffff" stroke="#475569" stroke-width="1.8"/>
+  <text x="628" y="240" text-anchor="middle" font-size="12" font-weight="700" fill="#1e293b">Bank 1</text>
+  <text x="628" y="258" text-anchor="middle" font-size="11" font-weight="600" fill="#64748b">idle</text>
+  <rect x="684" y="212" width="72" height="62" rx="8" fill="url(#h-rose)" stroke="#e11d48" stroke-width="1.8"/>
+  <text x="720" y="240" text-anchor="middle" font-size="12" font-weight="700" fill="#1e293b">Bank 2</text>
+  <text x="720" y="258" text-anchor="middle" font-size="11" font-weight="600" fill="#e11d48">2-way!</text>
+  <rect x="776" y="212" width="72" height="62" rx="8" fill="#ffffff" stroke="#475569" stroke-width="1.8"/>
+  <text x="812" y="240" text-anchor="middle" font-size="12" font-weight="700" fill="#1e293b">Bank 3</text>
+  <text x="812" y="258" text-anchor="middle" font-size="11" font-weight="600" fill="#64748b">idle</text>
+  <text x="678" y="316" text-anchor="middle" font-size="12" font-weight="600" fill="#e11d48">Hardware replays requests sequentially</text>
+  <text x="678" y="342" text-anchor="middle" font-size="11.5" font-weight="700" fill="#e11d48">32-way conflict = 32x slower shared memory!</text>
+</svg>

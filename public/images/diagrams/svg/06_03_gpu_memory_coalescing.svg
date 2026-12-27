@@ -1,0 +1,80 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 920 430" width="920" height="430" font-family="'Segoe UI', 'Helvetica Neue', Arial, sans-serif">
+  <defs>
+    <pattern id="dotgrid" width="20" height="20" patternUnits="userSpaceOnUse">
+      <circle cx="2" cy="2" r="1" fill="#e2e8f0"/>
+    </pattern>
+    <pattern id="h-blue" width="8" height="8" patternUnits="userSpaceOnUse" patternTransform="rotate(45)">
+      <line x1="0" y1="0" x2="0" y2="8" stroke="#bfdbfe" stroke-width="2"/>
+    </pattern>
+    <pattern id="h-teal" width="8" height="8" patternUnits="userSpaceOnUse" patternTransform="rotate(45)">
+      <line x1="0" y1="0" x2="0" y2="8" stroke="#99f6e4" stroke-width="2"/>
+    </pattern>
+    <pattern id="h-violet" width="8" height="8" patternUnits="userSpaceOnUse" patternTransform="rotate(45)">
+      <line x1="0" y1="0" x2="0" y2="8" stroke="#ddd6fe" stroke-width="2"/>
+    </pattern>
+    <pattern id="h-rose" width="8" height="8" patternUnits="userSpaceOnUse" patternTransform="rotate(45)">
+      <line x1="0" y1="0" x2="0" y2="8" stroke="#fecdd3" stroke-width="2"/>
+    </pattern>
+    <pattern id="h-amber" width="8" height="8" patternUnits="userSpaceOnUse" patternTransform="rotate(45)">
+      <line x1="0" y1="0" x2="0" y2="8" stroke="#fde68a" stroke-width="2"/>
+    </pattern>
+    <marker id="arr" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="context-stroke"/>
+    </marker>
+  </defs>
+  <rect width="920" height="430" rx="12" fill="#ffffff" stroke="#e2e8f0" stroke-width="1.5"/>
+  <rect width="920" height="430" rx="12" fill="url(#dotgrid)"/>
+  <text x="460.0" y="34" text-anchor="middle" font-size="15" font-weight="700" fill="#1e293b">GPU Global Memory Coalescing: 1 Transaction vs 32 Strided Transactions</text>
+  <line x1="36" y1="46" x2="884" y2="46" stroke="#e2e8f0" stroke-width="1.2"/>
+  <rect x="40" y="56" width="840" height="155" rx="12" fill="#f0fdf4" stroke="#16a34a" stroke-width="2"/>
+  <text x="460" y="80" text-anchor="middle" font-size="13.5" font-weight="700" fill="#16a34a">COALESCED: Warp threads T0..T7 read contiguous A[i] (stride = 1)</text>
+  <rect x="80" y="96" width="76" height="30" rx="6" fill="#ffffff" stroke="#16a34a" stroke-width="1.6"/>
+  <text x="118" y="116" text-anchor="middle" font-size="11.5" font-weight="700" fill="#16a34a">T0</text>
+  <line x1="118" y1="126" x2="118" y2="152" stroke="#16a34a" stroke-width="1.8" stroke-linecap="round" marker-end="url(#arr)"/>
+  <rect x="176" y="96" width="76" height="30" rx="6" fill="#ffffff" stroke="#16a34a" stroke-width="1.6"/>
+  <text x="214" y="116" text-anchor="middle" font-size="11.5" font-weight="700" fill="#16a34a">T1</text>
+  <line x1="214" y1="126" x2="214" y2="152" stroke="#16a34a" stroke-width="1.8" stroke-linecap="round" marker-end="url(#arr)"/>
+  <rect x="272" y="96" width="76" height="30" rx="6" fill="#ffffff" stroke="#16a34a" stroke-width="1.6"/>
+  <text x="310" y="116" text-anchor="middle" font-size="11.5" font-weight="700" fill="#16a34a">T2</text>
+  <line x1="310" y1="126" x2="310" y2="152" stroke="#16a34a" stroke-width="1.8" stroke-linecap="round" marker-end="url(#arr)"/>
+  <rect x="368" y="96" width="76" height="30" rx="6" fill="#ffffff" stroke="#16a34a" stroke-width="1.6"/>
+  <text x="406" y="116" text-anchor="middle" font-size="11.5" font-weight="700" fill="#16a34a">T3</text>
+  <line x1="406" y1="126" x2="406" y2="152" stroke="#16a34a" stroke-width="1.8" stroke-linecap="round" marker-end="url(#arr)"/>
+  <rect x="464" y="96" width="76" height="30" rx="6" fill="#ffffff" stroke="#16a34a" stroke-width="1.6"/>
+  <text x="502" y="116" text-anchor="middle" font-size="11.5" font-weight="700" fill="#16a34a">T4</text>
+  <line x1="502" y1="126" x2="502" y2="152" stroke="#16a34a" stroke-width="1.8" stroke-linecap="round" marker-end="url(#arr)"/>
+  <rect x="560" y="96" width="76" height="30" rx="6" fill="#ffffff" stroke="#16a34a" stroke-width="1.6"/>
+  <text x="598" y="116" text-anchor="middle" font-size="11.5" font-weight="700" fill="#16a34a">T5</text>
+  <line x1="598" y1="126" x2="598" y2="152" stroke="#16a34a" stroke-width="1.8" stroke-linecap="round" marker-end="url(#arr)"/>
+  <rect x="656" y="96" width="76" height="30" rx="6" fill="#ffffff" stroke="#16a34a" stroke-width="1.6"/>
+  <text x="694" y="116" text-anchor="middle" font-size="11.5" font-weight="700" fill="#16a34a">T6</text>
+  <line x1="694" y1="126" x2="694" y2="152" stroke="#16a34a" stroke-width="1.8" stroke-linecap="round" marker-end="url(#arr)"/>
+  <rect x="752" y="96" width="76" height="30" rx="6" fill="#ffffff" stroke="#16a34a" stroke-width="1.6"/>
+  <text x="790" y="116" text-anchor="middle" font-size="11.5" font-weight="700" fill="#16a34a">T7</text>
+  <line x1="790" y1="126" x2="790" y2="152" stroke="#16a34a" stroke-width="1.8" stroke-linecap="round" marker-end="url(#arr)"/>
+  <rect x="72" y="156" width="776" height="38" rx="8" fill="url(#h-teal)" stroke="#16a34a" stroke-width="2"/>
+  <text x="460" y="180" text-anchor="middle" font-size="13" font-weight="700" fill="#1e293b">Single 128-Byte Cache Line Burst (100% Bus Utilization)</text>
+  <rect x="40" y="230" width="840" height="170" rx="12" fill="#fef2f2" stroke="#e11d48" stroke-width="2"/>
+  <text x="460" y="254" text-anchor="middle" font-size="13.5" font-weight="700" fill="#e11d48">UNCOALESCED: Strided access A[i * stride] hits separate cache lines</text>
+  <rect x="88" y="272" width="76" height="30" rx="6" fill="#ffffff" stroke="#e11d48" stroke-width="1.6"/>
+  <text x="126" y="292" text-anchor="middle" font-size="11.5" font-weight="700" fill="#e11d48">T0</text>
+  <line x1="126" y1="302" x2="126" y2="328" stroke="#e11d48" stroke-width="1.8" stroke-linecap="round" marker-end="url(#arr)"/>
+  <rect x="68" y="332" width="148" height="38" rx="8" fill="url(#h-rose)" stroke="#e11d48" stroke-width="1.8"/>
+  <text x="142" y="355" text-anchor="middle" font-size="11" font-weight="600" fill="#1e293b">Line #0 (128B)</text>
+  <rect x="280" y="272" width="76" height="30" rx="6" fill="#ffffff" stroke="#e11d48" stroke-width="1.6"/>
+  <text x="318" y="292" text-anchor="middle" font-size="11.5" font-weight="700" fill="#e11d48">T1</text>
+  <line x1="318" y1="302" x2="318" y2="328" stroke="#e11d48" stroke-width="1.8" stroke-linecap="round" marker-end="url(#arr)"/>
+  <rect x="260" y="332" width="148" height="38" rx="8" fill="url(#h-rose)" stroke="#e11d48" stroke-width="1.8"/>
+  <text x="334" y="355" text-anchor="middle" font-size="11" font-weight="600" fill="#1e293b">Line #1 (128B)</text>
+  <rect x="472" y="272" width="76" height="30" rx="6" fill="#ffffff" stroke="#e11d48" stroke-width="1.6"/>
+  <text x="510" y="292" text-anchor="middle" font-size="11.5" font-weight="700" fill="#e11d48">T2</text>
+  <line x1="510" y1="302" x2="510" y2="328" stroke="#e11d48" stroke-width="1.8" stroke-linecap="round" marker-end="url(#arr)"/>
+  <rect x="452" y="332" width="148" height="38" rx="8" fill="url(#h-rose)" stroke="#e11d48" stroke-width="1.8"/>
+  <text x="526" y="355" text-anchor="middle" font-size="11" font-weight="600" fill="#1e293b">Line #2 (128B)</text>
+  <rect x="664" y="272" width="76" height="30" rx="6" fill="#ffffff" stroke="#e11d48" stroke-width="1.6"/>
+  <text x="702" y="292" text-anchor="middle" font-size="11.5" font-weight="700" fill="#e11d48">T3</text>
+  <line x1="702" y1="302" x2="702" y2="328" stroke="#e11d48" stroke-width="1.8" stroke-linecap="round" marker-end="url(#arr)"/>
+  <rect x="644" y="332" width="148" height="38" rx="8" fill="url(#h-rose)" stroke="#e11d48" stroke-width="1.8"/>
+  <text x="718" y="355" text-anchor="middle" font-size="11" font-weight="600" fill="#1e293b">Line #3 (128B)</text>
+  <text x="460" y="388" text-anchor="middle" font-size="11.5" font-weight="600" fill="#e11d48">Up to 32x wasted DRAM bandwidth — transpose or stage through Shared Memory!</text>
+</svg>

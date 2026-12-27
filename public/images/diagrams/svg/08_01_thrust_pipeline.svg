@@ -1,0 +1,51 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 920 430" width="920" height="430" font-family="'Segoe UI', 'Helvetica Neue', Arial, sans-serif">
+  <defs>
+    <pattern id="dotgrid" width="20" height="20" patternUnits="userSpaceOnUse">
+      <circle cx="2" cy="2" r="1" fill="#e2e8f0"/>
+    </pattern>
+    <pattern id="h-blue" width="8" height="8" patternUnits="userSpaceOnUse" patternTransform="rotate(45)">
+      <line x1="0" y1="0" x2="0" y2="8" stroke="#bfdbfe" stroke-width="2"/>
+    </pattern>
+    <pattern id="h-teal" width="8" height="8" patternUnits="userSpaceOnUse" patternTransform="rotate(45)">
+      <line x1="0" y1="0" x2="0" y2="8" stroke="#99f6e4" stroke-width="2"/>
+    </pattern>
+    <pattern id="h-violet" width="8" height="8" patternUnits="userSpaceOnUse" patternTransform="rotate(45)">
+      <line x1="0" y1="0" x2="0" y2="8" stroke="#ddd6fe" stroke-width="2"/>
+    </pattern>
+    <pattern id="h-rose" width="8" height="8" patternUnits="userSpaceOnUse" patternTransform="rotate(45)">
+      <line x1="0" y1="0" x2="0" y2="8" stroke="#fecdd3" stroke-width="2"/>
+    </pattern>
+    <pattern id="h-amber" width="8" height="8" patternUnits="userSpaceOnUse" patternTransform="rotate(45)">
+      <line x1="0" y1="0" x2="0" y2="8" stroke="#fde68a" stroke-width="2"/>
+    </pattern>
+    <marker id="arr" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="context-stroke"/>
+    </marker>
+  </defs>
+  <rect width="920" height="430" rx="12" fill="#ffffff" stroke="#e2e8f0" stroke-width="1.5"/>
+  <rect width="920" height="430" rx="12" fill="url(#dotgrid)"/>
+  <text x="460.0" y="34" text-anchor="middle" font-size="15" font-weight="700" fill="#1e293b">Thrust High-Level GPU Pipeline: Host -&gt; Device Vector -&gt; Parallel Algorithms</text>
+  <line x1="36" y1="46" x2="884" y2="46" stroke="#e2e8f0" stroke-width="1.2"/>
+  <rect x="34" y="130" width="150" height="108" rx="10" fill="#f8fafc" stroke="#475569" stroke-width="2"/>
+  <text x="109" y="174" text-anchor="middle" font-size="12" font-weight="700" fill="#1e293b">host_vector&lt;float&gt;</text>
+  <text x="109" y="200" text-anchor="middle" font-size="11" font-weight="500" fill="#475569">CPU RAM</text>
+  <line x1="184" y1="184" x2="206" y2="184" stroke="#475569" stroke-width="2" stroke-linecap="round" marker-end="url(#arr)"/>
+  <rect x="208" y="130" width="150" height="108" rx="10" fill="url(#h-blue)" stroke="#2563eb" stroke-width="2"/>
+  <text x="283" y="174" text-anchor="middle" font-size="12" font-weight="700" fill="#1e293b">device_vector&lt;float&gt;</text>
+  <text x="283" y="200" text-anchor="middle" font-size="11" font-weight="500" fill="#2563eb">PCIe H2D Copy</text>
+  <line x1="358" y1="184" x2="380" y2="184" stroke="#2563eb" stroke-width="2" stroke-linecap="round" marker-end="url(#arr)"/>
+  <rect x="382" y="130" width="150" height="108" rx="10" fill="url(#h-teal)" stroke="#0d9488" stroke-width="2"/>
+  <text x="457" y="174" text-anchor="middle" font-size="12" font-weight="700" fill="#1e293b">thrust::transform</text>
+  <text x="457" y="200" text-anchor="middle" font-size="11" font-weight="500" fill="#0d9488">Fused GPU Kernel</text>
+  <line x1="532" y1="184" x2="554" y2="184" stroke="#0d9488" stroke-width="2" stroke-linecap="round" marker-end="url(#arr)"/>
+  <rect x="556" y="130" width="150" height="108" rx="10" fill="url(#h-violet)" stroke="#7c3aed" stroke-width="2"/>
+  <text x="631" y="174" text-anchor="middle" font-size="12" font-weight="700" fill="#1e293b">thrust::reduce / sort</text>
+  <text x="631" y="200" text-anchor="middle" font-size="11" font-weight="500" fill="#7c3aed">Tuned CUB Backend</text>
+  <line x1="706" y1="184" x2="728" y2="184" stroke="#7c3aed" stroke-width="2" stroke-linecap="round" marker-end="url(#arr)"/>
+  <rect x="730" y="130" width="150" height="108" rx="10" fill="url(#h-teal)" stroke="#16a34a" stroke-width="2"/>
+  <text x="805" y="174" text-anchor="middle" font-size="12" font-weight="700" fill="#1e293b">Result -&gt; Host</text>
+  <text x="805" y="200" text-anchor="middle" font-size="11" font-weight="500" fill="#16a34a">D2H Copy</text>
+  <rect x="110" y="286" width="700" height="88" rx="10" fill="#fffbeb" stroke="#d97706" stroke-width="1.8"/>
+  <text x="460" y="316" text-anchor="middle" font-size="12.5" font-weight="700" fill="#d97706">Core Idea: Express WHAT to compute (transform, reduce, scan, sort), not HOW to index blocks</text>
+  <text x="460" y="346" text-anchor="middle" font-size="11.5" font-weight="500" fill="#1e293b">Compiles directly to near-optimal CUDA/CUB kernels — drop down to raw CUDA only for custom hotspots</text>
+</svg>

@@ -1,0 +1,91 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Ring-AllReduce Interactive Visualizer</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body { font-family: 'Segoe UI', system-ui, -apple-system, sans-serif; background: #f8fafc; color: #0f172a; padding: 14px; line-height: 1.45; }
+  .card { background: #ffffff; border: 1px solid #e2e8f0; border-radius: 12px; padding: 16px; max-width: 880px; margin: 0 auto; box-shadow: 0 2px 8px rgba(15,23,42,0.05); }
+  h2 { font-size: 1.05rem; color: #1e293b; margin-bottom: 10px; display: flex; align-items: center; gap: 8px; }
+  .controls { display: flex; flex-wrap: wrap; gap: 12px; align-items: center; background: #f1f5f9; padding: 10px 14px; border-radius: 8px; margin-bottom: 12px; font-size: 0.88rem; }
+  .ctrl { display: flex; align-items: center; gap: 6px; }
+  label { font-weight: 600; color: #334155; }
+  input[type=range] { accent-color: #2563eb; cursor: pointer; }
+  select, button { padding: 6px 12px; border-radius: 6px; border: 1px solid #cbd5e1; background: #fff; font-weight: 600; font-size: 0.84rem; cursor: pointer; color: #1e293b; }
+  button.primary { background: #2563eb; color: #fff; border-color: #2563eb; }
+  button.primary:hover { background: #1d4ed8; }
+  button.active { background: #0d9488; color: #fff; border-color: #0d9488; }
+  .stats { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 8px; margin-top: 10px; }
+  .stat { background: #f8fafc; border: 1px solid #e2e8f0; border-radius: 8px; padding: 8px 10px; text-align: center; }
+  .stat .k { font-size: 0.75rem; color: #64748b; text-transform: uppercase; letter-spacing: 0.03em; }
+  .stat .v { font-size: 1.12rem; font-weight: 700; color: #0f172a; margin-top: 2px; }
+  .v.blue { color: #2563eb; } .v.teal { color: #0d9488; } .v.red { color: #e11d48; } .v.amber { color: #d97706; }
+  svg { width: 100%; height: auto; display: block; background: #fff; border: 1px solid #e2e8f0; border-radius: 8px; }
+  .note { margin-top: 8px; font-size: 0.82rem; color: #475569; background: #eff6ff; border-left: 3px solid #2563eb; padding: 8px 10px; border-radius: 4px; }
+</style>
+</head>
+<body>
+<div class="card">
+
+  <h2>Ring-AllReduce (NCCL): Reduce-Scatter + AllGather</h2>
+  <div class="controls">
+    <div class="ctrl"><label>GPUs (P):</label>
+      <select id="pSel"><option value="4">4 GPUs</option><option value="6">6 GPUs</option><option value="8">8 GPUs</option></select>
+    </div>
+    <button id="btnNext" class="primary">Next Ring Step</button>
+    <button id="btnReset">Reset</button>
+    <span id="stepInfo" style="font-weight:700;color:#0d9488;margin-left:6px;"></span>
+  </div>
+  <svg id="ringSvg" viewBox="0 0 760 270"></svg>
+  <div class="stats">
+    <div class="stat"><div class="k">Ring Traffic / GPU</div><div class="v teal" id="ringT">-</div></div>
+    <div class="stat"><div class="k">Param Server Traffic</div><div class="v red" id="psT">-</div></div>
+    <div class="stat"><div class="k">Total Steps 2(P-1)</div><div class="v blue" id="totS">-</div></div>
+  </div>
+
+</div>
+<script>
+
+let P = 4, step = 0;
+const pSel = document.getElementById('pSel'), svg = document.getElementById('ringSvg');
+function draw() {
+  const maxStep = 2 * (P - 1);
+  const phase = step === 0 ? 'Initial: Each GPU holds local gradient M'
+    : (step <= P - 1 ? `Phase 1 (Reduce-Scatter ${step}/${P-1}): Sum chunk & pass clockwise`
+    : `Phase 2 (AllGather ${step-(P-1)}/${P-1}): Broadcast reduced chunk clockwise`);
+  document.getElementById('stepInfo').textContent = phase;
+  document.getElementById('ringT').textContent = (2*(P-1)/P).toFixed(2) + ' M (< 2M!)';
+  document.getElementById('psT').textContent = (2*(P-1)) + ' M (Bottleneck)';
+  document.getElementById('totS').textContent = maxStep;
+
+  const cx = 380, cy = 135, R = 95;
+  let out = `<rect width="760" height="270" fill="#fff"/>`;
+  out += `<circle cx="${cx}" cy="${cy}" r="${R}" fill="none" stroke="#cbd5e1" stroke-width="2" stroke-dasharray="6,4"/>`;
+  for (let i = 0; i < P; i++) {
+    const a = -Math.PI/2 + (2*Math.PI*i)/P;
+    const x = cx + R * Math.cos(a), y = cy + R * Math.sin(a);
+    const a2 = -Math.PI/2 + (2*Math.PI*((i+1)%P))/P;
+    const xm = cx + (R+14) * Math.cos((a+a2)/2), ym = cy + (R+14) * Math.sin((a+a2)/2);
+    const col = step === 0 ? '#64748b' : (step <= P-1 ? '#2563eb' : '#0d9488');
+    if (step > 0) {
+      out += `<circle cx="${xm}" cy="${ym}" r="5" fill="${col}"/>`;
+    }
+    const done = step === maxStep;
+    out += `<circle cx="${x}" cy="${y}" r="28" fill="${done?'#f0fdfa':'#eff6ff'}" stroke="${done?'#0d9488':col}" stroke-width="2.4"/>`;
+    out += `<text x="${x}" y="${y-2}" text-anchor="middle" font-size="11.5" font-weight="700" fill="#0f172a">GPU ${i}</text>`;
+    const chunkCnt = step === 0 ? `0/${P}` : (step <= P-1 ? `acc ${step}/${P-1}` : `full ${step-(P-1)+1}/${P}`);
+    out += `<text x="${x}" y="${y+13}" text-anchor="middle" font-size="9.5" font-weight="600" fill="${col}">${done?'ALL FULL':chunkCnt}</text>`;
+  }
+  out += `<text x="${cx}" y="${cy+4}" text-anchor="middle" font-size="12" font-weight="700" fill="#334155">Step ${step} / ${maxStep}</text>`;
+  svg.innerHTML = out;
+}
+document.getElementById('btnNext').onclick = () => { step = (step + 1) % (2*(P-1) + 1); draw(); };
+document.getElementById('btnReset').onclick = () => { step = 0; draw(); };
+pSel.onchange = () => { P = Number(pSel.value); step = 0; draw(); };
+draw();
+
+</script>
+</body>
+</html>

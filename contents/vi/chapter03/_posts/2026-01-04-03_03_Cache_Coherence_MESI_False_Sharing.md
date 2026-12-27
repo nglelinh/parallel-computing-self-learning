@@ -50,3 +50,5 @@ PaddedCounter counts[8]; // Mỗi luồng nằm riêng trên 1 dòng cache 64B!
 2. `std::atomic` chỉ đảm bảo tính nguyên tử, 4 biến vẫn nằm chung 1 dòng cache 64B nên vẫn ping-pong MESI như cũ.
 
 </details>
+
+{% include interactive-frame.html path="interactives/chapter03/false_sharing.html" title="Mô phỏng tương tác: False Sharing & giao thức MESI" height="430px" %}

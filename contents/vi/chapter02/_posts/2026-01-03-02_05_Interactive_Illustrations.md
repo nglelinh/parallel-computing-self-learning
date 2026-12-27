@@ -21,3 +21,7 @@ Trang này tổng hợp các sơ đồ trực quan và mô phỏng tương tác 
 ![Sơ đồ 02_03_roofline_model]({{ site.baseurl }}/public/images/diagrams/svg/02_03_roofline_model.svg)
 
 ![Sơ đồ 02_04_load_balancing]({{ site.baseurl }}/public/images/diagrams/svg/02_04_load_balancing.svg)
+
+{% include interactive-frame.html path="interactives/chapter02/amdahl_gustafson.html" title="Mô phỏng tương tác: Định luật Amdahl vs Gustafson" height="460px" %}
+
+{% include interactive-frame.html path="interactives/chapter02/roofline_model.html" title="Mô phỏng tương tác: Mô hình Roofline" height="440px" %}

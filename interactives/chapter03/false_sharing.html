@@ -1,0 +1,106 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Cache Line False Sharing Simulator</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body { font-family: 'Segoe UI', system-ui, -apple-system, sans-serif; background: #f8fafc; color: #0f172a; padding: 14px; line-height: 1.45; }
+  .card { background: #ffffff; border: 1px solid #e2e8f0; border-radius: 12px; padding: 16px; max-width: 880px; margin: 0 auto; box-shadow: 0 2px 8px rgba(15,23,42,0.05); }
+  h2 { font-size: 1.05rem; color: #1e293b; margin-bottom: 10px; display: flex; align-items: center; gap: 8px; }
+  .controls { display: flex; flex-wrap: wrap; gap: 12px; align-items: center; background: #f1f5f9; padding: 10px 14px; border-radius: 8px; margin-bottom: 12px; font-size: 0.88rem; }
+  .ctrl { display: flex; align-items: center; gap: 6px; }
+  label { font-weight: 600; color: #334155; }
+  input[type=range] { accent-color: #2563eb; cursor: pointer; }
+  select, button { padding: 6px 12px; border-radius: 6px; border: 1px solid #cbd5e1; background: #fff; font-weight: 600; font-size: 0.84rem; cursor: pointer; color: #1e293b; }
+  button.primary { background: #2563eb; color: #fff; border-color: #2563eb; }
+  button.primary:hover { background: #1d4ed8; }
+  button.active { background: #0d9488; color: #fff; border-color: #0d9488; }
+  .stats { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 8px; margin-top: 10px; }
+  .stat { background: #f8fafc; border: 1px solid #e2e8f0; border-radius: 8px; padding: 8px 10px; text-align: center; }
+  .stat .k { font-size: 0.75rem; color: #64748b; text-transform: uppercase; letter-spacing: 0.03em; }
+  .stat .v { font-size: 1.12rem; font-weight: 700; color: #0f172a; margin-top: 2px; }
+  .v.blue { color: #2563eb; } .v.teal { color: #0d9488; } .v.red { color: #e11d48; } .v.amber { color: #d97706; }
+  svg { width: 100%; height: auto; display: block; background: #fff; border: 1px solid #e2e8f0; border-radius: 8px; }
+  .note { margin-top: 8px; font-size: 0.82rem; color: #475569; background: #eff6ff; border-left: 3px solid #2563eb; padding: 8px 10px; border-radius: 4px; }
+</style>
+</head>
+<body>
+<div class="card">
+
+  <h2>CPU Cache Coherence & False Sharing (MESI Protocol, 64-Byte Cache Line)</h2>
+  <div class="controls">
+    <button id="btnBad" class="active">Unpadded: int cnt[4] (1 Cache Line)</button>
+    <button id="btnGood">Padded: alignas(64) (4 Separate Lines)</button>
+    <button id="btnStep" class="primary">Step Write (+1)</button>
+    <button id="btnReset">Reset</button>
+  </div>
+  <svg id="fsSvg" viewBox="0 0 760 245"></svg>
+  <div class="stats">
+    <div class="stat"><div class="k">Total Writes</div><div class="v blue" id="wCnt">0</div></div>
+    <div class="stat"><div class="k">MESI Invalidations</div><div class="v red" id="invCnt">0</div></div>
+    <div class="stat"><div class="k">Avg Latency / Write</div><div class="v amber" id="latCnt">1 ns</div></div>
+  </div>
+  <div class="note" id="fsNote"></div>
+
+</div>
+<script>
+
+let padded = false, step = 0, invs = 0, owner = -1;
+const vals = [0, 0, 0, 0];
+const svg = document.getElementById('fsSvg');
+function draw() {
+  const activeCore = step === 0 ? -1 : (step - 1) % 4;
+  let out = `<rect width="760" height="245" fill="#fff"/>`;
+  for (let c = 0; c < 4; c++) {
+    const x = 35 + c * 180;
+    const isAct = c === activeCore;
+    let state = padded ? 'M (Exclusive)' : (owner === -1 ? 'E' : (c === owner ? 'M (Owner)' : 'I (Invalid!)'));
+    const col = padded ? '#0d9488' : (c === owner ? '#2563eb' : (owner === -1 ? '#64748b' : '#e11d48'));
+    out += `<rect x="${x}" y="18" width="150" height="86" rx="10" fill="${isAct?'#eff6ff':'#f8fafc'}" stroke="${col}" stroke-width="${isAct?2.8:1.6}"/>`;
+    out += `<text x="${x+75}" y="42" text-anchor="middle" font-size="13" font-weight="700" fill="#0f172a">Core ${c}</text>`;
+    out += `<text x="${x+75}" y="64" text-anchor="middle" font-size="11.5" font-weight="700" fill="${col}">L1 State: ${state}</text>`;
+    out += `<text x="${x+75}" y="86" text-anchor="middle" font-size="11" fill="#475569">cnt[${c}] = ${vals[c]}</text>`;
+    out += `<line x1="${x+75}" y1="104" x2="${x+75}" y2="152" stroke="${isAct?col:'#cbd5e1'}" stroke-width="${isAct?2.6:1.4}" stroke-dasharray="${!padded && isAct?'5,3':'none'}"/>`;
+  }
+  if (!padded) {
+    out += `<rect x="80" y="156" width="600" height="62" rx="10" fill="#fef2f2" stroke="#e11d48" stroke-width="2"/>`;
+    out += `<text x="380" y="180" text-anchor="middle" font-size="12.5" font-weight="700" fill="#e11d48">Single Shared 64-Byte Cache Line (All 4 Counters Packed Together!)</text>`;
+    for (let c = 0; c < 4; c++) {
+      out += `<rect x="${135 + c*130}" y="188" width="100" height="22" rx="4" fill="#fff" stroke="#e11d48"/>`;
+      out += `<text x="${185 + c*130}" y="203" text-anchor="middle" font-size="11" font-weight="700" fill="#0f172a">cnt[${c}]=${vals[c]}</text>`;
+    }
+  } else {
+    for (let c = 0; c < 4; c++) {
+      const x = 35 + c * 180;
+      out += `<rect x="${x}" y="156" width="150" height="62" rx="8" fill="#f0fdfa" stroke="#0d9488" stroke-width="2"/>`;
+      out += `<text x="${x+75}" y="180" text-anchor="middle" font-size="11" font-weight="700" fill="#0d9488">Cache Line #${c} (64B)</text>`;
+      out += `<text x="${x+75}" y="202" text-anchor="middle" font-size="11.5" font-weight="700" fill="#0f172a">cnt[${c}] = ${vals[c]}</text>`;
+    }
+  }
+  svg.innerHTML = out;
+  document.getElementById('wCnt').textContent = step;
+  document.getElementById('invCnt').textContent = invs;
+  const lat = step === 0 ? 1 : (padded ? 1 : (1 + (invs / step) * 45));
+  document.getElementById('latCnt').textContent = lat.toFixed(1) + ' ns';
+  document.getElementById('fsNote').textContent = padded
+    ? 'Padded (alignas(64)): Each core keeps its own 64B cache line in Modified state permanently — 0 invalidations!'
+    : 'Unpadded: Every time another core writes cnt[i], MESI invalidates the entire 64B line across all other cores (cache ping-pong)!';
+}
+document.getElementById('btnStep').onclick = () => {
+  const c = step % 4;
+  vals[c]++;
+  if (!padded && owner !== -1 && owner !== c) invs++;
+  owner = c;
+  step++;
+  draw();
+};
+document.getElementById('btnReset').onclick = () => { step = 0; invs = 0; owner = -1; vals.fill(0); draw(); };
+document.getElementById('btnBad').onclick = () => { padded = false; document.getElementById('btnBad').className='active'; document.getElementById('btnGood').className=''; document.getElementById('btnReset').click(); };
+document.getElementById('btnGood').onclick = () => { padded = true; document.getElementById('btnGood').className='active'; document.getElementById('btnBad').className=''; document.getElementById('btnReset').click(); };
+draw();
+
+</script>
+</body>
+</html>

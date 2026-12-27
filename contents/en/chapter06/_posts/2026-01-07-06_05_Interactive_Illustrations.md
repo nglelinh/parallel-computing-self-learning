@@ -15,3 +15,5 @@ This page brings together the visual aids and interactive explorations for the c
 - **Memory Coalescing & Bank Padding**: compare memory transaction counts for stride 1 vs stride 32.
 
 As you experiment, vary one parameter at a time (block size, memory stride, tile dimension) and observe how latency and throughput respond before writing production kernels.
+
+{% include interactive-frame.html path="interactives/chapter06/warp_divergence.html" title="Interactive: CUDA Warp Divergence Visualizer" height="400px" %}

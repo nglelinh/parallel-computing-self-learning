@@ -15,3 +15,5 @@ Trang này tổng hợp các minh họa trực quan giúp bạn kiểm chứng n
 - **Privatization & Halo Tiling**: so sánh lượng lưu lượng DRAM trước và sau khi đưa qua Shared Memory.
 
 Khi tự thực hành, hãy thay đổi từng tham số một (kích thước block, bước nhảy bộ nhớ, kích thước tile) và quan sát độ trễ hoặc băng thông thay đổi như thế nào trước khi viết mã thực tế.
+
+{% include interactive-frame.html path="interactives/chapter07/prefix_scan_tree.html" title="Mô phỏng tương tác: Cây Blelloch Exclusive Scan" height="400px" %}

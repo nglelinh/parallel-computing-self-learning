@@ -4,9 +4,9 @@ from common import *
 class AmdahlSpeedup(Scene):
     def construct(self):
         c = cap("Định luật Amdahl: Trần tăng tốc", 36, GOLD)
-        self.play(FadeIn(c), run_time=0.6)
+        self.play(FadeIn(c), run_time=1.66)
         sub = para("20% tuần tự (đỏ) + 80% song song (xanh)", 26, DIM, y=5.4)
-        self.play(FadeIn(sub), run_time=0.5)
+        self.play(FadeIn(sub), run_time=1.38)
 
         configs = [(1, 1.0), (2, 1.67), (4, 2.50), (8, 3.33), (16, 4.00)]
         bars = VGroup()
@@ -23,10 +23,10 @@ class AmdahlSpeedup(Scene):
             r_par.next_to(r_ser, RIGHT, buff=0)
             sp = Text(f"S = {S:.2f}x", font=FONT, font_size=26, color=GOLD).next_to(r_par, RIGHT, buff=0.25)
             row = VGroup(lbl, r_ser, r_par, sp)
-            self.play(FadeIn(lbl), GrowFromEdge(r_ser, LEFT), GrowFromEdge(r_par, LEFT), FadeIn(sp), run_time=1.0)
+            self.play(FadeIn(lbl), GrowFromEdge(r_ser, LEFT), GrowFromEdge(r_par, LEFT), FadeIn(sp), run_time=2.76)
             bars.add(row)
 
         ceil_line = DashedLine([-2.9 + max_w*0.20, 4.2, 0], [-2.9 + max_w*0.20, -3.2, 0], color=RED, stroke_width=3)
         note = para("Dù P -> vô cực, phần đỏ 20% không co lại!\nTrần tăng tốc tối đa: 1 / 0.20 = 5.0x", 28, GOLD, y=-4.6)
-        self.play(Create(ceil_line), FadeIn(note), run_time=1.1)
-        self.wait(2.2)
+        self.play(Create(ceil_line), FadeIn(note), run_time=3.04)
+        self.wait(6.07)

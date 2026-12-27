@@ -31,6 +31,9 @@ Con số này **hoàn toàn không tăng khi $P$ tăng lên hàng nghìn GPU** (
    - **Tensor Parallelism (TP)**: cắt ngang chính ma trận trọng số của từng tầng Transformer đặt trên các GPU nối bằng NVLink siêu tốc trong cùng 1 máy.
    - **Pipeline Parallelism (PP)**: chia các tầng mạng nối tiếp nhau lên các máy khác nhau theo kiểu dây chuyền (kèm micro-batch để giảm *pipeline bubble*).
 
+
+{% include interactive-frame.html path="interactives/chapter10/ring_allreduce.html" title="Mô phỏng tương tác: Ring-AllReduce trên vòng GPU" height="450px" %}
+
 ## Tự kiểm tra
 
 1. Với mô hình có gradient $M = 1\text{ GB}$ trên $P = 8$ GPU nối vòng NVLink $200\text{ GB/s}$ mỗi chiều, thời gian tối thiểu cho 1 vòng Ring-AllReduce ($2\frac{P-1}{P}M / B$) là bao nhiêu mili-giây?

@@ -32,6 +32,9 @@ For $p = 0.90$:
 - $P = 8$: $S(8) = 1/(0.10 + 0.90/8) = 4.71\times$, efficiency $E(8) = 58.8\%$.
 - $P = 1000$: $S(1000) = 9.91\times$ (efficiency plunges below $1\%$!).
 
+
+{% include interactive-frame.html path="interactives/chapter02/amdahl_gustafson.html" title="Interactive: Amdahl's Law vs. Gustafson's Law" height="460px" %}
+
 ## Self-Check Exercises
 
 1. To achieve $S(64) \ge 32\times$ on 64 cores, what is the maximum allowed serial fraction $(1-p)$?

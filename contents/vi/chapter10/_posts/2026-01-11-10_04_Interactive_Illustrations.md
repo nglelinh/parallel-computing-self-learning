@@ -15,3 +15,5 @@ Trang này tổng hợp các hình minh họa và mô phỏng tương tác cốt
 - **3D Parallelism**: cân bằng giữa bộ nhớ VRAM và lưu lượng truyền thông.
 
 Hãy thử thay đổi số tiến trình $P$, kích thước gói tin hoặc độ trễ mạng để trực giác hóa chi phí truyền thông trong thực tế.
+
+{% include interactive-frame.html path="interactives/chapter10/ring_allreduce.html" title="Mô phỏng tương tác: Ring-AllReduce trên vòng GPU" height="450px" %}

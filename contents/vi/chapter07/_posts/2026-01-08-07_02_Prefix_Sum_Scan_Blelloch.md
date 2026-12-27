@@ -30,6 +30,9 @@ Muốn lọc các số dương từ mảng `A` mà không biết mỗi luồng s
 2. Chạy **Exclusive Scan** trên `flag` để lấy mảng chỉ số đích `pos`.
 3. Mọi luồng có `flag[i] == 1` ghi song song `Out[pos[i]] = A[i]` — **không cần bất kỳ lệnh atomic nào!**
 
+
+{% include interactive-frame.html path="interactives/chapter07/prefix_scan_tree.html" title="Mô phỏng tương tác: Cây Blelloch Exclusive Scan" height="400px" %}
+
 ## Tự kiểm tra
 
 1. Chạy tay thuật toán Blelloch trên mảng `[2, 4, 1, 3]`: ghi lại trạng thái mảng sau Up-Sweep, sau khi gán gốc = 0, và sau Down-Sweep.

@@ -44,3 +44,5 @@ Với $p = 0{,}90$:
 2. Khi chia dữ liệu cho $P$ nhân, tập làm việc của mỗi nhân thu nhỏ đủ để nằm gọn trong L2/L3 cache (hiệu ứng cache), giảm mạnh cache miss so với chạy 1 nhân.
 
 </details>
+
+{% include interactive-frame.html path="interactives/chapter02/amdahl_gustafson.html" title="Mô phỏng tương tác: Định luật Amdahl vs Gustafson" height="460px" %}

@@ -33,6 +33,9 @@ if ((tid / 32) % 2 == 0) {
 }
 ```
 
+
+{% include interactive-frame.html path="interactives/chapter06/warp_divergence.html" title="Mô phỏng tương tác: CUDA Warp Divergence" height="400px" %}
+
 ## Tự kiểm tra
 
 1. Giả sử một GPU có 80 SM, mỗi SM chạy tối đa 64 warp cùng lúc. Tổng số luồng đồng thời tối đa trên toàn GPU là bao nhiêu?

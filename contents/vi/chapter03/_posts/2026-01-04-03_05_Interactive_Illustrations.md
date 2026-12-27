@@ -21,3 +21,5 @@ Trang này tổng hợp các sơ đồ trực quan và mô phỏng tương tác 
 ![Sơ đồ 03_03_mesi_false_sharing]({{ site.baseurl }}/public/images/diagrams/svg/03_03_mesi_false_sharing.svg)
 
 ![Sơ đồ 03_04_barrier_sync]({{ site.baseurl }}/public/images/diagrams/svg/03_04_barrier_sync.svg)
+
+{% include interactive-frame.html path="interactives/chapter03/false_sharing.html" title="Mô phỏng tương tác: False Sharing & giao thức MESI" height="430px" %}

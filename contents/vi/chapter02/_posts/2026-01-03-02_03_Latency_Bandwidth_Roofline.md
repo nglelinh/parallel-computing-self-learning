@@ -47,3 +47,5 @@ Xét GPU có $\pi_{\text{peak}} = 20\text{ TFLOP/s}$ và $\beta_{\text{mem}} = 1
 2. Fusion giữ dữ liệu trung gian trong thanh ghi thay vì ghi ra rồi đọc lại từ DRAM, nên giảm số Byte truyền và **tăng $I$**.
 
 </details>
+
+{% include interactive-frame.html path="interactives/chapter02/roofline_model.html" title="Mô phỏng tương tác: Mô hình Roofline" height="440px" %}

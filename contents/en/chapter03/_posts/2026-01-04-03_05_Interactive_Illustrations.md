@@ -21,3 +21,5 @@ This gallery collects the visual diagrams and interactive simulations illustrati
 ![Diagram 03_03_mesi_false_sharing]({{ site.baseurl }}/public/images/diagrams/svg/03_03_mesi_false_sharing.svg)
 
 ![Diagram 03_04_barrier_sync]({{ site.baseurl }}/public/images/diagrams/svg/03_04_barrier_sync.svg)
+
+{% include interactive-frame.html path="interactives/chapter03/false_sharing.html" title="Interactive: Cache Line False Sharing (MESI)" height="430px" %}

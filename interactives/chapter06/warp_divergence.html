@@ -1,0 +1,95 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>CUDA Warp Divergence Visualizer</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body { font-family: 'Segoe UI', system-ui, -apple-system, sans-serif; background: #f8fafc; color: #0f172a; padding: 14px; line-height: 1.45; }
+  .card { background: #ffffff; border: 1px solid #e2e8f0; border-radius: 12px; padding: 16px; max-width: 880px; margin: 0 auto; box-shadow: 0 2px 8px rgba(15,23,42,0.05); }
+  h2 { font-size: 1.05rem; color: #1e293b; margin-bottom: 10px; display: flex; align-items: center; gap: 8px; }
+  .controls { display: flex; flex-wrap: wrap; gap: 12px; align-items: center; background: #f1f5f9; padding: 10px 14px; border-radius: 8px; margin-bottom: 12px; font-size: 0.88rem; }
+  .ctrl { display: flex; align-items: center; gap: 6px; }
+  label { font-weight: 600; color: #334155; }
+  input[type=range] { accent-color: #2563eb; cursor: pointer; }
+  select, button { padding: 6px 12px; border-radius: 6px; border: 1px solid #cbd5e1; background: #fff; font-weight: 600; font-size: 0.84rem; cursor: pointer; color: #1e293b; }
+  button.primary { background: #2563eb; color: #fff; border-color: #2563eb; }
+  button.primary:hover { background: #1d4ed8; }
+  button.active { background: #0d9488; color: #fff; border-color: #0d9488; }
+  .stats { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 8px; margin-top: 10px; }
+  .stat { background: #f8fafc; border: 1px solid #e2e8f0; border-radius: 8px; padding: 8px 10px; text-align: center; }
+  .stat .k { font-size: 0.75rem; color: #64748b; text-transform: uppercase; letter-spacing: 0.03em; }
+  .stat .v { font-size: 1.12rem; font-weight: 700; color: #0f172a; margin-top: 2px; }
+  .v.blue { color: #2563eb; } .v.teal { color: #0d9488; } .v.red { color: #e11d48; } .v.amber { color: #d97706; }
+  svg { width: 100%; height: auto; display: block; background: #fff; border: 1px solid #e2e8f0; border-radius: 8px; }
+  .note { margin-top: 8px; font-size: 0.82rem; color: #475569; background: #eff6ff; border-left: 3px solid #2563eb; padding: 8px 10px; border-radius: 4px; }
+</style>
+</head>
+<body>
+<div class="card">
+
+  <h2>CUDA SIMT Warp Divergence Visualizer (Warp 0: Lanes 0..31)</h2>
+  <div class="controls">
+    <div class="ctrl"><label>Branch Condition:</label>
+      <select id="cond">
+        <option value="even">if (tid % 2 == 0) — Interleaved (Divergent!)</option>
+        <option value="half">if (tid &lt; 16) — Half Warp (Divergent!)</option>
+        <option value="mod4">if (tid % 4 == 0) — 4-Way Split (Divergent!)</option>
+        <option value="warp">if ((tid / 32) % 2 == 0) — Warp-Aligned (0 Divergence!)</option>
+      </select>
+    </div>
+  </div>
+  <svg id="wSvg" viewBox="0 0 760 220"></svg>
+  <div class="stats">
+    <div class="stat"><div class="k">Passes Needed</div><div class="v red" id="passV">-</div></div>
+    <div class="stat"><div class="k">SIMD Lane Utilization</div><div class="v blue" id="utilV">-</div></div>
+    <div class="stat"><div class="k">Status</div><div class="v" id="statV">-</div></div>
+  </div>
+
+</div>
+<script>
+
+const condEl = document.getElementById('cond'), svg = document.getElementById('wSvg');
+function render() {
+  const mode = condEl.value;
+  const maskA = [], maskB = [];
+  for (let i = 0; i < 32; i++) {
+    let takeIf = true;
+    if (mode === 'even') takeIf = (i % 2 === 0);
+    else if (mode === 'half') takeIf = (i < 16);
+    else if (mode === 'mod4') takeIf = (i % 4 === 0);
+    else if (mode === 'warp') takeIf = true;
+    maskA.push(takeIf);
+    maskB.push(!takeIf);
+  }
+  const hasA = maskA.some(Boolean), hasB = maskB.some(Boolean);
+  const passes = (hasA ? 1 : 0) + (hasB ? 1 : 0);
+  const util = (100 / passes).toFixed(0) + '%';
+  document.getElementById('passV').textContent = passes + (passes === 1 ? ' Pass (Optimal)' : ' Serialized Passes');
+  document.getElementById('utilV').textContent = util;
+  const st = document.getElementById('statV');
+  st.textContent = passes === 1 ? 'Divergence-Free!' : 'Warp Divergent (2x Slower)';
+  st.className = 'v ' + (passes === 1 ? 'teal' : 'red');
+
+  let out = `<rect width="760" height="220" fill="#fff"/>`;
+  const rows = [{lbl:'Pass 1: IF-Branch Mask', m:maskA, col:'#2563eb'}];
+  if (hasB) rows.push({lbl:'Pass 2: ELSE-Branch Mask (Serialized!)', m:maskB, col:'#e11d48'});
+  rows.forEach((r, idx) => {
+    const y0 = 26 + idx * 96;
+    out += `<text x="20" y="${y0}" font-size="12.5" font-weight="700" fill="${r.col}">${r.lbl}</text>`;
+    for (let i = 0; i < 32; i++) {
+      const x = 20 + i * 22.5;
+      const act = r.m[i];
+      out += `<rect x="${x}" y="${y0+10}" width="19" height="46" rx="4" fill="${act?r.col:'#f1f5f9'}" stroke="${act?r.col:'#cbd5e1'}"/>`;
+      out += `<text x="${x+9.5}" y="${y0+37}" text-anchor="middle" font-size="9.5" font-weight="700" fill="${act?'#fff':'#94a3b8'}">${i}</text>`;
+    }
+  });
+  svg.innerHTML = out;
+}
+condEl.onchange = render;
+render();
+
+</script>
+</body>
+</html>

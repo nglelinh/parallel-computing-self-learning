@@ -21,3 +21,7 @@ This gallery collects the visual diagrams and interactive simulations illustrati
 ![Diagram 02_03_roofline_model]({{ site.baseurl }}/public/images/diagrams/svg/02_03_roofline_model.svg)
 
 ![Diagram 02_04_load_balancing]({{ site.baseurl }}/public/images/diagrams/svg/02_04_load_balancing.svg)
+
+{% include interactive-frame.html path="interactives/chapter02/amdahl_gustafson.html" title="Interactive: Amdahl's Law vs. Gustafson's Law" height="460px" %}
+
+{% include interactive-frame.html path="interactives/chapter02/roofline_model.html" title="Interactive: Roofline Performance Model" height="440px" %}

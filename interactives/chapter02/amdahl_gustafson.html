@@ -1,0 +1,117 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Amdahl vs Gustafson Law</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body { font-family: 'Segoe UI', system-ui, -apple-system, sans-serif; background: #f8fafc; color: #0f172a; padding: 14px; line-height: 1.45; }
+  .card { background: #ffffff; border: 1px solid #e2e8f0; border-radius: 12px; padding: 16px; max-width: 880px; margin: 0 auto; box-shadow: 0 2px 8px rgba(15,23,42,0.05); }
+  h2 { font-size: 1.05rem; color: #1e293b; margin-bottom: 10px; display: flex; align-items: center; gap: 8px; }
+  .controls { display: flex; flex-wrap: wrap; gap: 12px; align-items: center; background: #f1f5f9; padding: 10px 14px; border-radius: 8px; margin-bottom: 12px; font-size: 0.88rem; }
+  .ctrl { display: flex; align-items: center; gap: 6px; }
+  label { font-weight: 600; color: #334155; }
+  input[type=range] { accent-color: #2563eb; cursor: pointer; }
+  select, button { padding: 6px 12px; border-radius: 6px; border: 1px solid #cbd5e1; background: #fff; font-weight: 600; font-size: 0.84rem; cursor: pointer; color: #1e293b; }
+  button.primary { background: #2563eb; color: #fff; border-color: #2563eb; }
+  button.primary:hover { background: #1d4ed8; }
+  button.active { background: #0d9488; color: #fff; border-color: #0d9488; }
+  .stats { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 8px; margin-top: 10px; }
+  .stat { background: #f8fafc; border: 1px solid #e2e8f0; border-radius: 8px; padding: 8px 10px; text-align: center; }
+  .stat .k { font-size: 0.75rem; color: #64748b; text-transform: uppercase; letter-spacing: 0.03em; }
+  .stat .v { font-size: 1.12rem; font-weight: 700; color: #0f172a; margin-top: 2px; }
+  .v.blue { color: #2563eb; } .v.teal { color: #0d9488; } .v.red { color: #e11d48; } .v.amber { color: #d97706; }
+  svg { width: 100%; height: auto; display: block; background: #fff; border: 1px solid #e2e8f0; border-radius: 8px; }
+  .note { margin-top: 8px; font-size: 0.82rem; color: #475569; background: #eff6ff; border-left: 3px solid #2563eb; padding: 8px 10px; border-radius: 4px; }
+</style>
+</head>
+<body>
+<div class="card">
+
+  <h2>Amdahl's Law vs. Gustafson's Law (Fixed vs. Scaled Problem Size)</h2>
+  <div class="controls">
+    <div class="ctrl"><label for="sSlider">Serial Fraction s:</label><input id="sSlider" type="range" min="1" max="50" value="10" /><span id="sVal">10%</span></div>
+    <div class="ctrl"><label for="pSlider">Processors P:</label><input id="pSlider" type="range" min="1" max="64" value="16" /><span id="pVal">16</span></div>
+  </div>
+  <svg id="chart" viewBox="0 0 760 280"></svg>
+  <div class="stats">
+    <div class="stat"><div class="k">Amdahl Speedup S(P)</div><div class="v red" id="amVal">-</div></div>
+    <div class="stat"><div class="k">Amdahl Ceiling (1/s)</div><div class="v amber" id="ceilVal">-</div></div>
+    <div class="stat"><div class="k">Gustafson Speedup</div><div class="v teal" id="guVal">-</div></div>
+    <div class="stat"><div class="k">Parallel Efficiency (Amdahl)</div><div class="v blue" id="effVal">-</div></div>
+  </div>
+  <div class="note" id="insight"></div>
+
+</div>
+<script>
+
+const sSlider = document.getElementById('sSlider');
+const pSlider = document.getElementById('pSlider');
+const svg = document.getElementById('chart');
+function render() {
+  const s = Number(sSlider.value) / 100;
+  const P = Number(pSlider.value);
+  document.getElementById('sVal').textContent = Math.round(s*100) + '%';
+  document.getElementById('pVal').textContent = P;
+  const am = 1 / (s + (1 - s) / P);
+  const gu = s + (1 - s) * P;
+  const ceil = 1 / s;
+  document.getElementById('amVal').textContent = am.toFixed(2) + 'x';
+  document.getElementById('ceilVal').textContent = ceil.toFixed(1) + 'x';
+  document.getElementById('guVal').textContent = gu.toFixed(2) + 'x';
+  document.getElementById('effVal').textContent = ((am / P) * 100).toFixed(1) + '%';
+  document.getElementById('insight').textContent =
+    `With s = ${(s*100).toFixed(0)}%, Amdahl's fixed-workload speedup can NEVER exceed ${ceil.toFixed(1)}x even with infinite cores. Scaling the workload with P (Gustafson) reaches ${gu.toFixed(2)}x on ${P} cores.`;
+
+  const W = 760, H = 280, padL = 54, padR = 24, padT = 20, padB = 38;
+  const maxP = 64, maxY = 64;
+  const xOf = p => padL + ((p - 1) / (maxP - 1)) * (W - padL - padR);
+  const yOf = y => H - padB - (Math.min(y, maxY) / maxY) * (H - padT - padB);
+
+  let out = `<rect width="${W}" height="${H}" fill="#ffffff"/>`;
+  for (let y = 0; y <= 64; y += 16) {
+    const yy = yOf(y);
+    out += `<line x1="${padL}" y1="${yy}" x2="${W-padR}" y2="${yy}" stroke="#e2e8f0" stroke-width="1"/>`;
+    out += `<text x="${padL-8}" y="${yy+4}" text-anchor="end" font-size="11" fill="#64748b">${y}x</text>`;
+  }
+  for (let p of [1, 16, 32, 48, 64]) {
+    const xx = xOf(p);
+    out += `<line x1="${xx}" y1="${padT}" x2="${xx}" y2="${H-padB}" stroke="#e2e8f0" stroke-width="1"/>`;
+    out += `<text x="${xx}" y="${H-16}" text-anchor="middle" font-size="11" fill="#64748b">P=${p}</text>`;
+  }
+  // Ideal line
+  out += `<line x1="${xOf(1)}" y1="${yOf(1)}" x2="${xOf(64)}" y2="${yOf(64)}" stroke="#cbd5e1" stroke-width="1.5" stroke-dasharray="5,4"/>`;
+  // Amdahl ceiling
+  if (ceil <= maxY) {
+    out += `<line x1="${padL}" y1="${yOf(ceil)}" x2="${W-padR}" y2="${yOf(ceil)}" stroke="#d97706" stroke-width="1.4" stroke-dasharray="4,4"/>`;
+    out += `<text x="${W-padR-4}" y="${yOf(ceil)-5}" text-anchor="end" font-size="11" font-weight="700" fill="#d97706">Ceiling 1/s = ${ceil.toFixed(1)}x</text>`;
+  }
+  // Curves
+  let dAm = '', dGu = '';
+  for (let p = 1; p <= maxP; p++) {
+    const ya = 1 / (s + (1 - s) / p);
+    const yg = s + (1 - s) * p;
+    dAm += (p === 1 ? 'M' : 'L') + xOf(p).toFixed(1) + ',' + yOf(ya).toFixed(1) + ' ';
+    dGu += (p === 1 ? 'M' : 'L') + xOf(p).toFixed(1) + ',' + yOf(yg).toFixed(1) + ' ';
+  }
+  out += `<path d="${dGu}" fill="none" stroke="#0d9488" stroke-width="2.8"/>`;
+  out += `<path d="${dAm}" fill="none" stroke="#e11d48" stroke-width="2.8"/>`;
+  // Current P marker
+  out += `<line x1="${xOf(P)}" y1="${padT}" x2="${xOf(P)}" y2="${H-padB}" stroke="#2563eb" stroke-width="1.5" stroke-dasharray="3,3"/>`;
+  out += `<circle cx="${xOf(P)}" cy="${yOf(gu)}" r="5.5" fill="#0d9488" stroke="#fff" stroke-width="2"/>`;
+  out += `<circle cx="${xOf(P)}" cy="${yOf(am)}" r="5.5" fill="#e11d48" stroke="#fff" stroke-width="2"/>`;
+  // Legend
+  out += `<rect x="${padL+10}" y="${padT+4}" width="215" height="44" rx="6" fill="#f8fafc" stroke="#e2e8f0"/>`;
+  out += `<line x1="${padL+20}" y1="${padT+18}" x2="${padL+42}" y2="${padT+18}" stroke="#0d9488" stroke-width="3"/>`;
+  out += `<text x="${padL+48}" y="${padT+22}" font-size="11.5" font-weight="600" fill="#0f172a">Gustafson (Scaled Work)</text>`;
+  out += `<line x1="${padL+20}" y1="${padT+36}" x2="${padL+42}" y2="${padT+36}" stroke="#e11d48" stroke-width="3"/>`;
+  out += `<text x="${padL+48}" y="${padT+40}" font-size="11.5" font-weight="600" fill="#0f172a">Amdahl (Fixed Work)</text>`;
+  svg.innerHTML = out;
+}
+sSlider.oninput = pSlider.oninput = render;
+render();
+
+</script>
+</body>
+</html>

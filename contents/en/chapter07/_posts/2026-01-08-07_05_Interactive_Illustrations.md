@@ -15,3 +15,5 @@ This page brings together the visual aids and interactive explorations for the c
 - **Privatization & Halo Tiling**: compare DRAM traffic before and after Shared-Memory staging.
 
 As you experiment, vary one parameter at a time (block size, memory stride, tile dimension) and observe how latency and throughput respond before writing production kernels.
+
+{% include interactive-frame.html path="interactives/chapter07/prefix_scan_tree.html" title="Interactive: Blelloch Exclusive Prefix Scan" height="400px" %}

@@ -28,6 +28,9 @@ Traffic per GPU stays **bounded independent of $P$**!
    - **Tensor Parallelism (TP)**: split individual layer GEMMs across NVLink-connected GPUs inside one node.
    - **Pipeline Parallelism (PP)**: assign sequential Transformer layers across nodes using micro-batches to shrink pipeline bubbles.
 
+
+{% include interactive-frame.html path="interactives/chapter10/ring_allreduce.html" title="Interactive: Ring-AllReduce GPU Ring Visualizer" height="450px" %}
+
 ## Self-Check
 
 1. For $M = 1\text{ GB}$ across $P = 8$ GPUs on a $200\text{ GB/s}$ ring, what is the minimum bandwidth-limited Ring-AllReduce time in milliseconds?

@@ -35,6 +35,9 @@ Consider a GPU with $\pi_{\text{peak}} = 20\text{ TFLOP/s}$ and $\beta_{\text{me
 - FP32 AXPY (`y[i] = a*x[i] + y[i]`): 2 FLOPs per 12 Bytes ⇒ $I = 0.17 \ll 20$ → heavily **Memory-Bound** (capped at $167\text{ GFLOP/s}$).
 - $N \times N$ GEMM ($2N^3$ FLOPs, $12N^2$ Bytes): $I = N/6$. At $N=1024$, $I \approx 170 \gg 20$ → **Compute-Bound** once tiled.
 
+
+{% include interactive-frame.html path="interactives/chapter02/roofline_model.html" title="Interactive: Roofline Performance Model" height="440px" %}
+
 ## Self-Check Exercises
 
 1. A CPU has $\pi_{\text{peak}} = 400\text{ GFLOP/s}$ and $\beta_{\text{mem}} = 50\text{ GB/s}$. Find $I^*$ and the peak achievable GFLOP/s for an FP64 dot product.

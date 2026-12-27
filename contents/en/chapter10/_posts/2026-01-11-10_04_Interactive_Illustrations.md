@@ -15,3 +15,5 @@ This page gathers the visual diagrams and interactive explorations for Chapter 1
 - **3D Parallelism**: balance VRAM limits against interconnect bandwidth.
 
 Experiment by varying the process count $P$, message payload, or network latency to build intuition for real communication overhead.
+
+{% include interactive-frame.html path="interactives/chapter10/ring_allreduce.html" title="Interactive: Ring-AllReduce GPU Ring Visualizer" height="450px" %}

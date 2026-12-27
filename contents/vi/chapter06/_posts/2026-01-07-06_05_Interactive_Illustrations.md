@@ -15,3 +15,5 @@ Trang này tổng hợp các minh họa trực quan giúp bạn kiểm chứng n
 - **Memory Coalescing & Bank Padding**: so sánh số giao dịch bộ nhớ khi stride = 1 vs stride = 32.
 
 Khi tự thực hành, hãy thay đổi từng tham số một (kích thước block, bước nhảy bộ nhớ, kích thước tile) và quan sát độ trễ hoặc băng thông thay đổi như thế nào trước khi viết mã thực tế.
+
+{% include interactive-frame.html path="interactives/chapter06/warp_divergence.html" title="Mô phỏng tương tác: CUDA Warp Divergence" height="400px" %}

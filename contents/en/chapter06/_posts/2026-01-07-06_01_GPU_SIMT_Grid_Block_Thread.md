@@ -33,6 +33,9 @@ if ((tid / 32) % 2 == 0) {
 }
 ```
 
+
+{% include interactive-frame.html path="interactives/chapter06/warp_divergence.html" title="Interactive: CUDA Warp Divergence Visualizer" height="400px" %}
+
 ## Self-Check
 
 1. A GPU has 80 SMs, each supporting up to 64 resident warps. What is the maximum number of concurrent threads on the device?

@@ -30,6 +30,9 @@ To filter positive elements from `A` into a dense array `Out` in parallel:
 2. Run **Exclusive Scan** on `flag` to obtain exact destination indices `pos`.
 3. Every thread with `flag[i] == 1` writes `Out[pos[i]] = A[i]`—**zero atomics required**.
 
+
+{% include interactive-frame.html path="interactives/chapter07/prefix_scan_tree.html" title="Interactive: Blelloch Exclusive Prefix Scan" height="400px" %}
+
 ## Self-Check
 
 1. Trace Blelloch's algorithm by hand on `[2, 4, 1, 3]` (after Up-Sweep, after zeroing root, and after Down-Sweep).

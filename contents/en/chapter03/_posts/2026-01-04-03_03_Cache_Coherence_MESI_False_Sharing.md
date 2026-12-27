@@ -38,6 +38,9 @@ PaddedCounter counts[8]; // Mỗi luồng nằm riêng trên 1 dòng cache 64B!
 
 Incrementing $2 \times 10^8$ times across 4 cores: `long c[4]` (false sharing) takes $\approx 950\text{ ms}$; `alignas(64)` or a local accumulator drops it to $\approx 55\text{ ms}$ (**17x faster**!).
 
+
+{% include interactive-frame.html path="interactives/chapter03/false_sharing.html" title="Interactive: Cache Line False Sharing (MESI)" height="430px" %}
+
 ## Self-Check Exercises
 
 1. If two threads only **read** two variables on the same 64-byte cache line, does False Sharing occur?

@@ -53,3 +53,5 @@ On one AVX2+FMA core, an L2/L3-resident `float` dot product ($N=10^6$) drops fro
 2. $512 / 64 = 8$ `double` values.
 
 </details>
+
+{% include interactive-frame.html path="interactives/chapter05/cpu_viz_simd_lanes.html?lang=en" title="CPU Viz Simulator: Scalar vs SIMD AVX2 (8-Lane FMA Vector Unit)" description="Compare instruction counts and 256-bit YMM vector lane utilization for Scalar vs AVX2 SIMD SAXPY execution." height="600px" %}

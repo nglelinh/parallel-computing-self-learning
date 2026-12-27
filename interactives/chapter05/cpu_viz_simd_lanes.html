@@ -1,0 +1,477 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>CPU Viz: Scalar vs SIMD (AVX2 8-Lane) Execution</title>
+<style>
+:root {
+  --bg: #f6f9fb;
+  --panel: #ffffff;
+  --border: #cbd5e1;
+  --border-strong: #94a3b8;
+  --text: #0f172a;
+  --muted: #475569;
+  --pcb: #11694f;
+  --pcb-soft: #ecfdf5;
+  --pcb-border: #6ee7b7;
+  --chip: #1e252d;
+  --chip-mid: #334155;
+  --accent: #0284c7;
+  --accent-soft: #e0f2fe;
+  --warn: #d97706;
+  --warn-soft: #fef3c7;
+  --danger: #dc2626;
+  --danger-soft: #fee2e2;
+  --gold: #eab308;
+  --mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+  --sans: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+}
+* { box-sizing: border-box; margin: 0; padding: 0; }
+body {
+  font-family: var(--sans);
+  background: var(--bg);
+  background-image: radial-gradient(#cbd5e1 1px, transparent 1px);
+  background-size: 18px 18px;
+  color: var(--text);
+  padding: 12px;
+  line-height: 1.4;
+}
+.app {
+  max-width: 1080px;
+  margin: 0 auto;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+.topbar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  background: var(--panel);
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  padding: 10px 14px;
+  box-shadow: 0 2px 8px rgba(15,23,42,0.04);
+}
+.seg {
+  display: inline-flex;
+  background: #f1f5f9;
+  border: 1px solid var(--border);
+  border-radius: 9px;
+  padding: 3px;
+  gap: 3px;
+}
+.seg button {
+  border: none;
+  background: transparent;
+  padding: 6px 12px;
+  border-radius: 7px;
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--muted);
+  cursor: pointer;
+  transition: all 0.15s;
+}
+.seg button.active {
+  background: var(--pcb);
+  color: #ffffff;
+  box-shadow: 0 1px 4px rgba(17,105,79,0.28);
+}
+.seg button.active.bad {
+  background: var(--danger);
+  box-shadow: 0 1px 4px rgba(220,38,38,0.28);
+}
+.controls {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+.btn {
+  border: 1px solid var(--border);
+  background: #ffffff;
+  color: var(--text);
+  border-radius: 8px;
+  padding: 6px 11px;
+  font-size: 12.5px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: all 0.15s;
+}
+.btn:hover { background: #f8fafc; border-color: var(--border-strong); }
+.btn.primary { background: var(--pcb); color: #fff; border-color: var(--pcb); }
+.btn.primary:hover { background: #0d5640; }
+.clock-pill {
+  font-family: var(--mono);
+  font-size: 13px;
+  font-weight: 700;
+  background: #0f172a;
+  color: #38bdf8;
+  padding: 5px 11px;
+  border-radius: 8px;
+  min-width: 104px;
+  text-align: center;
+}
+.metrics {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 8px;
+}
+@media (max-width: 720px) {
+  .metrics { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+.metric {
+  background: var(--panel);
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  padding: 8px 11px;
+}
+.metric .label {
+  font-size: 11px;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  color: var(--muted);
+  font-weight: 600;
+}
+.metric .val {
+  font-family: var(--mono);
+  font-size: 17px;
+  font-weight: 700;
+  margin-top: 2px;
+  color: var(--text);
+}
+.metric .val.good { color: var(--pcb); }
+.metric .val.bad { color: var(--danger); }
+.metric .val.warn { color: var(--warn); }
+.main-grid {
+  display: grid;
+  grid-template-columns: 1.55fr 1fr;
+  gap: 10px;
+}
+@media (max-width: 840px) {
+  .main-grid { grid-template-columns: 1fr; }
+}
+.card {
+  background: var(--panel);
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  padding: 12px;
+  box-shadow: 0 2px 8px rgba(15,23,42,0.04);
+}
+.card-title {
+  font-size: 12px;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  color: var(--muted);
+  margin-bottom: 8px;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+.narration {
+  background: var(--pcb-soft);
+  border: 1px solid var(--pcb-border);
+  border-radius: 10px;
+  padding: 10px 13px;
+  font-size: 13.5px;
+  color: #064e3b;
+  min-height: 48px;
+}
+.narration.bad {
+  background: var(--danger-soft);
+  border-color: #fca5a5;
+  color: #7f1d1d;
+}
+.code-box {
+  font-family: var(--mono);
+  font-size: 12px;
+  line-height: 1.55;
+  background: #0f172a;
+  color: #e2e8f0;
+  border-radius: 9px;
+  padding: 10px;
+  overflow-x: auto;
+}
+.code-line {
+  padding: 1px 6px;
+  border-radius: 4px;
+  white-space: pre;
+}
+.code-line.hl {
+  background: rgba(56, 189, 248, 0.22);
+  border-left: 3px solid #38bdf8;
+  color: #ffffff;
+}
+.code-line.hl-bad {
+  background: rgba(248, 113, 113, 0.25);
+  border-left: 3px solid #f87171;
+  color: #ffffff;
+}
+.legend {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  font-size: 11.5px;
+  color: var(--muted);
+  margin-top: 8px;
+}
+.dot {
+  display: inline-block;
+  width: 9px;
+  height: 9px;
+  border-radius: 50%;
+  margin-right: 4px;
+  vertical-align: middle;
+}
+svg { width: 100%; height: auto; display: block; }
+</style>
+</head>
+<body>
+<div class="app">
+  <div class="topbar">
+    <div class="seg" id="modeSeg">
+      <button data-mode="scalar" class="active bad" id="btnScalar"></button>
+      <button data-mode="simd" id="btnSimd"></button>
+    </div>
+    <div class="controls">
+      <button class="btn primary" id="btnPlay"></button>
+      <button class="btn" id="btnStep"></button>
+      <button class="btn" id="btnReset"></button>
+      <span class="clock-pill" id="clockEl">0 inst</span>
+    </div>
+  </div>
+
+  <div class="metrics">
+    <div class="metric"><div class="label" id="lblElem"></div><div class="val" id="valElem">0 / 16</div></div>
+    <div class="metric"><div class="label" id="lblInst"></div><div class="val" id="valInst">0</div></div>
+    <div class="metric"><div class="label" id="lblLanes"></div><div class="val" id="valLanes">1 / 8</div></div>
+    <div class="metric"><div class="label" id="lblSpeed"></div><div class="val" id="valSpeed">1.0×</div></div>
+  </div>
+
+  <div class="narration bad" id="narration"></div>
+
+  <div class="main-grid">
+    <div class="card">
+      <div class="card-title"><span id="svgTitle"></span><span id="stepBadge" style="font-family:var(--mono);font-size:11px;"></span></div>
+      <svg id="viz" viewBox="0 0 640 320"></svg>
+      <div class="legend" id="legendEl"></div>
+    </div>
+    <div class="card">
+      <div class="card-title"><span id="codeTitle"></span></div>
+      <div class="code-box" id="codeBox"></div>
+      <div style="margin-top:10px;font-size:12px;color:var(--muted);" id="takeawayBox"></div>
+    </div>
+  </div>
+</div>
+
+<script>
+const isEn = new URLSearchParams(location.search).get('lang') === 'en';
+const T = isEn ? {
+  scalar: 'Scalar (1 float / op)',
+  simd: 'SIMD AVX2 (8 floats / op)',
+  play: '▶ Play', pause: '⏸ Pause', step: 'Step +1', reset: '↺ Reset',
+  elem: 'Elements Computed', inst: 'Instructions Executed', lanes: 'Active ALU Lanes', speed: 'Instruction Speedup',
+  svgTitle: 'Single CPU Core: 256-bit YMM Vector Register & 8-Lane FMA ALU',
+  codeTitle: 'C++ Scalar vs AVX2 Intrinsics (SAXPY: y = a*x + y)',
+  legend: '<span class="dot" style="background:#11694f"></span>Active Vector Lane &nbsp; <span class="dot" style="background:#cbd5e1"></span>Idle / Wasted Lane (7 of 8 idle in Scalar!) &nbsp; <span class="dot" style="background:#0284c7"></span>Completed Output y[i]',
+  scalarTake: '<b>Scalar waste:</b> Modern x86/ARM cores already have 256-bit or 512-bit vector ALUs. Scalar code uses only Lane 0 and leaves 7 of 8 floating-point lanes dark — requiring 64 instructions for 16 floats.',
+  simdTake: '<b>SIMD AVX2 power:</b> One <code>vfmadd213ps</code> instruction computes 8 floats in a single cycle! 16 elements finish in just 2 vector chunks (8 instructions total — 8× fewer instructions!).',
+  initScalar: 'Scalar SAXPY (y[i] = 2*x[i] + y[i]) on 16 floats: only 1 of 8 ALU lanes is used per instruction. Press Play or Step.',
+  initSimd: 'SIMD AVX2 SAXPY on 16 floats: 8 floats loaded into ymm0/ymm1 and fused-multiply-added in ONE instruction! Press Play or Step.',
+  scalarStep: (i, inst) => `Iteration i=${i}: load x[${i}], load y[${i}], fmadd, store y[${i}] (4 instructions). Lanes 1..7 sit idle! Total: ${inst} instructions.`,
+  simdStep: (chunk, inst) => `Vector chunk ${chunk} (indices ${chunk*8}..${chunk*8+7}): vmovups x, vmovups y, vfmadd213ps (8 floats at once!), vmovups store. Total: ${inst} instructions.`,
+  doneScalar: (inst) => `Done! 16 floats took ${inst} instructions (only 12.5% of the core's 8-lane vector width utilized).`,
+  doneSimd: (inst) => `Done! 16 floats took only ${inst} instructions — 8× fewer instructions & 100% vector lane utilization!`,
+} : {
+  scalar: 'Vô hướng (1 float / lệnh)',
+  simd: 'SIMD AVX2 (8 float / lệnh)',
+  play: '▶ Chạy', pause: '⏸ Tạm dừng', step: 'Bước +1', reset: '↺ Đặt lại',
+  elem: 'Phần tử đã tính', inst: 'Số lệnh đã thực thi', lanes: 'Làn ALU hoạt động', speed: 'Tăng tốc số lệnh',
+  svgTitle: 'Bên trong 1 Nhân CPU: Thanh ghi Vector YMM 256-bit & ALU 8 Làn',
+  codeTitle: 'Mã C++ Vô hướng vs AVX2 Intrinsics (SAXPY: y = a*x + y)',
+  legend: '<span class="dot" style="background:#11694f"></span>Làn ALU đang tính &nbsp; <span class="dot" style="background:#cbd5e1"></span>Làn bị bỏ trống (7/8 làn ngủ ở Scalar!) &nbsp; <span class="dot" style="background:#0284c7"></span>Kết quả y[i] đã ghi',
+  scalarTake: '<b>Lãng phí ở mã vô hướng:</b> Nhân CPU hiện đại có sẵn ALU vector 256-bit (8 làn float). Mã tuần tự chỉ dùng Làn 0 và bỏ trống 7 làn còn lại — tốn tới 64 lệnh cho 16 phần tử.',
+  simdTake: '<b>Sức mạnh SIMD AVX2:</b> Một lệnh <code>vfmadd213ps</code> tính đồng thời 8 số float trong 1 chu kỳ! 16 phần tử chỉ cần 2 đợt vector (8 lệnh — giảm 8× số lệnh!).',
+  initScalar: 'Vô hướng SAXPY (y[i] = 2*x[i] + y[i]) trên 16 float: mỗi bước chỉ dùng 1/8 làn ALU. Bấm Chạy hoặc Bước +1.',
+  initSimd: 'SIMD AVX2 trên 16 float: nạp 8 float vào thanh ghi ymm0/ymm1 và tính FMA trong ĐÚNG 1 lệnh! Bấm Chạy hoặc Bước +1.',
+  scalarStep: (i, inst) => `Vòng lặp i=${i}: nạp x[${i}], nạp y[${i}], nhân-cộng, lưu y[${i}] (4 lệnh). 7 làn còn lại bỏ trống! Tổng: ${inst} lệnh.`,
+  simdStep: (chunk, inst) => `Đợt vector ${chunk} (chỉ số ${chunk*8}..${chunk*8+7}): nạp 8 x, nạp 8 y, vfmadd213ps (8 float cùng lúc!), lưu 8 y. Tổng: ${inst} lệnh.`,
+  doneScalar: (inst) => `Hoàn tất! 16 phần tử tốn ${inst} lệnh (chỉ khai thác 12.5% chiều rộng vector 8 làn của nhân CPU).`,
+  doneSimd: (inst) => `Hoàn tất! 16 phần tử chỉ tốn ${inst} lệnh — giảm 8× số lệnh và khai thác 100% cả 8 làn ALU!`,
+};
+
+const CODE = {
+  scalar: [
+    '// Scalar loop: 1 float per iteration',
+    'for (int i = 0; i < 16; ++i) {',
+    '  float xv = x[i];         // vmovss (1 lane)',
+    '  float yv = y[i];         // vmovss (1 lane)',
+    '  y[i] = a * xv + yv;      // vfmadd213ss (1 lane!)',
+    '} // Total: 64 instructions',
+  ],
+  simd: [
+    '// AVX2 SIMD (or #pragma omp simd): 8 floats/step',
+    '__m256 va = _mm256_set1_ps(a);',
+    'for (int i = 0; i < 16; i += 8) {',
+    '  __m256 vx = _mm256_loadu_ps(&x[i]);  // 8 floats',
+    '  __m256 vy = _mm256_loadu_ps(&y[i]);  // 8 floats',
+    '  vy = _mm256_fmadd_ps(va, vx, vy);    // 8 FMAs!',
+    '  _mm256_storeu_ps(&y[i], vy);         // 8 floats',
+    '} // Total: 8 instructions (8x fewer!)',
+  ],
+};
+
+let mode = 'scalar', stepIdx = 0, timer = null, events = [];
+
+function buildEvents(m) {
+  const ev = [];
+  if (m === 'scalar') {
+    for (let i = 0; i < 16; i++) {
+      const inst = (i + 1) * 4;
+      ev.push({
+        done: i + 1, inst, activeStart: i, activeCount: 1,
+        msg: T.scalarStep(i, inst), hlLine: 4
+      });
+    }
+  } else {
+    for (let c = 0; c < 2; c++) {
+      const inst = (c + 1) * 4;
+      ev.push({
+        done: (c + 1) * 8, inst, activeStart: c * 8, activeCount: 8,
+        msg: T.simdStep(c, inst), hlLine: 5
+      });
+    }
+  }
+  return ev;
+}
+
+function renderSvg(st) {
+  const svg = document.getElementById('viz');
+  const isSimd = mode === 'simd';
+  let h = '';
+
+  // Top: Memory Array x[0..15]
+  h += `<rect x="16" y="10" width="608" height="62" rx="9" fill="#ffffff" stroke="#94a3b8"/>`;
+  h += `<text x="28" y="27" fill="#0f172a" font-size="11" font-weight="700">RAM / L1 Input: x[0..15] (16 × 32-bit float = 64B)</text>`;
+  for (let i = 0; i < 16; i++) {
+    const bx = 28 + i * 36.5;
+    const isAct = st && i >= st.activeStart && i < st.activeStart + st.activeCount;
+    const isDone = st && i < st.done && !isAct;
+    const fill = isAct ? '#11694f' : (isDone ? '#bae6fd' : '#f1f5f9');
+    const txtColor = isAct ? '#ffffff' : '#334155';
+    h += `<rect x="${bx}" y="35" width="33" height="28" rx="4" fill="${fill}" stroke="${isAct?'#064e3b':'#cbd5e1'}"/>`;
+    h += `<text x="${bx+16.5}" y="53" fill="${txtColor}" font-size="10" font-weight="700" text-anchor="middle" font-family="monospace">x${i}</text>`;
+  }
+
+  // Middle: 256-bit YMM Vector Register & 8-Lane ALU
+  h += `<rect x="16" y="88" width="608" height="144" rx="11" fill="#1e252d" stroke="#475569" stroke-width="1.6"/>`;
+  h += `<text x="30" y="108" fill="#e2e8f0" font-size="11.5" font-weight="700">256-bit YMM Register &amp; 8-Lane FMA Vector Unit (Inside 1 CPU Core)</text>`;
+  h += `<text x="610" y="108" fill="${isSimd?'#34d399':'#f87171'}" font-size="11" font-weight="700" text-anchor="end" font-family="monospace">${isSimd ? '8/8 LANES ACTIVE (100%)' : '1/8 LANES ACTIVE (12.5%)'}</text>`;
+
+  for (let lane = 0; lane < 8; lane++) {
+    const lx = 30 + lane * 73;
+    const active = st && (isSimd || lane === 0);
+    const fill = active ? '#11694f' : '#334155';
+    const stroke = active ? '#34d399' : '#475569';
+    h += `<rect x="${lx}" y="120" width="65" height="96" rx="7" fill="${fill}" stroke="${stroke}" stroke-width="${active?2:1}"/>`;
+    h += `<text x="${lx+32.5}" y="137" fill="${active?'#a7f3d0':'#94a3b8'}" font-size="9.5" font-weight="700" text-anchor="middle" font-family="monospace">Lane ${lane}</text>`;
+    if (active) {
+      const idx = isSimd ? st.activeStart + lane : st.activeStart;
+      h += `<text x="${lx+32.5}" y="160" fill="#ffffff" font-size="10.5" font-weight="700" text-anchor="middle" font-family="monospace">a·x[${idx}]</text>`;
+      h += `<text x="${lx+32.5}" y="178" fill="#fde047" font-size="10" font-weight="700" text-anchor="middle" font-family="monospace">+ y[${idx}]</text>`;
+      h += `<rect x="${lx+10}" y="189" width="45" height="18" rx="4" fill="#065f46"/>`;
+      h += `<text x="${lx+32.5}" y="201" fill="#ecfdf5" font-size="9" font-weight="700" text-anchor="middle">FMA ⚡</text>`;
+    } else {
+      h += `<text x="${lx+32.5}" y="172" fill="#64748b" font-size="10" font-weight="700" text-anchor="middle">IDLE</text>`;
+    }
+  }
+
+  // Bottom: Output Array y[0..15]
+  h += `<rect x="16" y="248" width="608" height="62" rx="9" fill="#ffffff" stroke="#94a3b8"/>`;
+  h += `<text x="28" y="265" fill="#0f172a" font-size="11" font-weight="700">Output Buffer: y[0..15] = a*x[i] + y[i]</text>`;
+  for (let i = 0; i < 16; i++) {
+    const bx = 28 + i * 36.5;
+    const isAct = st && i >= st.activeStart && i < st.activeStart + st.activeCount;
+    const isDone = st && i < st.done;
+    const fill = isAct ? '#0284c7' : (isDone ? '#e0f2fe' : '#f1f5f9');
+    const txtColor = isAct ? '#ffffff' : (isDone ? '#0369a1' : '#64748b');
+    h += `<rect x="${bx}" y="273" width="33" height="28" rx="4" fill="${fill}" stroke="${isAct?'#0369a1':'#cbd5e1'}"/>`;
+    h += `<text x="${bx+16.5}" y="291" fill="${txtColor}" font-size="10" font-weight="700" text-anchor="middle" font-family="monospace">y${i}</text>`;
+  }
+
+  svg.innerHTML = h;
+}
+
+function render() {
+  const st = stepIdx > 0 ? events[stepIdx - 1] : null;
+  document.getElementById('clockEl').textContent = `${st ? st.inst : 0} inst`;
+  document.getElementById('valElem').textContent = `${st ? st.done : 0} / 16`;
+  document.getElementById('valInst').textContent = st ? st.inst : 0;
+  document.getElementById('valInst').className = 'val ' + (mode==='scalar' ? 'bad' : 'good');
+  document.getElementById('valLanes').textContent = mode === 'scalar' ? '1 / 8 (12.5%)' : '8 / 8 (100%)';
+  document.getElementById('valLanes').className = 'val ' + (mode==='scalar' ? 'bad' : 'good');
+  document.getElementById('valSpeed').textContent = mode === 'scalar' ? '1.0×' : '8.0×';
+  document.getElementById('valSpeed').className = 'val ' + (mode==='scalar' ? 'bad' : 'good');
+  document.getElementById('stepBadge').textContent = `Step ${stepIdx}/${events.length}`;
+
+  const nar = document.getElementById('narration');
+  nar.className = 'narration ' + (mode === 'scalar' ? 'bad' : '');
+  if (!st) nar.textContent = mode === 'scalar' ? T.initScalar : T.initSimd;
+  else if (stepIdx === events.length) nar.textContent = mode === 'scalar' ? T.doneScalar(st.inst) : T.doneSimd(st.inst);
+  else nar.textContent = st.msg;
+
+  document.getElementById('codeBox').innerHTML = CODE[mode].map((l, i) =>
+    `<div class="code-line ${st && i===st.hlLine ? (mode==='scalar'?'hl-bad':'hl') : ''}">${l}</div>`
+  ).join('');
+  renderSvg(st);
+  document.getElementById('takeawayBox').innerHTML = mode === 'scalar' ? T.scalarTake : T.simdTake;
+}
+
+function stopPlay() {
+  if (timer) { clearInterval(timer); timer = null; }
+  document.getElementById('btnPlay').textContent = T.play;
+}
+
+function setMode(m) {
+  stopPlay();
+  mode = m;
+  stepIdx = 0;
+  events = buildEvents(m);
+  document.querySelectorAll('#modeSeg button').forEach(b => b.classList.toggle('active', b.dataset.mode === m));
+  render();
+}
+
+document.getElementById('btnScalar').textContent = T.scalar;
+document.getElementById('btnSimd').textContent = T.simd;
+document.getElementById('btnPlay').textContent = T.play;
+document.getElementById('btnStep').textContent = T.step;
+document.getElementById('btnReset').textContent = T.reset;
+document.getElementById('lblElem').textContent = T.elem;
+document.getElementById('lblInst').textContent = T.inst;
+document.getElementById('lblLanes').textContent = T.lanes;
+document.getElementById('lblSpeed').textContent = T.speed;
+document.getElementById('svgTitle').textContent = T.svgTitle;
+document.getElementById('codeTitle').textContent = T.codeTitle;
+document.getElementById('legendEl').innerHTML = T.legend;
+
+document.querySelectorAll('#modeSeg button').forEach(b => b.onclick = () => setMode(b.dataset.mode));
+document.getElementById('btnStep').onclick = () => { stopPlay(); if (stepIdx < events.length) { stepIdx++; render(); } };
+document.getElementById('btnReset').onclick = () => { stopPlay(); stepIdx = 0; render(); };
+document.getElementById('btnPlay').onclick = () => {
+  if (timer) { stopPlay(); return; }
+  if (stepIdx >= events.length) stepIdx = 0;
+  document.getElementById('btnPlay').textContent = T.pause;
+  timer = setInterval(() => {
+    if (stepIdx < events.length) { stepIdx++; render(); }
+    else stopPlay();
+  }, mode === 'scalar' ? 450 : 1200);
+};
+
+setMode('scalar');
+</script>
+</body>
+</html>

@@ -38,6 +38,9 @@ PaddedCounter counts[8]; // Mỗi luồng nằm riêng trên 1 dòng cache 64B!
 
 Đếm $2 \times 10^8$ bước trên 4 nhân: mảng `long c[4]` (False Sharing) mất $\approx 950\text{ ms}$; đổi sang `alignas(64)` hoặc biến cục bộ `local` giảm còn $\approx 55\text{ ms}$ (**nhanh hơn 17 lần** chỉ bằng 1 dòng khai báo!).
 
+
+{% include interactive-frame.html path="interactives/chapter03/cpu_viz_false_sharing.html" title="Mô phỏng CPU Viz: False Sharing & Xung đột MESI (Packed vs alignas(64))" description="Quan sát 4 nhân CPU giành giật cùng một Cache Line 0x1000 qua các gói RFO/Invalidate (+45 ns) so với khi tách đệm alignas(64) (+2 ns L1 hit)." height="600px" %}
+
 ## Bài tập tự kiểm tra
 
 1. Nếu hai luồng chỉ **đọc** (không ghi) hai biến nằm trên cùng một dòng cache 64 byte, có xảy ra False Sharing không?

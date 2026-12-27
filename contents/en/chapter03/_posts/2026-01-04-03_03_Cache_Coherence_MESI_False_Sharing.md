@@ -56,3 +56,5 @@ Incrementing $2 \times 10^8$ times across 4 cores: `long c[4]` (false sharing) t
 2. `std::atomic` only ensures atomicity; all four variables still share one 64B cache line.
 
 </details>
+
+{% include interactive-frame.html path="interactives/chapter03/cpu_viz_false_sharing.html?lang=en" title="CPU Viz Simulator: False Sharing & MESI Ping-Pong (Packed vs alignas(64))" description="Watch 4 CPU cores fight over cache line 0x1000 with RFO invalidations (+45 ns) vs alignas(64) padded counters (+2 ns L1 hits)." height="600px" %}

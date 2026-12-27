@@ -9,11 +9,11 @@ lesson_type: required
 excerpt: "Transforming an O(N) serial sum into an O(log N) GPU tree: eliminating warp divergence and bank conflicts via sequential addressing and warp shuffles."
 ---
 
-## The Problem: Summing Millions of Elements Without Serializing on One Accumulator
+## Summing Millions of Elements Without Serializing on One Accumulator
 
 Summing an array on a CPU is a trivial loop, yet on a GPU, having millions of threads call `atomicAdd` on one variable serializes execution to a crawl—while using a single thread leaves 99.99% of the chip idle.
 
-## Core Solution Idea: Binary Reduction Tree with Sequential Addressing
+## Binary Reduction Tree with Sequential Addressing
 
 Because addition is associative, pairwise summation halves the active elements each round, finishing in $\lceil \log_2 N \rceil$ steps. The crucial engineering detail is **how** pairs are mapped to threads:
 - **Naive interleaved indexing** (`tid % (2*s) == 0`) splits every warp into active/idle lanes (warp divergence) and triggers Shared Memory bank conflicts.
@@ -49,6 +49,9 @@ __global__ void blockReduceSum(const float* in, float* blockOut, int N) {
     }
 }
 ```
+
+
+{% include reel.html src="gpu-reduction.mp4" caption="Video animation: GPU Sequential-Addressing Parallel Reduction Tree" %}
 
 ## Self-Check
 

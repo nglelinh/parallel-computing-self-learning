@@ -9,11 +9,11 @@ lesson_type: required
 excerpt: "Che giấu độ trễ mạng bằng bộ ba MPI_Isend / MPI_Irecv / MPI_Waitall và quy trình chẩn đoán deadlock, lệch tag trong chương trình phân tán."
 ---
 
-## Bài toán: CPU nằm không trong suốt thời gian chờ gói tin biên (Halo) đi qua mạng
+## CPU nằm không trong suốt thời gian chờ gói tin biên (Halo) đi qua mạng
 
 Trong mô phỏng lưới 2D/3D phân tán, ở mỗi bước thời gian mỗi rank cần trao đổi dải biên (halo) với láng giềng. Nếu dùng `MPI_Sendrecv` chặn (blocking), toàn bộ nhân CPU phải dừng tính toán trong suốt thời gian chờ mạng ($T = T_{\text{comm}} + T_{\text{compute}}$).
 
-## Ý tưởng cốt lõi: Chồng lấp truyền thông và tính toán bằng `MPI_Isend` / `MPI_Irecv`
+## Chồng lấp truyền thông và tính toán bằng `MPI_Isend` / `MPI_Irecv`
 
 Phần lớn các điểm lưới nằm ở **vùng lõi (interior)** — chúng hoàn toàn *không phụ thuộc* vào dải biên từ máy láng giềng! Vì vậy ta chia mỗi bước thành 3 pha:
 1. Khởi phát truyền halo ngay lập tức bằng **`MPI_Isend` / `MPI_Irecv`** (trả về tức thì, card mạng DMA tự truyền ngầm).

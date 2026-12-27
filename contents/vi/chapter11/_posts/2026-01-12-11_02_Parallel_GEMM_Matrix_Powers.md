@@ -9,11 +9,11 @@ lesson_type: required
 excerpt: "Vì sao chia ma trận theo khối 2D (checkerboard) giảm lưu lượng mạng đi √P lần so với chia theo hàng 1D, và tính lũy thừa ma trận A^k trong O(log k) bước."
 ---
 
-## Bài toán: Chia ma trận theo hàng 1D làm bùng nổ lưu lượng truyền thông khi số máy $P$ tăng
+## Chia ma trận theo hàng 1D làm bùng nổ lưu lượng truyền thông khi số máy $P$ tăng
 
 Muốn nhân hai ma trận lớn $C = A \times B$ ($N \times N$) trên $P$ máy phân tán: nếu chia $A$ theo từng dải hàng ngang (1D) cho $P$ máy, thì mỗi máy vẫn phải nhận **toàn bộ ma trận $B$** ($N^2$ phần tử) để tính phần hàng của mình — tổng dữ liệu di chuyển qua mạng không giảm khi tăng $P$!
 
-## Ý tưởng cốt lõi: Phân hoạch lưới 2D (SUMMA) + Bình phương lặp cho $A^k$
+## Phân hoạch lưới 2D (SUMMA) + Bình phương lặp cho $A^k$
 
 Xếp $P = q \times q$ máy thành lưới vuông $q \times q$, mỗi máy giữ một khối con $(N/q) \times (N/q)$ của $A, B, C$. Trong thuật toán **SUMMA**:
 - Ở mỗi bước $k$, máy giữ cột khối $k$ của $A$ chỉ quảng bá (broadcast) dọc theo **hàng máy** của mình; máy giữ hàng khối $k$ của $B$ chỉ quảng bá dọc theo **cột máy**.

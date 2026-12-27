@@ -9,11 +9,11 @@ lesson_type: required
 excerpt: "Thay vòng lặp gửi tuần tự O(P) chậm chạp bằng các phép tập thể tối ưu theo cây nhị phân O(log P) và vòng băng thông tối ưu."
 ---
 
-## Bài toán: Rank 0 gửi dữ liệu cho 1024 máy bằng vòng lặp `for` tạo ra cổ chai $O(P)$
+## Rank 0 gửi dữ liệu cho 1024 máy bằng vòng lặp `for` tạo ra cổ chai $O(P)$
 
 Nếu Rank 0 dùng vòng lặp `for (int i = 1; i < P; ++i) MPI_Send(...)` để phát cấu hình cho $P = 1024$ máy, Rank 0 phải gửi tuần tự 1023 lần ($T = (P-1)(\alpha + n\beta)$) trong khi 1023 máy còn lại ngồi chờ rảnh rỗi.
 
-## Ý tưởng cốt lõi: Giao tiếp tập thể (Collectives) theo cây nhị phân $O(\log P)$
+## Giao tiếp tập thể (Collectives) theo cây nhị phân $O(\log P)$
 
 Mọi phép tập thể trong MPI (**`MPI_Bcast`**, **`MPI_Scatter`**, **`MPI_Gather`**, **`MPI_Reduce`**, **`MPI_Allreduce`**) đều yêu cầu *mọi rank trong communicator cùng gọi*. Bên trong thư viện, thuật toán tự động chuyển sang **cây nhị phân (binomial tree)** cho thông điệp nhỏ (1024 máy chỉ mất $\log_2 1024 = 10$ bước thay vì 1023 bước!) và **thuật toán vòng / Rabenseifner** cho thông điệp lớn để tối ưu băng thông mạng.
 
@@ -32,6 +32,9 @@ for (long long i = rank; i < N; i += size) {
 local_sum *= h;
 MPI_Reduce(&local_sum, &global_sum, 1, MPI_DOUBLE, MPI_SUM, 0, MPI_COMM_WORLD);
 ```
+
+
+{% include reel.html src="mpi-collectives.mp4" caption="Video minh họa: MPI_Bcast theo cây nhị phân O(log P)" %}
 
 ## Tự kiểm tra
 

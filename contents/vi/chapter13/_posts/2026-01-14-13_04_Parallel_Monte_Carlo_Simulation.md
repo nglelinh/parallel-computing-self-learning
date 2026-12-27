@@ -9,13 +9,13 @@ lesson_type: required
 excerpt: "Vì sao bài toán 'song song dễ dàng' (embarrassingly parallel) như Monte Carlo vẫn có thể cho kết quả sai lệch nghiêm trọng nếu dùng sai bộ sinh số ngẫu nhiên (RNG)."
 ---
 
-## Bài toán: Monte Carlo tưởng như dễ song song nhất, nhưng cực dễ hỏng vì lỗi RNG!
+## Monte Carlo tưởng như dễ song song nhất, nhưng cực dễ hỏng vì lỗi RNG!
 
 Mô phỏng Monte Carlo ước lượng tích phân, định giá quyền chọn tài chính hay đường đi neutron bằng cách chạy $N$ phép thử ngẫu nhiên độc lập rồi lấy trung bình (sai số giảm theo $1/\sqrt{N}$). Nếu bạn gọi hàm `rand()` chuẩn của C trong vòng lặp `#pragma omp parallel for`:
 1. `rand()` dùng một biến trạng thái toàn cục có khóa mutex $\to$ **các luồng xếp hàng chờ nhau**, chạy chậm hơn cả tuần tự!
 2. Nếu tự cấp hạt giống `seed = thread_id` cho các RNG cổ điển (như LCG), chuỗi số ngẫu nhiên giữa các luồng có thể **tương quan hoặc trùng lặp nhau**, làm sai lệch hoàn toàn kết quả thống kê!
 
-## Ý tưởng cốt lõi: Bộ sinh số ngẫu nhiên dựa trên bộ đếm (Counter-Based RNG: Philox / Threefry)
+## Bộ sinh số ngẫu nhiên dựa trên bộ đếm (Counter-Based RNG: Philox / Threefry)
 
 Thay vì cập nhật trạng thái tuần tự kiểu cũ, các bộ sinh hiện đại như **Philox** (mặc định trong PyTorch, JAX, cuRAND) là một hàm băm mật mã siêu nhẹ:
 

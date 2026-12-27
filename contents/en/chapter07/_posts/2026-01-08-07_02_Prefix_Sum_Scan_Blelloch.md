@@ -9,11 +9,11 @@ lesson_type: required
 excerpt: "Breaking an apparently serial recurrence to power parallel stream compaction and Radix Sort with the O(N) work-efficient Blelloch scan."
 ---
 
-## The Problem: A Recurrence That Looks Inherently Sequential
+## A Recurrence That Looks Inherently Sequential
 
 Given $a = [a_0, \dots, a_{n-1}]$, an **exclusive scan** computes $y_i = \sum_{j < i} a_j$ (e.g., `[3, 1, 7, 0]` $\to$ `[0, 3, 4, 11]`). Because $y_i = y_{i-1} + a_{i-1}$, each output appears to depend on the previous one. Yet scan is the backbone of stream compaction, parallel memory allocation, and GPU Radix Sort.
 
-## Core Solution Idea: Trading Work vs. Span via the Two-Phase Blelloch Tree
+## Trading Work vs. Span via the Two-Phase Blelloch Tree
 
 Two classic algorithms solve scan in $O(\log N)$ depth:
 1. **Hillis–Steele**: finishes in $\log_2 N$ steps, but performs **$O(N \log N)$** additions—doing 20x wasted work for $N = 10^6$!
@@ -32,6 +32,9 @@ To filter positive elements from `A` into a dense array `Out` in parallel:
 
 
 {% include interactive-frame.html path="interactives/chapter07/prefix_scan_tree.html" title="Interactive: Blelloch Exclusive Prefix Scan" height="400px" %}
+
+
+{% include reel.html src="prefix-scan.mp4" caption="Video animation: Work-Efficient Blelloch Exclusive Prefix Scan" %}
 
 ## Self-Check
 

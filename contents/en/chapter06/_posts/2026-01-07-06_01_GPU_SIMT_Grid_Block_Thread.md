@@ -9,11 +9,11 @@ lesson_type: required
 excerpt: "Why GPUs trade complex control logic for thousands of lightweight threads, how 32-thread SIMT warps hide latency, and why warp divergence hurts throughput."
 ---
 
-## The Problem: Latency-Optimized CPUs Stall on Millions of Independent Operations
+## Latency-Optimized CPUs Stall on Millions of Independent Operations
 
 A modern CPU devotes most of its silicon area to branch predictors, out-of-order schedulers, and deep caches so that a *single* thread finishes as fast as possible. When computing a 10-million-element vector update or large matrix multiply, however, sophisticated speculation adds overhead without multiplying arithmetic throughput—and 300-cycle DRAM latency leaves ALUs starved.
 
-## Core Solution Idea: Hide Latency via SIMT and Zero-Cost Warp Switching
+## Hide Latency via SIMT and Zero-Cost Warp Switching
 
 GPUs invert this trade-off: they strip down per-core control logic and pack thousands of ALUs into **Streaming Multiprocessors (SMs)**. Instead of avoiding memory latency with huge caches, an SM keeps dozens of thread groups resident simultaneously and switches away from a stalled group in **a single clock cycle**.
 
@@ -35,6 +35,9 @@ if ((tid / 32) % 2 == 0) {
 
 
 {% include interactive-frame.html path="interactives/chapter06/warp_divergence.html" title="Interactive: CUDA Warp Divergence Visualizer" height="400px" %}
+
+
+{% include reel.html src="warp-divergence.mp4" caption="Video animation: CUDA SIMT Warp Divergence vs. warp-aligned branching" %}
 
 ## Self-Check
 

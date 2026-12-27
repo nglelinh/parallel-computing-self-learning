@@ -9,11 +9,11 @@ lesson_type: required
 excerpt: "Vì sao MPI dễ sập khi một máy trong cụm 5000 máy phổ thông bị hỏng, và ý tưởng di chuyển mã nguồn tới dữ liệu kèm cơ chế Map–Shuffle–Reduce của MapReduce."
 ---
 
-## Bài toán: Trên cụm 5000 máy chủ giá rẻ, hỏng phần cứng xảy ra *hằng ngày*
+## Trên cụm 5000 máy chủ giá rẻ, hỏng phần cứng xảy ra *hằng ngày*
 
 Với MPI truyền thống, chỉ cần **1 node bị sập** giữa chừng là toàn bộ chương trình dừng lại (trừ khi tự viết cơ chế checkpoint phức tạp). Ngoài ra, khi tập nhật ký web nặng hàng petabyte, việc kéo dữ liệu qua mạng về một cụm tính toán riêng làm nghẽn băng thông mạng ngay lập tức.
 
-## Ý tưởng cốt lõi: Di chuyển tính toán tới nơi lưu dữ liệu + hàm thuần túy Map & Reduce
+## Di chuyển tính toán tới nơi lưu dữ liệu + hàm thuần túy Map & Reduce
 
 Google giới thiệu **MapReduce (2004)** (và cộng đồng mã nguồn mở xây dựng **Hadoop/HDFS**) với hai ý tưởng mang tính cách mạng:
 1. **Data Locality**: Lưu dữ liệu phân mảnh thành từng block (128 MB) nhân bản 3 bản trên hệ thống tệp phân tán (GFS/HDFS), rồi **đưa hàm xử lý đến chạy ngay trên máy đang giữ block đó**.

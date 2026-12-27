@@ -9,7 +9,7 @@ lesson_type: required
 excerpt: "Tăng mạnh cường độ tính toán cho bài toán lọc ảnh, tích chập và phương trình đạo hàm riêng bằng cách nạp cả vùng biên (halo) vào Shared Memory."
 ---
 
-## Bài toán: Mỗi phần tử bị đọc lặp lại hàng chục lần từ Global DRAM
+## Mỗi phần tử bị đọc lặp lại hàng chục lần từ Global DRAM
 
 Trong lọc ảnh (convolution), làm mờ Gaussian hay giải phương trình truyền nhiệt 2D/3D (**stencil**), mỗi điểm đầu ra phụ thuộc vào chính nó và các điểm lân cận trong bán kính $R$:
 
@@ -17,7 +17,7 @@ $$\text{out}[i] = \sum_{k=-R}^{R} w_k \cdot \text{in}[i + k]$$
 
 Nếu viết kernel ngây thơ đọc trực tiếp từ Global Memory, với stencil 1D 7 điểm ($R=3$) mỗi phần tử bị đọc lại **7 lần**; với bộ lọc 2D $5 \times 5$, mỗi pixel bị đọc lại **25 lần** từ DRAM chậm chạp!
 
-## Ý tưởng cốt lõi: Shared-Memory Tiling kèm viền biên (Halo Cells)
+## Shared-Memory Tiling kèm viền biên (Halo Cells)
 
 Các luồng liền kề trong cùng một block dùng chung hầu hết các điểm lân cận của nhau. Vì vậy, mỗi block cấp phát một mảng Shared Memory kích thước `TILE_DIM + 2 * R`:
 - Phần giữa (`TILE_DIM`) chứa dữ liệu chính của block.

@@ -9,7 +9,7 @@ lesson_type: required
 excerpt: "Tại sao nhân ma trận ngây thơ chỉ đạt chưa tới 5% sức mạnh GPU và cách phân khối B×B đẩy GEMM từ Memory-Bound lên sát trần Compute Roofline."
 ---
 
-## Bài toán: Nhân ma trận ngây thơ đọc lại cùng một phần tử $N$ lần từ DRAM
+## Nhân ma trận ngây thơ đọc lại cùng một phần tử $N$ lần từ DRAM
 
 Để tính $C = A \times B$ với ma trận vuông $N \times N$, phép nhân cần $2N^3$ phép toán dấu phẩy động (FLOPs). Nếu viết kernel ngây thơ để mỗi luồng tính một phần tử $C[r][c]$ bằng vòng lặp đọc trực tiếp `A[r][k]` và `B[k][c]` từ Global DRAM, mỗi phần tử của $A$ và $B$ bị kéo qua đường truyền bộ nhớ tới **$N$ lần**! Cường độ tính toán (Operational Intensity) chỉ là:
 
@@ -17,7 +17,7 @@ $$I_{\text{naive}} = \frac{2N \text{ FLOPs}}{2N \times 4\text{ B}} = 0.25\text{ 
 
 Với cường độ 0.25 FLOP/Byte, GPU bị kẹt cứng ở vùng **Memory-Bound**, chỉ dùng được khoảng **2–5%** sức mạnh tính toán thực tế.
 
-## Ý tưởng cốt lõi: Tái sử dụng khối $B \times B$ trên Shared Memory (Tiled GEMM)
+## Tái sử dụng khối $B \times B$ trên Shared Memory (Tiled GEMM)
 
 Thay vì đọc từng phần tử lẻ từ DRAM, mỗi block $B \times B$ luồng (ví dụ $B = 32$) hợp lực nạp từng cặp **ô vuông (tile)** $A_s[B][B]$ và $B_s[B][B]$ vào Shared Memory. Sau `__syncthreads()`, mỗi phần tử vừa nạp được tái sử dụng tới **$B$ lần** ngay trên SRAM để nhân cộng vào biến thanh ghi `acc`:
 
@@ -50,6 +50,9 @@ __global__ void tiledGemm(const float* A, const float* Bmat, float* C, int N) {
     if (row < N && col < N) C[row * N + col] = acc;
 }
 ```
+
+
+{% include reel.html src="tiled-gemm.mp4" caption="Video minh họa: Nhân ma trận phân khối (Tiled GEMM) trên Shared Memory" %}
 
 ## Tự kiểm tra
 

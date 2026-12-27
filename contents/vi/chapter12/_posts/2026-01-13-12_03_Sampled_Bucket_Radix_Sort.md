@@ -9,11 +9,11 @@ lesson_type: required
 excerpt: "Hai thuật toán sắp xếp nhanh nhất thực tế hiện nay: chọn chốt mẫu cân bằng tải cho MPI (Sample Sort) và sắp xếp không so sánh O(N) dựa trên Prefix Scan cho GPU (Radix Sort)."
 ---
 
-## Bài toán: Dữ liệu thực tế phân bố lệch và phép so sánh $O(N \log N)$ quá chậm trên GPU
+## Dữ liệu thực tế phân bố lệch và phép so sánh $O(N \log N)$ quá chậm trên GPU
 
 Nếu chia thùng (Bucket Sort) đều theo khoảng giá trị $[\min, \max]$ khi dữ liệu bị lệch (90% số nằm gần 0), một máy sẽ gánh 90% dữ liệu còn các máy khác ngồi chơi. Còn trên GPU, các thuật toán dựa trên so sánh gây warp divergence liên tục.
 
-## Ý tưởng cốt lõi: Lấy mẫu chọn mốc chia (Sample Sort) & Phân phối theo bit (GPU Radix Sort)
+## Lấy mẫu chọn mốc chia (Sample Sort) & Phân phối theo bit (GPU Radix Sort)
 
 1. **Parallel Sample Sort (Vua tốc độ trên cụm MPI)**:
    - Mỗi rank sắp xếp mảng cục bộ và lấy $P-1$ mẫu đại diện (regular sampling).

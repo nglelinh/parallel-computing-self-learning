@@ -9,11 +9,11 @@ lesson_type: required
 excerpt: "Cơ chế MPI_Send / MPI_Recv, sự khác biệt giữa giao thức Eager và Rendezvous giải thích vì sao mã chạy đúng với mảng nhỏ nhưng treo cứng với mảng lớn."
 ---
 
-## Bài toán: Tại sao chương trình MPI chạy ngon lành với $N = 100$ nhưng treo vĩnh viễn khi $N = 100000$?
+## Tại sao chương trình MPI chạy ngon lành với $N = 100$ nhưng treo vĩnh viễn khi $N = 100000$?
 
 Giả sử Rank 0 và Rank 1 cần trao đổi mảng biên cho nhau. Lập trình viên mới thường viết giống hệt nhau ở cả hai rank: gọi `MPI_Send(...)` trước rồi mới gọi `MPI_Recv(...)`. Với mảng nhỏ vài trăm byte, hệ thống MPI chép tạm vào bộ đệm nội bộ (**Eager protocol**) nên `MPI_Send` trả về ngay — chương trình chạy trót lọt. Nhưng khi mảng vượt ngưỡng (vài KB), MPI chuyển sang **Rendezvous protocol**: `MPI_Send` dừng lại chờ phía bên kia gọi `MPI_Recv` trước. Cả hai rank cùng đứng đợi nhau $\to$ **Deadlock**!
 
-## Ý tưởng cốt lõi: Phá vòng tròn chờ bằng `MPI_Sendrecv` hoặc phân cặp Chẵn–Lẻ
+## Phá vòng tròn chờ bằng `MPI_Sendrecv` hoặc phân cặp Chẵn–Lẻ
 
 Để mã an toàn tuyệt đối với mọi kích thước thông điệp:
 - **Cách 1 (Khuyên dùng)**: Dùng lệnh nguyên tử **`MPI_Sendrecv`**, cho phép thư viện MPI tự sắp xếp thứ tự gửi/nhận tối ưu không bao giờ kẹt.

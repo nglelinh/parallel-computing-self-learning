@@ -9,11 +9,11 @@ lesson_type: required
 excerpt: "Eliminating 99.9% zeros via Compressed Sparse Row (CSR), diagnosing SpMV's memory-bound and load-imbalance bottlenecks, and leveraging cuSPARSE/PETSc."
 ---
 
-## The Problem: Dense Storage Explodes on Real-World Sparse Matrices
+## Dense Storage Explodes on Real-World Sparse Matrices
 
 A $10^7 \times 10^7$ graph or finite-element matrix would require **400 TB** as a dense array, even though 99.999% of entries are zero.
 
-## Core Solution Idea: Compressed Sparse Row (CSR)
+## Compressed Sparse Row (CSR)
 
 CSR stores only non-zeros in three 1D arrays: `values[]`, `col_idx[]`, and `row_ptr[]` (where row $r$ spans `row_ptr[r]..row_ptr[r+1]-1`).
 

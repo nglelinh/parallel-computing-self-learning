@@ -9,11 +9,11 @@ lesson_type: required
 excerpt: "Tránh lãng phí băng thông DRAM cho mảng trung gian bằng Fancy Iterators (zip, counting, transform) và cách kết hợp Thrust với kernel CUDA tự viết."
 ---
 
-## Bài toán: Chuỗi phép gọi thư viện rời rạc tạo ra hàng loạt mảng trung gian trên DRAM
+## Chuỗi phép gọi thư viện rời rạc tạo ra hàng loạt mảng trung gian trên DRAM
 
 Giả sử bạn cần tính tích vô hướng $\sum_i x_i y_i$. Nếu gọi `thrust::transform` để nhân `x` với `y` rồi ghi vào mảng trung gian `tmp`, sau đó mới gọi `thrust::reduce(tmp)`, bạn đã phát sinh thêm $N$ lần ghi và $N$ lần đọc `tmp` qua Global Memory chậm chạp. Ở các bài toán băng thông bị nghẽn (memory-bound), thao tác thừa này làm chậm chương trình gần **gấp đôi**!
 
-## Ý tưởng cốt lõi: Kernel Fusion bằng Fancy Iterators
+## Kernel Fusion bằng Fancy Iterators
 
 **Fancy Iterators** trong Thrust (`counting_iterator`, `zip_iterator`, `transform_iterator`, `permutation_iterator`) không cấp phát bất kỳ mảng nào trong DRAM — chúng chỉ tính giá trị *ngay trên thanh ghi* khi kernel đang đọc dữ liệu. Nhờ đó, nhiều phép toán (nhân + cộng dồn, hoặc đánh chỉ số + ánh xạ) được **hợp nhất (fuse)** vào đúng **1 kernel duy nhất**.
 

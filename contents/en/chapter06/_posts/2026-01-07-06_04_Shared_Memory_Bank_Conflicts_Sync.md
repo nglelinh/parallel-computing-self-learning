@@ -9,13 +9,13 @@ lesson_type: required
 excerpt: "Unlocking on-chip SRAM speed by eliminating 32-way bank conflicts with +1 padding, using __syncthreads() safely, and catching asynchronous CUDA errors."
 ---
 
-## The Problem: Shared Memory That Stalls or Deadlocks
+## Shared Memory That Stalls or Deadlocks
 
 On-chip Shared Memory is roughly 10x faster than Global DRAM, yet two subtle pitfalls routinely ruin it:
 1. **Bank Conflicts**: Shared Memory is striped across **32 four-byte banks** (`s[i]` maps to bank `i % 32`). When threads in a warp access *different* addresses that land in the *same* bank—such as reading down a column of `tile[32][32]`—hardware serializes them; a 32-way conflict cuts SRAM throughput by **32x**.
 2. **Unsynchronized Races & Barrier Deadlocks**: Reading Shared Memory before peer threads finish writing causes races, whereas placing `__syncthreads()` inside a divergent `if` branch hangs the block forever.
 
-## Core Solution Idea: +1 Padding, Unconditional Barriers, and Mandatory Error Macros
+## +1 Padding, Unconditional Barriers, and Mandatory Error Macros
 
 Adding a **single padding column** (`__shared__ float tile[32][33];`) shifts consecutive rows by $33 \equiv 1 \pmod{32}$ banks. Now 32 threads reading down any column hit **32 distinct banks** in a single clock cycle.
 

@@ -9,11 +9,11 @@ lesson_type: required
 excerpt: "From scalar FMA instructions to warp-level Tensor Core MMA units, and how Triton lets engineers write near-peak fused GPU kernels at block granularity in Python."
 ---
 
-## The Problem: Scalar CUDA Cores Hit an Efficiency Ceiling—and Hand-Tuned CUDA Is Fragile
+## Scalar CUDA Cores Hit an Efficiency Ceiling—and Hand-Tuned CUDA Is Fragile
 
 Even with tiled GEMM, issuing scalar multiply-add instructions spends too much energy on instruction dispatch. Modern deep learning workloads spend >90% of time in low-precision matrix multiplies, yet writing raw CUDA/PTX that saturates Tensor Cores with asynchronous memory copies takes hundreds of error-prone lines.
 
-## Core Solution Idea: Hardware Matrix Units (Tensor Cores) + Block-Level Compilers (Triton)
+## Hardware Matrix Units (Tensor Cores) + Block-Level Compilers (Triton)
 
 1. **Tensor Cores (MMA)**: All 32 threads in a warp execute a **single hardware instruction** computing $D = A \times B + C$ on matrix tiles (e.g., $16 \times 16$) with FP16/BF16/FP8 inputs and **FP32 accumulation** for numerical stability—delivering **8x–16x** higher TFLOPS than scalar FP32 cores.
 2. **Triton**: Raises the programming model from *individual threads* to *blocks/tiles* in Python (`tl.load`, `tl.dot`, `tl.store`). The Triton compiler automatically handles memory coalescing, Shared Memory staging, bank-conflict avoidance, and Tensor Core lowering.

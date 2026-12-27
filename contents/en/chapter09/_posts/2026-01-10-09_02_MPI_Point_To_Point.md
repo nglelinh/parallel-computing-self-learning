@@ -9,11 +9,11 @@ lesson_type: required
 excerpt: "Understanding MPI_Send/MPI_Recv, why Eager vs. Rendezvous protocols hide deadlocks on small inputs, and how MPI_Sendrecv guarantees safety."
 ---
 
-## The Problem: Why Does an MPI Program Succeed for $N = 100$ but Hang Forever at $N = 100000$?
+## Why Does an MPI Program Succeed for $N = 100$ but Hang Forever at $N = 100000$?
 
 When Rank 0 and Rank 1 both call blocking `MPI_Send` before `MPI_Recv`, small payloads often fit in internal MPI buffers (**Eager protocol**) and silently succeed. Once payloads exceed a few kilobytes, MPI switches to **Rendezvous protocol**, where `MPI_Send` blocks until the receiver posts `MPI_Recv`—creating an instant **deadlock**.
 
-## Core Solution Idea: Break the Circular Wait with `MPI_Sendrecv` or Even/Odd Pairing
+## Break the Circular Wait with `MPI_Sendrecv` or Even/Odd Pairing
 
 Either replace paired exchanges with **`MPI_Sendrecv`** (letting the MPI runtime schedule safe concurrent exchange) or stagger roles (even ranks send first; odd ranks receive first).
 

@@ -46,3 +46,5 @@ Với $p = 0{,}90$:
 </details>
 
 {% include interactive-frame.html path="interactives/chapter02/amdahl_gustafson.html" title="Mô phỏng tương tác: Định luật Amdahl vs Gustafson" height="460px" %}
+
+{% include reel.html src="amdahl-speedup.mp4" caption="Video minh họa: Định luật Amdahl và trần tăng tốc 1/s" %}

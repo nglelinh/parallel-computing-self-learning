@@ -9,11 +9,11 @@ lesson_type: required
 excerpt: "Eliminating global atomicAdd contention by maintaining per-block private histograms in on-chip Shared Memory and merging once."
 ---
 
-## The Problem: Millions of Threads Contending for the Same Bin
+## Millions of Threads Contending for the Same Bin
 
 Computing a 256-bin grayscale histogram on a 4K image (~8 million pixels) requires atomic increments (`atomicAdd(&hist[p], 1)`). If large regions share the same brightness (like a blue sky), tens of thousands of threads hammer **the exact same Global DRAM address**, serializing the GPU.
 
-## Core Solution Idea: Shared-Memory Privatization
+## Shared-Memory Privatization
 
 Give **each thread block its own private `s_hist[256]` copy in fast on-chip Shared Memory**:
 1. Zero `s_hist[0..255]` in parallel, then `__syncthreads()`.

@@ -9,11 +9,11 @@ lesson_type: required
 excerpt: "Why most CUDA kernels are memory-bound, how warp memory coalescing recovers 32x bandwidth, and how to hide PCIe transfer overhead."
 ---
 
-## The Problem: Starving Thousands of ALUs via Strided Reads and the PCIe Bottleneck
+## Starving Thousands of ALUs via Strided Reads and the PCIe Bottleneck
 
 Modern GPUs deliver $1000$–$3350\text{ GB/s}$ of HBM/GDDR bandwidth, yet if 32 threads in a warp fetch 32 `float` values scattered across 32 separate 128-byte cache lines, hardware must transfer $4096\text{ bytes}$ to use only $128\text{ bytes}$—wasting **96.9% of memory bandwidth**. Worse, the PCIe bus connecting CPU and GPU runs at only $16$–$64\text{ GB/s}$; copying small arrays back and forth erases any GPU speedup.
 
-## Core Solution Idea: Coalesced Warp Access and Keeping Data Resident on Device
+## Coalesced Warp Access and Keeping Data Resident on Device
 
 The GPU memory controller issues transactions at warp granularity in 32-byte sectors / 128-byte cache lines. When thread `k` accesses contiguous address `base + k`, hardware **coalesces** all 32 lane requests into **a single 128-byte burst**.
 

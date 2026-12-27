@@ -9,11 +9,11 @@ lesson_type: required
 excerpt: "Loại bỏ 99% phần tử 0 bằng định dạng nén CSR, hiểu hai nút thắt kinh điển của SpMV (memory-bound & lệch tải giữa các hàng) và chọn đúng thư viện chuẩn."
 ---
 
-## Bài toán: Ma trận thực tế có 99.9% phần tử bằng 0 — lưu mảng đặc sẽ tràn RAM ngay lập tức
+## Ma trận thực tế có 99.9% phần tử bằng 0 — lưu mảng đặc sẽ tràn RAM ngay lập tức
 
 Ma trận kề của mạng xã hội 10 triệu đỉnh hay lưới mô phỏng 3D kích thước $10^7 \times 10^7$ nếu lưu đặc cần tới **$400\text{ TB}$ RAM**, dù mỗi hàng trung bình chỉ có 10–50 phần tử khác 0!
 
-## Ý tưởng cốt lõi: Định dạng nén CSR (Compressed Sparse Row)
+## Định dạng nén CSR (Compressed Sparse Row)
 
 Thay vì lưu các số 0, **CSR** chỉ dùng 3 mảng 1D gọn nhẹ:
 - `values[]`: giá trị các phần tử khác 0 theo từng hàng.

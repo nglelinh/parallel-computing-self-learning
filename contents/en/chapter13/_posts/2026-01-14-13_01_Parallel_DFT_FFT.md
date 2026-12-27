@@ -9,11 +9,11 @@ lesson_type: required
 excerpt: "Cutting complexity from O(N²) to O(N log N) via parallel Cooley–Tukey butterfly stages and handling distributed communication via the Transpose FFT."
 ---
 
-## The Problem: Direct $O(N^2)$ DFT Is Intractable at Real-World Signal Scales
+## Direct $O(N^2)$ DFT Is Intractable at Real-World Signal Scales
 
 For $N = 10^6$ samples, direct DFT requires $10^{12}$ operations—too slow even when parallelized.
 
-## Core Solution Idea: Parallel Butterfly Stages + Distributed Transpose FFT
+## Parallel Butterfly Stages + Distributed Transpose FFT
 
 **Cooley–Tukey FFT** factors the transform into $\log_2 N$ independent **butterfly** stages ($O(N \log N)$ total work). On distributed clusters, large-stride stages cause heavy network traffic; the standard **Transpose FFT** (used in FFTW and cuFFT) runs local row FFTs $\to$ a single **`MPI_Alltoall` transpose** $\to$ local column FFTs.
 

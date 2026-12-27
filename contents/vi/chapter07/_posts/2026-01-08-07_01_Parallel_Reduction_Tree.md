@@ -9,11 +9,11 @@ lesson_type: required
 excerpt: "Từ vòng lặp cộng tuần tự O(N) đến cây rút gọn O(log N) trên GPU: vì sao phải đổi từ interleaved sang sequential addressing và dùng warp shuffle."
 ---
 
-## Bài toán: Làm sao cộng 10 triệu phần tử trên GPU mà không nghẽn cổ chai ở 1 biến tổng?
+## Làm sao cộng 10 triệu phần tử trên GPU mà không nghẽn cổ chai ở 1 biến tổng?
 
 Cộng một mảng $N$ phần tử trên CPU chỉ tốn một vòng lặp `for`. Nhưng trên GPU, nếu để hàng triệu luồng cùng cộng vào một biến tổng bằng `atomicAdd`, tất cả sẽ xếp hàng chờ nhau tuần tự — chậm hơn cả CPU. Ngược lại, nếu chỉ dùng 1 luồng GPU để cộng, ta bỏ phí 99.99% phần cứng.
 
-## Ý tưởng cốt lõi: Rút gọn theo cây nhị phân + đánh chỉ số liên tiếp (Sequential Addressing)
+## Rút gọn theo cây nhị phân + đánh chỉ số liên tiếp (Sequential Addressing)
 
 Phép cộng có tính kết hợp, nên ta ghép từng cặp phần tử cộng song song theo dạng **cây nhị phân**: sau mỗi bước số phần tử giảm một nửa, chỉ mất $\lceil \log_2 N \rceil$ bước thay vì $N$ bước.
 
@@ -51,6 +51,9 @@ __global__ void blockReduceSum(const float* in, float* blockOut, int N) {
     }
 }
 ```
+
+
+{% include reel.html src="gpu-reduction.mp4" caption="Video minh họa: Cây rút gọn song song Sequential Addressing trên GPU" %}
 
 ## Tự kiểm tra
 

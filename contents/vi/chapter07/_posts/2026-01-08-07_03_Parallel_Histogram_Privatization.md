@@ -9,11 +9,11 @@ lesson_type: required
 excerpt: "Giải quyết tắc nghẽn atomicAdd trên Global Memory khi đếm tần suất bằng cách tạo bản sao cục bộ trong Shared Memory rồi gộp một lần duy nhất."
 ---
 
-## Bài toán: Hàng triệu luồng cùng tranh nhau cộng vào một vài thùng (bin)
+## Hàng triệu luồng cùng tranh nhau cộng vào một vài thùng (bin)
 
 Để tính biểu đồ tần suất (histogram) 256 mức xám của một bức ảnh 4K (~8 triệu pixel), mỗi luồng đọc một pixel `p` và tăng `hist[p]++`. Vì nhiều luồng có thể đọc cùng một giá trị pixel tại cùng một thời điểm, ta bắt buộc phải dùng `atomicAdd(&hist[p], 1)`. Nếu bức ảnh có nền trời rộng cùng một màu xám, hàng chục nghìn luồng sẽ dồn vào **đúng 1 địa chỉ trên Global Memory**, biến GPU thành một hàng đợi tuần tự chậm chạp!
 
-## Ý tưởng cốt lõi: Tư hữu hóa (Privatization) trong Shared Memory
+## Tư hữu hóa (Privatization) trong Shared Memory
 
 Thay vì để mọi block tranh nhau một mảng `hist[256]` duy nhất trên Global DRAM, ta cấp cho **mỗi block một bản sao riêng `s_hist[256]` nằm ngay trong Shared Memory** trên chip:
 1. Khởi tạo `s_hist[0..255] = 0` song song trong block, gọi `__syncthreads()`.

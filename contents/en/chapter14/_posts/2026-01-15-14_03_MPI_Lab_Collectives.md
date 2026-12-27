@@ -9,7 +9,7 @@ lesson_type: required
 excerpt: "Measuring cluster α–β via Ping-Pong, benchmarking MPI_Bcast vs. naive loops, and running Strong vs. Weak Scaling studies on a non-blocking 2D stencil."
 ---
 
-## The Problem: Diagnosing Why a Distributed MPI Job Stops Scaling
+## Diagnosing Why a Distributed MPI Job Stops Scaling
 
 Adding more ranks can eventually slow down an MPI program when communication overtakes computation. This lab teaches you to characterize your cluster and separate problem-size limits from algorithmic bottlenecks.
 

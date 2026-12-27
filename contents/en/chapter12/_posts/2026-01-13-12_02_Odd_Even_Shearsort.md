@@ -9,11 +9,11 @@ lesson_type: required
 excerpt: "How neighbor-only Compare–Split turns simple local swaps into clean distributed sorting on 1D MPI rings and 2D meshes."
 ---
 
-## The Problem: Random Global Access Hurts Distributed Interconnects
+## Random Global Access Hurts Distributed Interconnects
 
 On 1D rings and 2D meshes, distant communication is expensive while nearest-neighbor links are fast and contention-free.
 
-## Core Solution Idea: Local Compare–Split Phases
+## Local Compare–Split Phases
 
 1. **Odd–Even Transposition Sort**: Each rank sorts its local $N/P$ chunk, then alternates Even phases `((0,1), (2,3)...)` and Odd phases `((1,2), (3,4)...)` using Compare–Split (lower rank keeps smaller half, upper keeps larger half). After at most $P$ phases, the global array is sorted using only neighbor exchanges.
 2. **Shearsort (2D Mesh)**: Alternate sorting rows in **snake order** (even rows left-to-right, odd rows right-to-left) and columns top-to-bottom. Clean rows double every two phases, finishing in **$\log_2 N + 1$ phases**.

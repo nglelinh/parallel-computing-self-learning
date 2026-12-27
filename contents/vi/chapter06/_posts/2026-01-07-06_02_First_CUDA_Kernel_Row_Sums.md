@@ -9,11 +9,11 @@ lesson_type: required
 excerpt: "Viết hoàn chỉnh chương trình CUDA đầu tiên: ánh xạ chỉ số luồng toàn cục, kiểm tra biên an toàn và quy trình cấp phát–sao chép–khởi chạy kernel."
 ---
 
-## Bài toán: Làm sao giao đúng 1 dòng dữ liệu cho 1 luồng khi số hàng không chia hết cho kích thước block?
+## Làm sao giao đúng 1 dòng dữ liệu cho 1 luồng khi số hàng không chia hết cho kích thước block?
 
 Ta cần tính tổng từng hàng của ma trận $A$ kích thước $M \times N$ lưu theo hàng (row-major) để thu được vector kết quả `rowSum` độ dài $M$. Trên CPU, ta viết hai vòng lặp lồng nhau. Khi đưa lên GPU, ta muốn hàng nghìn hàng được cộng song song cùng lúc. Nhưng kích thước block luôn chọn là bội số của 32 (thường là 128 hoặc 256), trong khi $M$ có thể là một số lẻ bất kỳ như $M = 10000$. Nếu khởi chạy đủ block để phủ hết $M$, sẽ có những luồng dư vượt quá $M-1$ — nếu không chặn lại, chúng sẽ ghi đè vùng nhớ bất hợp pháp (illegal memory access).
 
-## Ý tưởng cốt lõi: Công thức chỉ số toàn cục + phép chia làm tròn lên + chốt chặn biên
+## Công thức chỉ số toàn cục + phép chia làm tròn lên + chốt chặn biên
 
 Mỗi luồng tính chỉ số hàng duy nhất của mình từ tọa độ block và vị trí bên trong block:
 

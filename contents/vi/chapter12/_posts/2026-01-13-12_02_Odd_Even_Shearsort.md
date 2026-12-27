@@ -9,11 +9,11 @@ lesson_type: required
 excerpt: "Tại sao thuật toán tưởng như chậm (Bubble Sort) khi biến đổi thành Odd–Even Compare-Split lại tỏa sáng trên mạng vòng MPI và lưới 2D Shearsort."
 ---
 
-## Bài toán: Quicksort cần truy cập ngẫu nhiên toàn cục — rất tốn kém trên cụm phân tán không chia sẻ bộ nhớ
+## Quicksort cần truy cập ngẫu nhiên toàn cục — rất tốn kém trên cụm phân tán không chia sẻ bộ nhớ
 
 Trên mạng vòng 1D (MPI) hoặc lưới 2D (mesh), mỗi bộ xử lý chỉ giao tiếp nhanh nhất với **láng giềng kề cạnh**. Các thuật toán cần nhảy cóc địa chỉ xa gây nghẽn mạng.
 
-## Ý tưởng cốt lõi: So sánh–Tách (Compare–Split) chỉ với láng giềng kề cạnh
+## So sánh–Tách (Compare–Split) chỉ với láng giềng kề cạnh
 
 1. **Odd–Even Transposition Sort**: Trước hết mỗi rank tự sắp xếp cục bộ mảng con $N/P$ phần tử của mình. Sau đó lặp tối đa $P$ pha xen kẽ:
    - **Pha Chẵn**: các cặp rank $(0,1), (2,3), \dots$ trao đổi mảng con, trộn lại rồi rank trái giữ nửa nhỏ, rank phải giữ nửa lớn.

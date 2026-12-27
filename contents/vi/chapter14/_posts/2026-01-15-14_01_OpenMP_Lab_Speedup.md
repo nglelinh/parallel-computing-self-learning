@@ -9,7 +9,7 @@ lesson_type: required
 excerpt: "Quy trình thực hành chuẩn khoa học: thiết lập mốc tuần tự -O3, đo speedup theo số luồng, phát hiện false sharing và tối ưu schedule."
 ---
 
-## Bài toán: Báo cáo tăng tốc "ảo" vì so sánh với mã tuần tự chưa tối ưu hoặc dính False Sharing
+## Báo cáo tăng tốc "ảo" vì so sánh với mã tuần tự chưa tối ưu hoặc dính False Sharing
 
 Lỗi phổ biến nhất trong các bài lab tính toán song song là biên dịch mã tuần tự ở mức `-O0` (chậm bất thường) để tạo ra biểu đồ tăng tốc siêu tuyến tính giả, hoặc quên phát hiện false sharing khiến chương trình 8 luồng chạy chậm hơn 1 luồng.
 

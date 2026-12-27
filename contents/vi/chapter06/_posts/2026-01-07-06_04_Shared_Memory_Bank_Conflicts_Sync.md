@@ -9,13 +9,13 @@ lesson_type: required
 excerpt: "Cách khai thác SRAM trên chip nhanh gấp 10 lần DRAM, tránh xung đột 32 bank bằng kỹ thuật padding +1, dùng __syncthreads() an toàn và bắt lỗi CUDA."
 ---
 
-## Bài toán: Đã đưa dữ liệu vào Shared Memory nhưng hiệu năng vẫn chậm bất thường hoặc sai kết quả ngẫu nhiên
+## Đã đưa dữ liệu vào Shared Memory nhưng hiệu năng vẫn chậm bất thường hoặc sai kết quả ngẫu nhiên
 
 Shared Memory là vùng SRAM trên chip (tốc độ cao gấp ~10 lần Global DRAM) cho phép các luồng trong cùng một block tái sử dụng dữ liệu chung. Nhưng hai lỗi kinh điển thường phá hỏng lợi ích này:
 1. **Bank Conflict**: Shared Memory được chia thành **32 bank** rộng 4 byte (32 bit) xếp xen kẽ (phần tử `s[i]` nằm ở bank `i % 32`). Nếu nhiều luồng trong cùng một warp truy cập các địa chỉ *khác nhau* nhưng rơi vào *cùng một bank* (ví dụ đọc theo cột của mảng 2D `tile[32][32]`), phần cứng buộc phải xếp hàng chạy tuần tự — xung đột 32 chiều làm chậm Shared Memory tới **32 lần**!
 2. **Race Condition & Deadlock với `__syncthreads()`**: Nếu luồng đọc dữ liệu từ Shared Memory trước khi luồng khác ghi xong, kết quả bị sai; ngược lại, nếu đặt `__syncthreads()` bên trong một nhánh `if` mà chỉ một số luồng đi vào, cả block sẽ treo vĩnh viễn (deadlock).
 
-## Ý tưởng cốt lõi: Padding +1 để lệch bank, đồng bộ ngoài nhánh rẽ và bọc mọi lệnh gọi CUDA
+## Padding +1 để lệch bank, đồng bộ ngoài nhánh rẽ và bọc mọi lệnh gọi CUDA
 
 Để xóa sạch xung đột khi đọc cột của mảng 2D `32 x 32`, ta chỉ cần thêm **đúng 1 cột đệm (padding)**: khai báo `__shared__ float tile[32][33];`. Lúc này, hai phần tử cùng cột `tile[r][c]` và `tile[r+1][c]` cách nhau $33 \equiv 1 \pmod{32}$ bank — nên 32 luồng đọc cùng một cột sẽ rơi vào **32 bank hoàn toàn khác nhau**, phục vụ trong đúng **1 chu kỳ**!
 

@@ -9,11 +9,11 @@ lesson_type: required
 excerpt: "Why commodity 5000-node clusters fail daily and how MapReduce solves fault tolerance and network bottlenecks via data locality and pure Map/Reduce tasks."
 ---
 
-## The Problem: On a 5,000-Node Commodity Cluster, Failures Are Routine
+## On a 5,000-Node Commodity Cluster, Failures Are Routine
 
 In traditional MPI, a single dead node aborts the entire job. Meanwhile, streaming petabytes of logs across the network to separate compute servers saturates datacenter switches.
 
-## Core Solution Idea: Move Compute to Data + Pure Functional Map & Reduce
+## Move Compute to Data + Pure Functional Map & Reduce
 
 Google's **MapReduce (2004)** and **Hadoop/HDFS** pair two ideas:
 1. **Data Locality**: Replicate 128 MB file blocks across storage nodes and schedule tasks on the exact machines holding those blocks.

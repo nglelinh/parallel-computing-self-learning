@@ -9,11 +9,11 @@ lesson_type: required
 excerpt: "Hiểu vì sao Parameter Server nghẽn cổ chai, cách Ring-AllReduce đạt băng thông tối ưu độc lập với số GPU P, và bộ ba Data–Tensor–Pipeline Parallelism."
 ---
 
-## Bài toán: Huấn luyện mô hình AI hàng trăm tỷ tham số trên hàng nghìn GPU
+## Huấn luyện mô hình AI hàng trăm tỷ tham số trên hàng nghìn GPU
 
 Trong huấn luyện học sâu phân tán, mỗi bước tối ưu yêu cầu tất cả $P$ GPU tính trung bình gradient (kích thước $M$ gigabyte). Nếu dùng kiến trúc **Parameter Server** tập trung (mọi GPU gửi gradient về 1 máy chủ trung tâm), băng thông tại máy chủ trung tâm bị quá tải tuyến tính theo $P$ — thêm GPU càng nhiều mạng càng nghẽn! Ngoài ra, một mô hình 70B–400B tham số thậm chí **không chứa vừa VRAM của một GPU đơn lẻ** (80 GB).
 
-## Ý tưởng cốt lõi: Ring-AllReduce tối ưu băng thông + Song song hóa 3D
+## Ring-AllReduce tối ưu băng thông + Song song hóa 3D
 
 1. **Ring-AllReduce (cốt lõi của thư viện NCCL)**: Xếp $P$ GPU thành một vòng tròn và chia vector gradient $M$ thành $P$ lát nhỏ ($M/P$). Thuật toán chạy 2 pha:
    - **Reduce-Scatter** ($P-1$ bước): mỗi GPU gửi 1 lát cho láng giềng bên phải và cộng dồn lát nhận từ bên trái; cuối pha, mỗi GPU giữ tổng hoàn chỉnh của đúng 1 lát.
@@ -33,6 +33,9 @@ Con số này **hoàn toàn không tăng khi $P$ tăng lên hàng nghìn GPU** (
 
 
 {% include interactive-frame.html path="interactives/chapter10/ring_allreduce.html" title="Mô phỏng tương tác: Ring-AllReduce trên vòng GPU" height="450px" %}
+
+
+{% include reel.html src="ring-allreduce.mp4" caption="Video minh họa: Ring-AllReduce (Reduce-Scatter + AllGather) tối ưu băng thông" %}
 
 ## Tự kiểm tra
 

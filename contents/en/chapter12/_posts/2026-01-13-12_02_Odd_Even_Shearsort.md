@@ -9,18 +9,15 @@ lesson_type: required
 excerpt: "How neighbor-only Compare–Split turns simple local swaps into clean distributed sorting on 1D MPI rings and 2D meshes."
 ---
 
-## Random Global Access Hurts Distributed Interconnects
+## Sorting Networks: Odd–Even Transposition, Shearsort, and Bitonic Sort
 
-On 1D rings and 2D meshes, distant communication is expensive while nearest-neighbor links are fast and contention-free.
-
-## Local Compare–Split Phases
-
-1. **Odd–Even Transposition Sort**: Each rank sorts its local $N/P$ chunk, then alternates Even phases `((0,1), (2,3)...)` and Odd phases `((1,2), (3,4)...)` using Compare–Split (lower rank keeps smaller half, upper keeps larger half). After at most $P$ phases, the global array is sorted using only neighbor exchanges.
-2. **Shearsort (2D Mesh)**: Alternate sorting rows in **snake order** (even rows left-to-right, odd rows right-to-left) and columns top-to-bottom. Clean rows double every two phases, finishing in **$\log_2 N + 1$ phases**.
+Data-oblivious sorting networks avoid branch divergence and fit fixed topologies cleanly: **Odd–Even Transposition** ($P$ phases of local sort + neighbor Merge-Split on 1D MPI rings), **Shearsort** ($\log_2 \sqrt{N} + 1$ snake-row/column sweeps on 2D meshes), and **Bitonic Sort** ($O(\log^2 N)$ steps inside GPU Warps/Shared Memory).
 
 ![Odd-Even and Shearsort]({{ site.baseurl }}/public/images/diagrams/svg/12_02_oddeven_shearsort.svg)
 
-## Self-Check
+## Exercises
 
-1. Trace Odd–Even Sort on `[8, 3, 5, 1]` phase by phase until sorted.
-2. Why does Shearsort require alternating (snake-order) row directions?
+1. **Shearsort phases**: How many row and column phases does Shearsort need on a $16 \times 16$ mesh?
+   <details><summary>Suggested solution</summary>
+   $\log_2(16) + 1 = 5$ row phases and 4 column phases.
+   </details>

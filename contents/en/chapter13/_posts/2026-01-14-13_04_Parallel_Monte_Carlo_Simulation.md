@@ -9,21 +9,15 @@ lesson_type: required
 excerpt: "Why embarrassingly parallel Monte Carlo breaks under shared rand() or naive thread seeds, and how counter-based RNGs (Philox) guarantee independence and determinism."
 ---
 
-## Shared or Correlated RNGs Silently Break Parallel Monte Carlo
+## Parallel Monte Carlo and Counter-Based RNGs (`Philox`)
 
-Monte Carlo error shrinks as $1/\sqrt{N}$, making it a classic embarrassingly parallel workload. Yet calling standard `rand()` across threads serializes on an internal lock, while seeding classic LCGs with `thread_id` often creates correlated or overlapping streams that bias statistical results.
-
-## Counter-Based RNGs (Philox / Threefry)
-
-Modern parallel RNGs like **Philox** (default in cuRAND, PyTorch, JAX) compute random numbers via a stateless cryptographic bijection:
-
-$$u = \text{Philox}(\text{key}=\text{seed},\; \text{counter}=(\text{thread\_id},\; \text{step}))$$
-
-This guarantees statistical independence across millions of threads, $O(1)$ jump-ahead, and **bit-for-bit reproducibility** regardless of core count.
+Never share `rand()` across threads (hidden global lock) or seed weak LCGs with `time() + tid` (cross-thread correlations). Use stateless **Counter-Based RNGs** like **`Philox4x32-10`** (`cuRAND`, PyTorch), mapping `(thread_id, step)` directly to independent, deterministic random numbers using only a few registers.
 
 ![Parallel Monte Carlo Counter-Based RNG]({{ site.baseurl }}/public/images/diagrams/svg/13_04_parallel_monte_carlo_rng.svg)
 
-## Self-Check
+## Exercises
 
-1. To cut Monte Carlo estimation error by **10x**, by what factor must you increase the sample count $N$?
-2. Why is seeding per-thread RNGs with `time(NULL)` inside a parallel region a classic bug?
+1. **Monte Carlo convergence**: Since standard error scales as $O(1/\sqrt{M})$, how many more samples are needed to cut error by 10×?
+   <details><summary>Suggested solution</summary>
+   $10^2 = 100\times$ more samples.
+   </details>

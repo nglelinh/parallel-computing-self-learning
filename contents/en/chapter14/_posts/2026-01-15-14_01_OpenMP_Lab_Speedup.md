@@ -9,20 +9,15 @@ lesson_type: required
 excerpt: "A rigorous benchmarking protocol: -O3 baselines, median wall-clock timing, reproducing and fixing false sharing, and comparing static vs. dynamic schedules."
 ---
 
-## Misleading Speedups from Unoptimized Baselines or Hidden False Sharing
+## Capstone Lab 1: OpenMP Speedup, False Sharing & Cache Blocking
 
-Comparing parallel code against an `-O0` serial baseline produces fake speedups, while overlooking false sharing makes 8 threads slower than 1.
-
-## Four-Step HPC Lab Protocol
+Follow the 5-step HPC benchmarking protocol: (1) establish a verified `-O3 -march=native` serial baseline $T_1$; (2) reproduce and eliminate False Sharing (`alignas(64)` / `reduction`); (3) benchmark `i-j-k` vs. `i-k-j` + SIMD + 64×64 cache blocking; (4) compare `static`/`dynamic`/`guided` on Mandelbrot; (5) pin threads with `OMP_PROC_BIND=spread`.
 
 ![OpenMP Lab Workflow]({{ site.baseurl }}/public/images/diagrams/svg/14_01_openmp_lab_workflow.svg)
 
-1. **Establish a True Baseline**: Compile with `g++ -O3 -march=native -fopenmp`, run one warm-up pass, and take the median of 5 `omp_get_wtime()` runs.
-2. **Experiment 1 — False Sharing**: Benchmark unpadded `double partial[T]` vs. `alignas(64)` / `reduction(+:sum)` across $T = 1, 2, 4, 8, 16$.
-3. **Experiment 2 — Irregular Scheduling**: Benchmark a triangular loop or Mandelbrot set with `static`, `dynamic, 16`, and `guided`.
-4. **Verify & Plot**: Assert $|\text{res}_{\text{par}} - \text{res}_{\text{seq}}| < 10^{-6}$ before plotting Speedup $S(P)$ and Efficiency $E(P)$.
+## Lab Question
 
-## Evaluation Checklist
-
-- Zero data races and deterministic accuracy within floating-point tolerance.
-- Hardware-grounded explanation of where speedup saturates (DRAM bandwidth, false sharing, or tail imbalance).
+1. **Why does SAXPY efficiency $E(p)$ drop sharply beyond 4 cores even with 0% serial code?**
+   <details><summary>Suggested solution</summary>
+   SAXPY ($I = 0.167$) saturates the socket's DRAM bandwidth with just 2–4 cores; extra cores stall waiting on RAM.
+   </details>

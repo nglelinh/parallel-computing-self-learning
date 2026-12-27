@@ -9,18 +9,15 @@ lesson_type: required
 excerpt: "Why only parallelizing recursive calls stalls under Amdahl's Law at the root partition/merge, and how Prefix-Scan partition and Binary-Search merge unlock full scaling."
 ---
 
-## Naive Recursive Parallelism Stalls at ~2–4x Speedup
+## Parallel Quicksort and Mergesort: Parallelizing Partition & Merge
 
-Spawning two parallel tasks for the left and right halves of Quicksort or Mergesort leaves the top-level $O(N)$ `partition` or `merge` **serial**—creating an Amdahl bottleneck that caps speedup regardless of core count.
-
-## Parallelize Partition and Merge Themselves
-
-- **Parallel Quicksort**: Run an **Exclusive Prefix Scan** over `a[i] < pivot` flags to scatter elements left/right in $O(\log N)$ depth.
-- **Parallel Mergesort**: Take the median of sorted array $A$, binary-search its split point in sorted array $B$, and merge the two independent sub-pairs concurrently.
+Parallelizing only recursive calls leaves $O(n)$ serial `partition` or `merge` at the root—capping speedup via Amdahl's Law. Use **Prefix-Scan Partition** for Quicksort and **Binary-Search Parallel Merge** (splitting $A$ at its midpoint, locating its rank in $B$ via binary search, and merging both halves concurrently) to reach polylogarithmic span.
 
 ![Parallel Quicksort and Mergesort]({{ site.baseurl }}/public/images/diagrams/svg/12_01_parallel_quicksort_mergesort.svg)
 
-## Self-Check
+## Exercises
 
-1. With a serial $O(N)$ merge, what is the asymptotic span of Mergesort even with infinite cores?
-2. Why do production parallel sorts switch to serial `std::sort` below a threshold (e.g., 4096 elements)?
+1. **Serial merge bottleneck**: Why does keeping `std::merge` serial at the root cap 1M-element parallel Mergesort below ~10× speedup regardless of core count?
+   <details><summary>Suggested solution</summary>
+   The top-level serial merges account for roughly $2 / \log_2(N) \approx 10\%$ of total work, imposing an Amdahl ceiling of $\sim 10\times$.
+   </details>

@@ -9,23 +9,29 @@ lesson_type: required
 excerpt: "Hai thuật toán sắp xếp nhanh nhất thực tế hiện nay: chọn chốt mẫu cân bằng tải cho MPI (Sample Sort) và sắp xếp không so sánh O(N) dựa trên Prefix Scan cho GPU (Radix Sort)."
 ---
 
-## Dữ liệu thực tế phân bố lệch và phép so sánh $O(N \log N)$ quá chậm trên GPU
+## Sample Sort (Cụm MPI) và GPU Radix Sort: Quán quân tốc độ thực tế
 
-Nếu chia thùng (Bucket Sort) đều theo khoảng giá trị $[\min, \max]$ khi dữ liệu bị lệch (90% số nằm gần 0), một máy sẽ gánh 90% dữ liệu còn các máy khác ngồi chơi. Còn trên GPU, các thuật toán dựa trên so sánh gây warp divergence liên tục.
-
-## Lấy mẫu chọn mốc chia (Sample Sort) & Phân phối theo bit (GPU Radix Sort)
-
-1. **Parallel Sample Sort (Vua tốc độ trên cụm MPI)**:
-   - Mỗi rank sắp xếp mảng cục bộ và lấy $P-1$ mẫu đại diện (regular sampling).
-   - Gom tất cả mẫu, sắp xếp rồi chọn ra **$P-1$ mốc chia (splitters)** bảo đảm chia dữ liệu cực kỳ cân bằng dù phân bố đầu vào lệch cỡ nào!
-   - Mọi rank chỉ cần **đúng 1 lần trao đổi `MPI_Alltoallv`** để đẩy các thùng về đúng chủ sở hữu rồi trộn cục bộ.
-2. **GPU Radix Sort (Vua tốc độ trên GPU — nền tảng của `thrust::sort`)**:
-   - Không so sánh hai số với nhau! Xử lý từng nhóm 4 bit (16 thùng) từ bit thấp lên bit cao (8 lượt cho số nguyên 32-bit).
-   - Ở mỗi lượt: đếm tần suất **Histogram** $\to$ chạy **Exclusive Prefix Scan** lấy vị trí đích $\to$ **Scatter** song song không xung đột. Tổng công việc chỉ **$O(N)$** và gần như bằng 0 warp divergence!
+Trên hệ thống thực tế, **Sample Sort** là chuẩn mực cho cụm phân tán MPI còn **Radix Sort** là thuật toán sắp xếp nhanh nhất trên GPU (thư viện NVIDIA CUB / Thrust đạt hàng chục tỷ khóa `uint32`/giây!).
 
 ![Sample Sort và GPU Radix Sort]({{ site.baseurl }}/public/images/diagrams/svg/12_03_sample_radix_sort.svg)
 
-## Tự kiểm tra
+## Sample Sort trên Cụm $P$ nút (Tối ưu cân bằng tải)
 
-1. Tại sao GPU Radix Sort có thể sắp xếp số dấu phẩy động IEEE 754 (`float`) bằng đúng thuật toán sắp xếp bit nguyên? (Gợi ý: lật bit dấu và đảo toàn bộ bit cho số âm).
-2. Trong Sample Sort trên $P$ máy, tổng số bước giao tiếp tập thể nặng qua mạng là bao nhiêu?
+1. Mỗi nút tự sắp xếp cục bộ mảng $N/P$ phần tử của mình.
+2. Mỗi nút chọn $P - 1$ mẫu đại diện cách đều nhau và gửi về Rank 0 (`MPI_Gather`).
+3. Rank 0 sắp xếp tập mẫu nhỏ, chọn đúng $P - 1$ **mốc chia (splitters)** rồi `MPI_Bcast` cho toàn cụm.
+4. Mọi nút chia dữ liệu vào $P$ xô theo mốc chia và trao đổi trong **đúng 1 lượt `MPI_Alltoallv`**, sau đó trộn cục bộ!
+
+## GPU LSD Radix Sort (Dựa trên Histogram + Prefix Scan)
+
+Với khóa nguyên 32-bit, ta xử lý mỗi lượt $b = 4$ bit (16 xô, tổng cộng chỉ $32 / 4 = 8$ lượt — **không phụ thuộc vào $N$**, độ phức tạp tuyến tính $O(N)$!):
+- Đếm tần suất 16 xô trong Shared Memory (**Privatized Histogram**).
+- Dùng **Exclusive Prefix Scan** tính vị trí đích chính xác của từng phần tử.
+- Ghi tán xạ (Scatter) sang mảng đầu ra rồi lặp cho 4 bit tiếp theo.
+
+## Bài tập
+
+1. **Tại sao GPU Radix Sort vượt xa Quicksort cho mảng $10^8$ số nguyên 32-bit?**
+   <details><summary>Lời giải gợi ý</summary>
+   Quicksort tốn $O(N \log N)$ phép so sánh nhiều nhánh rẽ gây Warp Divergence; Radix Sort chạy tuyến tính $O(N)$ trong đúng 4–8 lượt (với 4–8 bit/lượt), hoàn toàn không có nhánh rẽ phụ thuộc dữ liệu và tận dụng tối đa băng thông HBM!
+   </details>

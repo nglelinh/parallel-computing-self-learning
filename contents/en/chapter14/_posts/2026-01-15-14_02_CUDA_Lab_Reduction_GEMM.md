@@ -9,19 +9,15 @@ lesson_type: required
 excerpt: "Climbing the 4-step GPU optimization ladder on Reduction (GB/s) and GEMM (GFLOPS), timed accurately with CUDA Events and benchmarked against Thrust/cuBLAS."
 ---
 
-## Knowing Whether Your CUDA Kernel Is Near Peak or 10x Too Slow
+## Capstone Lab 2: CUDA Reduction Ladder & Tiled GEMM vs. `cuBLAS`
 
-Correct output is only the starting line. This lab climbs the hardware Roofline on one memory-bound kernel (**Reduction**) and one compute-bound kernel (**GEMM**).
+Benchmark and profile with `cudaEvent_t` and `ncu`: (A) climb from divergent interleaved reduction to two-level `__shfl_down_sync` + `float4` (>85% peak HBM); (B) measure GFLOP/s progression across `matmul_naive`, `matmul_tiled (TILE=32)`, and `cublasSgemm` on $2048 \times 2048$ matrices while verifying `max_err < 1e-3`.
 
 ![CUDA Optimization Ladder]({{ site.baseurl }}/public/images/diagrams/svg/14_02_cuda_optimization_ladder.svg)
 
-## Lab Tasks
+## Lab Question
 
-1. **Accurate GPU Timing**: Measure with `cudaEventRecord` / `cudaEventElapsedTime` after a warm-up launch.
-2. **Part A — Reduction ($N = 16\text{M}$ floats)**: Compare naive interleaved addressing vs. sequential addressing + `__shfl_down_sync` in effective GB/s against `thrust::reduce`.
-3. **Part B — GEMM ($N = 2048$)**: Compare naive GEMM vs. $32 \times 32$ Shared-Memory Tiled GEMM in GFLOPS ($2N^3 / (t \cdot 10^9)$) against `cublasSgemm`.
-
-## Self-Check
-
-- Why must the first kernel launch be excluded from timing benchmarks?
-- If your reduction achieves $800\text{ GB/s}$ on a $900\text{ GB/s}$ GPU, is another 2x speedup physically possible?
+1. **How do `ncu` DRAM vs. SM throughput metrics shift from Naive to Tiled GEMM?**
+   <details><summary>Suggested solution</summary>
+   Global DRAM traffic drops 32× while SM compute throughput jumps by an order of magnitude.
+   </details>

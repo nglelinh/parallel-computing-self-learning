@@ -9,21 +9,21 @@ lesson_type: required
 excerpt: "Thực hành chạy mpirun, đo độ trễ Ping-Pong ước lượng α–β, thực hiện Halo Exchange không chặn và vẽ biểu đồ Strong Scaling vs Weak Scaling."
 ---
 
-## Phân biệt khi nào cụm MPI chậm do kích thước bài toán quá nhỏ hay do thuật toán giao tiếp kém
+## Bài thực hành tổng hợp 3: MPI Collectives, Halo Overlap & Scaling
 
-Khi tăng số tiến trình $P$, thời gian chạy có thể đột ngột tăng ngược trở lại nếu chi phí truyền thông lấn át tính toán. Bài thực hành này giúp bạn đo chính xác đặc tính mạng của cụm và đánh giá khả năng mở rộng chuẩn mực.
+Bài lab này thực hành triển khai phương trình truyền nhiệt 2D phân tán (2D Heat Equation 5-point Stencil) trên $P = 1, 2, 4, 8, 16$ tiến trình MPI:
 
 ![Đo Strong Scaling và Weak Scaling trong MPI]({{ site.baseurl }}/public/images/diagrams/svg/14_03_mpi_scaling_benchmark.svg)
 
-## Nhiệm vụ thực hành
+### Yêu cầu triển khai & đo đạc
+1. **Phân hoạch lưới 2D** bằng `MPI_Cart_create` và `MPI_Cart_shift` để tự động xác định 4 hàng xóm (Trên, Dưới, Trái, Phải).
+2. **Đóng gói cột viền không liên tiếp** bằng `MPI_Type_vector` (tránh tự copy thủ công).
+3. **So sánh 2 phiên bản trao đổi Halo**: (a) `MPI_Sendrecv` đồng bộ vs (b) `MPI_Isend`/`MPI_Irecv` chồng lấn với tính toán phần lõi (`compute_interior`).
+4. **Vẽ 2 biểu đồ chuẩn HPC**: Strong Scaling (lưới cố định $4096 \times 4096$) và Weak Scaling (mỗi Rank giữ cố định $1024 \times 1024$). Dùng `MPI_Barrier` trước `MPI_Wtime()` và lấy `MPI_Reduce(..., MPI_MAX)` trên thời gian các Rank!
 
-1. **Đo đường đặc tính mạng Ping-Pong**: Rank 0 và Rank 1 truyền qua lại gói tin kích thước từ $8\text{ B}$ đến $16\text{ MB}$ (100 vòng). Từ thời gian đo bằng `MPI_Wtime()`, khớp đường thẳng $T(n) = \alpha + n\beta$ để tìm độ trễ $\alpha$ và băng thông $1/\beta$.
-2. **So sánh Collectives**: Tự viết Broadcast bằng vòng lặp `MPI_Send` rồi đo so sánh với `MPI_Bcast` khi $P = 2, 4, 8, 16$.
-3. **Thí nghiệm Strong vs Weak Scaling** (bài toán Stencil 2D truyền nhiệt với `MPI_Isend`/`MPI_Irecv`):
-   - **Strong Scaling**: Giữ cố định lưới $4096 \times 4096$, tăng $P$ và đo Speedup.
-   - **Weak Scaling**: Giữ cố định $1024 \times 1024$ ô **trên mỗi rank**, tăng $P$ và kiểm tra xem thời gian chạy có giữ phẳng (constant) hay không.
+## Bài tập báo cáo
 
-## Tự kiểm tra
-
-- Trong thí nghiệm Strong Scaling, tại sao hiệu suất $E(P)$ luôn giảm dần khi $P$ tăng lớn?
-- Ở thí nghiệm Weak Scaling, yếu tố nào khiến đường thời gian hơi dốc lên nhẹ theo $\log P$?
+1. **Tại sao phải dùng `MPI_MAX` thay vì `MPI_AVG` khi báo cáo thời gian chạy MPI?**
+   <details><summary>Lời giải gợi ý</summary>
+   Vì toàn bộ ứng dụng MPI chỉ thực sự hoàn thành khi **tiến trình chậm nhất (straggler)** hoàn tất (`max_rank T_rank`), không phải thời gian trung bình!
+   </details>

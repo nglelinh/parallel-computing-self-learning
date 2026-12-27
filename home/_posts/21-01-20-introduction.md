@@ -11,6 +11,10 @@ Tính toán song song chia một bài toán cho nhiều đơn vị xử lý cùn
 
 Khóa học đi từ kiến trúc và mô hình hiệu năng đến lập trình bộ nhớ chia sẻ, GPU và bộ nhớ phân tán, rồi đến các thuật toán song song kinh điển và ứng dụng. Mã nguồn dùng C/C++ với Pthreads, OpenMP, CUDA, Thrust và MPI.
 
+## Khám phá tương tác
+
+Trải nghiệm **[Khám phá hệ thống song song]({{ '/explore/' | relative_url }})** — bản đồ kiến trúc song song 4 cấp độ (từ Cụm máy tính & MPI, Nút tính toán NUMA/NVLink, CPU đa nhân & MESI/SIMD, đến GPU SM, HBM Coalescing và Tensor Cores) có mô phỏng từng bước và liên kết trực tiếp đến từng chương học.
+
 ## Kiến thức cần có
 
 - C/C++: con trỏ, mảng, hàm.

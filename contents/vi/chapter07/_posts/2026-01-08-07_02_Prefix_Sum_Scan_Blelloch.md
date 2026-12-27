@@ -9,34 +9,35 @@ lesson_type: required
 excerpt: "Phá vỡ sự phụ thuộc tuần tự rõ rệt của tổng tiền tố để song song hóa lọc mảng, nén luồng và Radix Sort bằng thuật toán Blelloch đạt hiệu quả công O(N)."
 ---
 
-## Tổng tiền tố trông có vẻ "bắt buộc phải chạy tuần tự"
+## Prefix Sum (Scan): Nền tảng của Stream Compaction & Radix Sort trên GPU
 
-Cho mảng $a = [a_0, a_1, \dots, a_{n-1}]$, phép **exclusive scan** tính mảng $y$ với $y_i = \sum_{j < i} a_j$ (ví dụ `[3, 1, 7, 0]` $\to$ `[0, 3, 4, 11]`). Nhìn công thức đệ quy $y_i = y_{i-1} + a_{i-1}$, phần tử sau phụ thuộc trực tiếp vào phần tử trước! Nhưng scan lại là viên gạch nền móng của hầu hết các thuật toán song song phức tạp (lọc phần tử — *stream compaction*, cấp phát bộ nhớ song song, Radix Sort). Làm sao tính nó song song?
-
-## Đánh đổi bước (Span) vs tổng công việc (Work) với cây Blelloch hai pha
-
-Có hai chiến lược kinh điển:
-1. **Hillis–Steele (Step-efficient)**: Ở bước $d$, mọi vị trí $i \ge 2^d$ cộng thêm phần tử cách nó $2^d$ về bên trái. Chỉ mất $\log_2 N$ bước, nhưng tổng số phép cộng là **$O(N \log N)$** — khi $N = 10^6$, thuật toán làm thừa gấp **20 lần** công việc so với CPU tuần tự!
-2. **Blelloch (Work-efficient)**: Sử dụng cây nhị phân hai pha chỉ tốn đúng **$2(N - 1) = O(N)$** phép cộng trong $2\log_2 N$ bước:
-   - **Pha Up-Sweep (Reduce)**: Cộng dồn các tổng từng đoạn từ lá lên gốc (giống hệt Reduction).
-   - **Đặt gốc về 0**, rồi chạy **Pha Down-Sweep**: đi ngược từ gốc xuống lá; tại mỗi nút cha có giá trị $v$, con trái nhận $v$, còn con phải nhận `giá_trị_cũ_con_trái + v`.
+Cho mảng $X = [x_0, x_1, \dots, x_{n-1}]$, phép **Exclusive Scan** trả về $Y = [0,\; x_0,\; x_0+x_1,\; \dots,\; \sum_{i=0}^{n-2} x_i]$. Thoạt nhìn bài toán có vẻ tuần tự tuyệt đối ($y_i = y_{i-1} + x_{i-1}$), nhưng nhờ tính kết hợp của phép cộng, ta có thể tính song song trong $O(\log n)$ bước — mở khóa hàng loạt thuật toán GPU quan trọng như **lọc mảng (Stream Compaction)**, **Radix Sort**, và **xây dựng ma trận thưa CSR**.
 
 ![Thuật toán Blelloch Exclusive Scan]({{ site.baseurl }}/public/images/diagrams/svg/07_02_blelloch_prefix_scan.svg)
 
-## Ứng dụng ngay: Stream Compaction (Lọc mảng song song)
-
-Muốn lọc các số dương từ mảng `A` mà không biết mỗi luồng sẽ ghi vào vị trí nào của mảng kết quả `Out`:
-1. Tạo mảng cờ `flag[i] = (A[i] > 0) ? 1 : 0`.
-2. Chạy **Exclusive Scan** trên `flag` để lấy mảng chỉ số đích `pos`.
-3. Mọi luồng có `flag[i] == 1` ghi song song `Out[pos[i]] = A[i]` — **không cần bất kỳ lệnh atomic nào!**
-
-
 {% include interactive-frame.html path="interactives/chapter07/prefix_scan_tree.html" title="Mô phỏng tương tác: Cây Blelloch Exclusive Scan" height="400px" %}
-
 
 {% include reel.html src="prefix-scan.mp4" caption="Video minh họa: Thuật toán Blelloch Exclusive Scan (Up-Sweep & Down-Sweep)" %}
 
-## Tự kiểm tra
+## So sánh Hillis–Steele vs Blelloch (Work-Efficient Scan)
 
-1. Chạy tay thuật toán Blelloch trên mảng `[2, 4, 1, 3]`: ghi lại trạng thái mảng sau Up-Sweep, sau khi gán gốc = 0, và sau Down-Sweep.
-2. Tại sao với mảng rất lớn ($N = 10^7$) trên GPU, Blelloch nhanh hơn Hillis–Steele dù có số bước nhiều gấp đôi ($2\log_2 N$ so với $\log_2 N$)?
+| Thuật toán | Độ sâu bước (Span) | Tổng số phép cộng (Work) | Nhận xét |
+|---|---|---|---|
+| **Tuần tự** | $O(n)$ | $n$ | Không tận dụng song song |
+| **Hillis–Steele (Kogge–Stone)** | $\log_2 n$ | $O(n \log_2 n)$ | Ít bước nhất, tốt cho 1 Warp (32 luồng qua `__shfl_up_sync`), nhưng lãng phí năng lượng khi $n$ lớn |
+| **Blelloch (Up-Sweep + Down-Sweep)** | $2\log_2 n$ | **$2(n - 1) = O(n)$** | **Work-efficient**: tổng số phép toán chỉ gấp 2× bản tuần tự! |
+
+### Quy trình 2 pha của Blelloch Exclusive Scan
+
+1. **Up-Sweep (Reduce)**: Xây cây tổng từng cặp từ dưới lên trong $\log_2 n$ bước; sau pha này, phần tử cuối cùng chứa tổng toàn mảng.
+2. **Đặt gốc về `0`** (phần tử đơn vị của phép cộng).
+3. **Down-Sweep**: Đi ngược từ gốc xuống lá; tại mỗi nút, con trái nhận giá trị của cha, còn con phải nhận `cha + con_trái_cũ`.
+
+Để mở rộng cho mảng hàng triệu phần tử lớn hơn 1 Block, ta dùng **Scan phân cấp 3 bước**: (1) Mỗi Block tự Scan cục bộ và ghi tổng Block vào mảng `block_sums`; (2) Scan mảng `block_sums`; (3) Cộng `block_sums[blockIdx.x]` vào mọi phần tử của Block tương ứng.
+
+## Bài tập
+
+1. **Ứng dụng Stream Compaction**: Cho mảng đầu vào `[3, 0, 5, 0, 0, 2, 7]`. Hãy dùng Exclusive Scan trên mảng cờ nhị phân `(x != 0)` để tính chính xác vị trí ghi đầu ra của từng phần tử khác 0 song song trên GPU.
+   <details><summary>Lời giải gợi ý</summary>
+   Mảng cờ: `[1, 0, 1, 0, 0, 1, 1]`. Exclusive Scan: `[0, 1, 1, 2, 2, 2, 3]`. Các phần tử khác 0 ghi song song vào các chỉ số tương ứng `out[0]=3, out[1]=5, out[2]=2, out[3]=7` — không xung đột!
+   </details>

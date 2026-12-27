@@ -9,41 +9,15 @@ lesson_type: required
 excerpt: "Eliminating global atomicAdd contention by maintaining per-block private histograms in on-chip Shared Memory and merging once."
 ---
 
-## Millions of Threads Contending for the Same Bin
+## Parallel Histogram and Shared-Memory Privatization
 
-Computing a 256-bin grayscale histogram on a 4K image (~8 million pixels) requires atomic increments (`atomicAdd(&hist[p], 1)`). If large regions share the same brightness (like a blue sky), tens of thousands of threads hammer **the exact same Global DRAM address**, serializing the GPU.
-
-## Shared-Memory Privatization
-
-Give **each thread block its own private `s_hist[256]` copy in fast on-chip Shared Memory**:
-1. Zero `s_hist[0..255]` in parallel, then `__syncthreads()`.
-2. Accumulate pixel counts via fast on-chip `atomicAdd(&s_hist[pixel], 1)` using a grid-stride loop.
-3. After `__syncthreads()`, merge each bin into `globalHist[b]` **once per block**.
+Directly calling `atomicAdd(&global_hist[bin], 1)` on Global Memory serializes threads whenever input distributions skew toward hot bins. **Privatization** gives each block a private `__shared__ unsigned int s_hist[256]`, absorbs millions of fast on-chip atomics inside SRAM, and commits only 256 global `atomicAdd` calls per block at the end.
 
 ![Privatized GPU Histogram]({{ site.baseurl }}/public/images/diagrams/svg/07_03_histogram_privatization.svg)
 
-## Minimal Implementation
+## Exercises
 
-```cpp
-__global__ void histPrivatized(const unsigned char* img, unsigned int* globalHist, int N) {
-    __shared__ unsigned int s_hist[256];
-    for (int b = threadIdx.x; b < 256; b += blockDim.x) s_hist[b] = 0;
-    __syncthreads();
-
-    int idx = blockIdx.x * blockDim.x + threadIdx.x;
-    int stride = blockDim.x * gridDim.x;
-    for (int i = idx; i < N; i += stride) {
-        atomicAdd(&s_hist[img[i]], 1); // Fast on-chip SRAM atomic
-    }
-    __syncthreads();
-
-    for (int b = threadIdx.x; b < 256; b += blockDim.x) {
-        atomicAdd(&globalHist[b], s_hist[b]); // Only 1 global merge per bin per block
-    }
-}
-```
-
-## Self-Check
-
-1. For $N = 8\times 10^6$ pixels across 100 blocks, by what factor does privatization cut Global Memory atomic operations?
-2. What strategy can you use if there are 65,536 bins—too large to fit in Shared Memory?
+1. **Global atomic reduction**: For a $4096 \times 4096$ image across 128 blocks, how many fewer global `atomicAdd` calls does Privatization emit?
+   <details><summary>Suggested solution</summary>
+   Drops from 16.78M down to at most $128 \times 256 = 32{,}768$ (**>512× fewer** global atomics).
+   </details>

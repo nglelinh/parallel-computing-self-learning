@@ -10,43 +10,43 @@ lesson_type: required
 excerpt: "Biến mã tuần tự thành song song chỉ bằng chỉ thị trình biên dịch và tránh lỗi ngầm về phạm vi biến."
 ---
 
-Viết tay Pthreads cho một vòng lặp tính toán đơn giản mất tới 40–50 dòng quản lý struct, chia đoạn `start..end`, tạo/join luồng. **Vấn đề:** làm sao song song hóa mã C/C++ hiện có nhanh gọn mà vẫn giữ nguyên cấu trúc thuật toán gốc?
+## Mô hình Fork–Join của OpenMP và Quản lý Phạm vi Biến
 
-## Ý tưởng cốt lõi của lời giải
-
-**Ý tưởng OpenMP (Fork–Join):** Dùng các chỉ thị `#pragma omp ...` để hướng dẫn trình biên dịch tự sinh mã tạo đội luồng tại đầu khối (**Fork**) và tự động đồng bộ hợp nhất ở cuối khối (**Join**). Điểm sống còn cần kiểm soát là **phạm vi biến**: biến khai báo *ngoài* vùng mặc định là `shared` (dùng chung), biến khai báo *trong* vùng là `private` (riêng từng luồng). Luôn viết **`default(none)`** để trình biên dịch ép bạn khai báo tường minh mọi biến — chặn đứng 90% lỗi data race vô ý!
+**OpenMP** cho phép song song hóa mã C/C++ chỉ bằng các chỉ thị tiền xử lý `#pragma omp` — nếu biên dịch không bật `-fopenmp`, mã vẫn chạy tuần tự bình thường. Mô hình thực thi của OpenMP là **Fork–Join**: luồng chính (*master*) tách thành một đội luồng tại `#pragma omp parallel`, thực thi song song, rồi đồng bộ tại **rào chắn ẩn (implicit barrier)** ở cuối khối.
 
 ![Mô hình Fork–Join của OpenMP: tự động sinh đội luồng và đồng bộ ở cuối vùng parallel]({{ site.baseurl }}/public/images/diagrams/svg/05_01_openmp_fork_join.svg)
-*Mô hình Fork–Join của OpenMP: tự động sinh đội luồng và đồng bộ ở cuối vùng parallel*
 
-<div class="textbook-statement" markdown="1">
-**Thói quen lập trình OpenMP an toàn.** Luôn thêm `default(none)` kèm danh sách `shared(...)` và `private(...)` / `firstprivate(...)`. Biến `private` *không* tự khởi tạo từ giá trị bên ngoài — nếu cần kế thừa giá trị ban đầu, dùng `firstprivate`.
-</div>
+## Quy tắc vàng: Luôn khai báo `default(none)`!
+
+Nguồn gốc số 1 của bug OpenMP là quên phân loại biến chia sẻ (`shared`) hay biến riêng (`private`):
+
+| Mệnh đề phạm vi | Hành vi đối với từng luồng trong vùng `parallel` |
+|---|---|
+| **`shared(x)`** | Tất cả luồng trỏ vào **cùng 1 vùng nhớ `x`** (cần đồng bộ nếu ghi!) |
+| **`private(x)`** | Mỗi luồng có bản sao riêng **chưa khởi tạo giá trị** |
+| **`firstprivate(x)`** | Mỗi luồng có bản sao riêng **được chép sẵn giá trị ban đầu** từ ngoài vào |
+| **`default(none)`** | Bắt buộc trình biên dịch báo lỗi nếu quên khai báo rõ phạm vi cho bất kỳ biến nào! |
 
 ```cpp
 #include <omp.h>
-int n = 1000;
-#pragma omp parallel default(none) shared(n, a, b)
-{
-    int tid = omp_get_thread_num();   // private tự động
-    int nthreads = omp_get_num_threads();
-    // ... mỗi luồng làm việc trên phần của mình
+#include <cstdio>
+
+int main() {
+    int factor = 10;
+    #pragma omp parallel default(none) firstprivate(factor)
+    {
+        int tid = omp_get_thread_num();
+        int nthreads = omp_get_num_threads();
+        int local_val = tid * factor; // Biến khai báo trong khối mặc định là private
+        #pragma omp critical
+        printf("Thread %d / %d -> %d\n", tid, nthreads, local_val);
+    }
 }
 ```
 
-## Kiểm chứng nhanh bằng số liệu
+## Bài tập
 
-Chi phí một cặp Fork–Join trên OpenMP hiện đại (dùng thread pool ẩn bên dưới) chỉ khoảng $1\text{–}3\,\mu\text{s}$, thấp hơn tạo `std::thread` mới gần $10\times$!
-
-## Bài tập tự kiểm tra
-
-1. Biến `int tmp;` khai báo *trước* `#pragma omp parallel` rồi gán `tmp = a[i]*2;` bên trong vòng lặp sẽ gây lỗi gì?
-2. Khác biệt giữa `private(x)` và `firstprivate(x)` là gì?
-
-<details markdown="1">
-<summary><strong>Gợi ý hướng giải</strong></summary>
-
-1. `tmp` mặc định là `shared`, mọi luồng cùng ghi đè lên một ô nhớ `tmp` ⇒ Data Race! Hãy khai báo `tmp` ngay bên trong khối hoặc ghi `private(tmp)`.
-2. `private(x)` tạo bản sao chưa khởi tạo; `firstprivate(x)` sao chép giá trị của `x` trước khi vào vùng song song.
-
-</details>
+1. **Lỗi biến chưa khởi tạo**: Trong `#pragma omp parallel private(x)` với `int x = 5;` ở ngoài, giá trị của `x` bên trong khối là bao nhiêu? Sửa thế nào để mỗi luồng nhận giá trị `5`?
+   <details><summary>Lời giải gợi ý</summary>
+   Với `private(x)`, `x` bên trong **chưa được khởi tạo** (giá trị rác!). Phải đổi thành `firstprivate(x)`.
+   </details>

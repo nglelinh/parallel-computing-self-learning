@@ -9,40 +9,36 @@ lesson_type: required
 excerpt: "Viết mã GPU ngắn gọn như C++ STL mà vẫn đạt tốc độ gần tối ưu nhờ thư viện Thrust (và backend CUB), tách biệt ý tưởng thuật toán khỏi chi tiết chia block."
 ---
 
-## Viết kernel CUDA tay cho mọi thao tác cơ bản vừa dài dòng vừa dễ lỗi
+## Thư viện Thrust: Sức mạnh STL ngay trên GPU
 
-Để sắp xếp một mảng 10 triệu số hoặc tính tổng bình phương trên GPU bằng CUDA thuần, bạn phải tự quản lý `cudaMalloc`, tính kích thước grid, xử lý bank conflict, viết cây reduction hai tầng và kiểm tra lỗi ở mọi dòng. Trong thực tế kỹ thuật, 80% thời gian lập trình nên dành cho logic bài toán thay vì viết lại những thuật toán cơ bản đã được tối ưu đến từng chu kỳ.
-
-## Tách "CÁI GÌ" (Algorithm) khỏi "NHƯ THẾ NÀO" (Kernel Scheduling)
-
-**Thrust** cung cấp giao diện giống hệt **C++ STL** (`thrust::host_vector`, `thrust::device_vector`, `transform`, `reduce`, `sort`, `exclusive_scan`), nhưng bên dưới tự động biên dịch xuống các kernel **CUB** đã được tinh chỉnh riêng cho từng thế hệ GPU.
+Không phải lúc nào bạn cũng cần tự viết tay hàng trăm dòng kernel CUDA cho các thao tác chuẩn như sắp xếp (`sort`), rút gọn (`reduce`), quét tiền tố (`exclusive_scan`), hay lọc mảng (`copy_if`). **NVIDIA Thrust** (tích hợp sẵn trong CUDA Toolkit) cung cấp giao diện giống hệt C++ STL nhưng chạy song song ở tốc độ gần đỉnh phần cứng trên GPU.
 
 ![Quy trình xử lý bằng Thrust trên GPU]({{ site.baseurl }}/public/images/diagrams/svg/08_01_thrust_pipeline.svg)
 
-## Mã nguồn tối giản: 10 dòng thay cho 120 dòng CUDA thuần
+## `device_vector`, `transform_reduce` và `sort_by_key`
 
 ```cpp
 #include <thrust/device_vector.h>
 #include <thrust/transform_reduce.h>
 #include <thrust/sort.h>
-#include <thrust/functional.h>
 
-struct Square {
+// Tính chuẩn Euclid L2 ||x||_2 trong 1 kernel duy nhất (không tạo mảng trung gian!)
+struct square_op {
     __host__ __device__ float operator()(float x) const { return x * x; }
 };
 
-float computeNormAndSort(const std::vector<float>& h_in) {
-    thrust::device_vector<float> d_v = h_in; // Tự động cudaMalloc + H2D copy
+float gpu_l2_norm(const thrust::device_vector<float>& d_x) {
     float sum_sq = thrust::transform_reduce(
-        d_v.begin(), d_v.end(), Square{}, 0.0f, thrust::plus<float>());
-    thrust::sort(d_v.begin(), d_v.end());    // Radix sort siêu nhanh trên GPU
+        d_x.begin(), d_x.end(), square_op{}, 0.0f, thrust::plus<float>{});
     return std::sqrt(sum_sq);
-} // Tự động cudaFree khi ra khỏi scope (RAII)
+}
 ```
 
-Quy tắc vàng của kỹ sư HPC: **luôn dùng Thrust/CUB/cuBLAS trước**, đo thời gian bằng profiler (`nsys`/`ncu`), và chỉ viết kernel CUDA tay cho đúng điểm nghẽn đặc thù chưa có trong thư viện.
+> **Lưu ý hiệu năng**: Tránh gọi `d_vec[i]` trong vòng lặp trên CPU! Mỗi lần truy cập `d_vec[i]` phát sinh một lệnh `cudaMemcpy` 4 byte riêng lẻ qua PCIe cực chậm. Luôn sao chép cả mảng bằng `thrust::host_vector` hoặc truyền `thrust::raw_pointer_cast(d_vec.data())` vào kernel.
 
-## Tự kiểm tra
+## Bài tập
 
-1. Tại sao `thrust::device_vector` giúp tránh rò rỉ bộ nhớ GPU so với cặp `cudaMalloc`/`cudaFree`?
-2. Khi bạn muốn cộng hai mảng `d_a` và `d_b` phần tử theo phần tử trong Thrust, hàm nào tương ứng với `std::transform`?
+1. **Vì sao `transform_reduce` nhanh hơn `transform` rồi mới `reduce`?**
+   <details><summary>Lời giải gợi ý</summary>
+   `transform_reduce` hợp nhất hai bước trong **1 kernel duy nhất** (Kernel Fusion), tránh ghi và đọc lại toàn bộ mảng bình phương trung gian ra HBM — tiết kiệm 50–66% băng thông bộ nhớ!
+   </details>

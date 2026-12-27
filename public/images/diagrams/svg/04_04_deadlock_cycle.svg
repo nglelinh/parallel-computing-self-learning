@@ -1,0 +1,47 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 700 282" width="700" height="282" font-family="'Segoe UI', 'Helvetica Neue', Arial, sans-serif">
+  <defs>
+    <pattern id="dotgrid" width="20" height="20" patternUnits="userSpaceOnUse">
+      <circle cx="2" cy="2" r="1" fill="#e2e8f0"/>
+    </pattern>
+    <pattern id="h-blue" width="8" height="8" patternUnits="userSpaceOnUse" patternTransform="rotate(45)">
+      <line x1="0" y1="0" x2="0" y2="8" stroke="#bfdbfe" stroke-width="2"/>
+    </pattern>
+    <pattern id="h-teal" width="8" height="8" patternUnits="userSpaceOnUse" patternTransform="rotate(45)">
+      <line x1="0" y1="0" x2="0" y2="8" stroke="#99f6e4" stroke-width="2"/>
+    </pattern>
+    <pattern id="h-violet" width="8" height="8" patternUnits="userSpaceOnUse" patternTransform="rotate(45)">
+      <line x1="0" y1="0" x2="0" y2="8" stroke="#ddd6fe" stroke-width="2"/>
+    </pattern>
+    <pattern id="h-rose" width="8" height="8" patternUnits="userSpaceOnUse" patternTransform="rotate(45)">
+      <line x1="0" y1="0" x2="0" y2="8" stroke="#fecdd3" stroke-width="2"/>
+    </pattern>
+    <pattern id="h-amber" width="8" height="8" patternUnits="userSpaceOnUse" patternTransform="rotate(45)">
+      <line x1="0" y1="0" x2="0" y2="8" stroke="#fde68a" stroke-width="2"/>
+    </pattern>
+    <marker id="arr" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="context-stroke"/>
+    </marker>
+  </defs>
+  <rect width="700" height="282" rx="12" fill="#ffffff" stroke="#e2e8f0" stroke-width="1.5"/>
+  <rect width="700" height="282" rx="12" fill="url(#dotgrid)"/>
+  <text x="350.0" y="34" text-anchor="middle" font-size="15" font-weight="700" fill="#1e293b">Chu trình Chờ vòng (Deadlock) giữa 2 Luồng và 2 Mutex</text>
+  <line x1="36" y1="46" x2="664" y2="46" stroke="#e2e8f0" stroke-width="1.2"/>
+  <rect x="90" y="92" width="120" height="44" rx="8" fill="url(#h-blue)" stroke="#2563eb" stroke-width="2.0"/>
+  <text x="150" y="119" text-anchor="middle" font-size="12.5" font-weight="700" fill="#2563eb">Thread A</text>
+  <rect x="490" y="92" width="120" height="44" rx="8" fill="url(#h-teal)" stroke="#0d9488" stroke-width="2.0"/>
+  <text x="550" y="119" text-anchor="middle" font-size="12.5" font-weight="700" fill="#0d9488">Thread B</text>
+  <rect x="90" y="182" width="120" height="44" rx="8" fill="url(#h-rose)" stroke="#e11d48" stroke-width="2.0"/>
+  <text x="150" y="209" text-anchor="middle" font-size="12.5" font-weight="700" fill="#e11d48">Mutex M₁</text>
+  <rect x="490" y="182" width="120" height="44" rx="8" fill="url(#h-amber)" stroke="#d97706" stroke-width="2.0"/>
+  <text x="550" y="209" text-anchor="middle" font-size="12.5" font-weight="700" fill="#d97706">Mutex M₂</text>
+  <line x1="150" y1="182" x2="150" y2="138" stroke="#2563eb" stroke-width="2.4" stroke-linecap="round" marker-end="url(#arr)"/>
+  <text x="112" y="164" text-anchor="middle" font-size="10.5" font-weight="700" fill="#2563eb">Đang giữ</text>
+  <line x1="550" y1="182" x2="550" y2="138" stroke="#0d9488" stroke-width="2.4" stroke-linecap="round" marker-end="url(#arr)"/>
+  <text x="588" y="164" text-anchor="middle" font-size="10.5" font-weight="700" fill="#0d9488">Đang giữ</text>
+  <line x1="210" y1="124" x2="488" y2="196" stroke="#e11d48" stroke-width="2.4" stroke-linecap="round" marker-end="url(#arr)" stroke-dasharray="6,4"/>
+  <text x="310" y="146" text-anchor="middle" font-size="11.5" font-weight="700" fill="#e11d48">A chờ M₂</text>
+  <line x1="490" y1="124" x2="212" y2="196" stroke="#d97706" stroke-width="2.4" stroke-linecap="round" marker-end="url(#arr)" stroke-dasharray="6,4"/>
+  <text x="395" y="182" text-anchor="middle" font-size="11.5" font-weight="700" fill="#d97706">B chờ M₁</text>
+  <rect x="30.0" y="242" width="640" height="28" rx="14" fill="#f0fdfa" stroke="#0d9488" stroke-width="1.4"/>
+  <text x="350" y="260.5" text-anchor="middle" font-size="11.8" font-weight="700" fill="#0d9488">Phá vòng chờ Deadlock: Khóa theo thứ tự cố định (M₁ → M₂) hoặc dùng std::scoped_lock(M₁, M₂)!</text>
+</svg>

@@ -1,0 +1,43 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 700 288" width="700" height="288" font-family="'Segoe UI', 'Helvetica Neue', Arial, sans-serif">
+  <defs>
+    <pattern id="dotgrid" width="20" height="20" patternUnits="userSpaceOnUse">
+      <circle cx="2" cy="2" r="1" fill="#e2e8f0"/>
+    </pattern>
+    <pattern id="h-blue" width="8" height="8" patternUnits="userSpaceOnUse" patternTransform="rotate(45)">
+      <line x1="0" y1="0" x2="0" y2="8" stroke="#bfdbfe" stroke-width="2"/>
+    </pattern>
+    <pattern id="h-teal" width="8" height="8" patternUnits="userSpaceOnUse" patternTransform="rotate(45)">
+      <line x1="0" y1="0" x2="0" y2="8" stroke="#99f6e4" stroke-width="2"/>
+    </pattern>
+    <pattern id="h-violet" width="8" height="8" patternUnits="userSpaceOnUse" patternTransform="rotate(45)">
+      <line x1="0" y1="0" x2="0" y2="8" stroke="#ddd6fe" stroke-width="2"/>
+    </pattern>
+    <pattern id="h-rose" width="8" height="8" patternUnits="userSpaceOnUse" patternTransform="rotate(45)">
+      <line x1="0" y1="0" x2="0" y2="8" stroke="#fecdd3" stroke-width="2"/>
+    </pattern>
+    <pattern id="h-amber" width="8" height="8" patternUnits="userSpaceOnUse" patternTransform="rotate(45)">
+      <line x1="0" y1="0" x2="0" y2="8" stroke="#fde68a" stroke-width="2"/>
+    </pattern>
+    <marker id="arr" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="context-stroke"/>
+    </marker>
+  </defs>
+  <rect width="700" height="288" rx="12" fill="#ffffff" stroke="#e2e8f0" stroke-width="1.5"/>
+  <rect width="700" height="288" rx="12" fill="url(#dotgrid)"/>
+  <text x="350.0" y="34" text-anchor="middle" font-size="15" font-weight="700" fill="#1e293b">Cây Tác vụ OpenMP (#pragma omp task &amp; taskwait) cho Chia để trị</text>
+  <line x1="36" y1="46" x2="664" y2="46" stroke="#e2e8f0" stroke-width="1.2"/>
+  <rect x="290" y="68" width="120" height="34" rx="8" fill="url(#h-blue)" stroke="#2563eb" stroke-width="2.0"/>
+  <text x="350" y="90" text-anchor="middle" font-size="12.5" font-weight="700" fill="#2563eb">fib(n)</text>
+  <line x1="320" y1="102" x2="215" y2="138" stroke="#0d9488" stroke-width="2.0" stroke-linecap="round" marker-end="url(#arr)"/>
+  <line x1="380" y1="102" x2="485" y2="138" stroke="#7c3aed" stroke-width="2.0" stroke-linecap="round" marker-end="url(#arr)"/>
+  <rect x="145" y="138" width="140" height="34" rx="8" fill="url(#h-teal)" stroke="#0d9488" stroke-width="2.0"/>
+  <text x="215" y="160" text-anchor="middle" font-size="11" font-weight="700" fill="#0d9488">#omp task: fib(n−1)</text>
+  <rect x="415" y="138" width="140" height="34" rx="8" fill="url(#h-violet)" stroke="#7c3aed" stroke-width="2.0"/>
+  <text x="485" y="160" text-anchor="middle" font-size="11" font-weight="700" fill="#7c3aed">#omp task: fib(n−2)</text>
+  <line x1="215" y1="172" x2="315" y2="208" stroke="#1e293b" stroke-width="2.0" stroke-linecap="round" marker-end="url(#arr)"/>
+  <line x1="485" y1="172" x2="385" y2="208" stroke="#1e293b" stroke-width="2.0" stroke-linecap="round" marker-end="url(#arr)"/>
+  <rect x="260" y="206" width="180" height="34" rx="8" fill="url(#h-rose)" stroke="#e11d48" stroke-width="2.0"/>
+  <text x="350" y="228" text-anchor="middle" font-size="12" font-weight="700" fill="#e11d48">#omp taskwait → x + y</text>
+  <rect x="91.5" y="250" width="517" height="28" rx="14" fill="#fef3c7" stroke="#d97706" stroke-width="1.4"/>
+  <text x="350" y="268.5" text-anchor="middle" font-size="11.8" font-weight="700" fill="#d97706">Dùng ngưỡng cắt (cutoff n &lt; 20) để tránh chi phí tạo quá nhiều task nhỏ!</text>
+</svg>

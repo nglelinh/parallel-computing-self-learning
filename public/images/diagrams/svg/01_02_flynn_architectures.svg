@@ -1,0 +1,68 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 700 285" width="700" height="285" font-family="'Segoe UI', 'Helvetica Neue', Arial, sans-serif">
+  <defs>
+    <pattern id="dotgrid" width="20" height="20" patternUnits="userSpaceOnUse">
+      <circle cx="2" cy="2" r="1" fill="#e2e8f0"/>
+    </pattern>
+    <pattern id="h-blue" width="8" height="8" patternUnits="userSpaceOnUse" patternTransform="rotate(45)">
+      <line x1="0" y1="0" x2="0" y2="8" stroke="#bfdbfe" stroke-width="2"/>
+    </pattern>
+    <pattern id="h-teal" width="8" height="8" patternUnits="userSpaceOnUse" patternTransform="rotate(45)">
+      <line x1="0" y1="0" x2="0" y2="8" stroke="#99f6e4" stroke-width="2"/>
+    </pattern>
+    <pattern id="h-violet" width="8" height="8" patternUnits="userSpaceOnUse" patternTransform="rotate(45)">
+      <line x1="0" y1="0" x2="0" y2="8" stroke="#ddd6fe" stroke-width="2"/>
+    </pattern>
+    <pattern id="h-rose" width="8" height="8" patternUnits="userSpaceOnUse" patternTransform="rotate(45)">
+      <line x1="0" y1="0" x2="0" y2="8" stroke="#fecdd3" stroke-width="2"/>
+    </pattern>
+    <pattern id="h-amber" width="8" height="8" patternUnits="userSpaceOnUse" patternTransform="rotate(45)">
+      <line x1="0" y1="0" x2="0" y2="8" stroke="#fde68a" stroke-width="2"/>
+    </pattern>
+    <marker id="arr" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="context-stroke"/>
+    </marker>
+  </defs>
+  <rect width="700" height="285" rx="12" fill="#ffffff" stroke="#e2e8f0" stroke-width="1.5"/>
+  <rect width="700" height="285" rx="12" fill="url(#dotgrid)"/>
+  <text x="350.0" y="34" text-anchor="middle" font-size="15" font-weight="700" fill="#1e293b">Ba Kiến trúc Song song Nền tảng: Bộ nhớ Chia sẻ, Truyền Thông điệp &amp; SIMD</text>
+  <line x1="36" y1="46" x2="664" y2="46" stroke="#e2e8f0" stroke-width="1.2"/>
+  <rect x="38" y="72" width="195" height="162" rx="12" fill="url(#h-blue)" stroke="#2563eb" stroke-width="2.0"/>
+  <text x="135" y="96" text-anchor="middle" font-size="13" font-weight="700" fill="#2563eb">Bộ nhớ Chia sẻ</text>
+  <rect x="58" y="110" width="44" height="28" rx="5" fill="#ffffff" stroke="#2563eb" stroke-width="2.0"/>
+  <text x="80" y="128" text-anchor="middle" font-size="11" font-weight="700" fill="#2563eb">C0</text>
+  <rect x="114" y="110" width="44" height="28" rx="5" fill="#ffffff" stroke="#2563eb" stroke-width="2.0"/>
+  <text x="136" y="128" text-anchor="middle" font-size="11" font-weight="700" fill="#2563eb">C1</text>
+  <rect x="170" y="110" width="44" height="28" rx="5" fill="#ffffff" stroke="#2563eb" stroke-width="2.0"/>
+  <text x="192" y="128" text-anchor="middle" font-size="11" font-weight="700" fill="#2563eb">C2</text>
+  <rect x="68" y="168" width="134" height="42" rx="6" fill="#ffffff" stroke="#1e293b" stroke-width="2.0"/>
+  <text x="135" y="193" text-anchor="middle" font-size="12" font-weight="700" fill="#1e293b">RAM chung</text>
+  <line x1="80" y1="138" x2="100" y2="168" stroke="#2563eb" stroke-width="1.8" stroke-linecap="round"/>
+  <line x1="136" y1="138" x2="136" y2="168" stroke="#2563eb" stroke-width="1.8" stroke-linecap="round"/>
+  <line x1="192" y1="138" x2="170" y2="168" stroke="#2563eb" stroke-width="1.8" stroke-linecap="round"/>
+  <rect x="252" y="72" width="195" height="162" rx="12" fill="url(#h-teal)" stroke="#0d9488" stroke-width="2.0"/>
+  <text x="350" y="96" text-anchor="middle" font-size="13" font-weight="700" fill="#0d9488">Truyền Thông điệp</text>
+  <rect x="270" y="114" width="68" height="46" rx="6" fill="#ffffff" stroke="#0d9488" stroke-width="2.0"/>
+  <text x="304" y="134" text-anchor="middle" font-size="11" font-weight="700" fill="#0d9488">Node 0</text>
+  <text x="304" y="150" text-anchor="middle" font-size="10" font-weight="600" fill="#64748b">RAM₀</text>
+  <rect x="362" y="114" width="68" height="46" rx="6" fill="#ffffff" stroke="#0d9488" stroke-width="2.0"/>
+  <text x="396" y="134" text-anchor="middle" font-size="11" font-weight="700" fill="#0d9488">Node 1</text>
+  <text x="396" y="150" text-anchor="middle" font-size="10" font-weight="600" fill="#64748b">RAM₁</text>
+  <line x1="338" y1="132" x2="362" y2="132" stroke="#e11d48" stroke-width="2.0" stroke-linecap="round" marker-end="url(#arr)"/>
+  <line x1="362" y1="144" x2="338" y2="144" stroke="#e11d48" stroke-width="2.0" stroke-linecap="round" marker-end="url(#arr)"/>
+  <rect x="285" y="182" width="130" height="32" rx="6" fill="#ffffff" stroke="#1e293b" stroke-width="2.0"/>
+  <text x="350" y="202" text-anchor="middle" font-size="11" font-weight="700" fill="#1e293b">Mạng (MPI / IB)</text>
+  <rect x="466" y="72" width="196" height="162" rx="12" fill="url(#h-violet)" stroke="#7c3aed" stroke-width="2.0"/>
+  <text x="564" y="96" text-anchor="middle" font-size="13" font-weight="700" fill="#7c3aed">SIMD (Vector)</text>
+  <rect x="488" y="112" width="152" height="26" rx="5" fill="#ffffff" stroke="#7c3aed" stroke-width="2.0"/>
+  <text x="564" y="129" text-anchor="middle" font-size="11" font-weight="700" fill="#7c3aed">1 Lệnh: VADDPS</text>
+  <rect x="488" y="156" width="34" height="48" rx="4" fill="#ffffff" stroke="#d97706" stroke-width="2.0"/>
+  <text x="505" y="184" text-anchor="middle" font-size="11" font-weight="700" fill="#d97706">d₀</text>
+  <rect x="527" y="156" width="34" height="48" rx="4" fill="#ffffff" stroke="#d97706" stroke-width="2.0"/>
+  <text x="544" y="184" text-anchor="middle" font-size="11" font-weight="700" fill="#d97706">d₁</text>
+  <rect x="566" y="156" width="34" height="48" rx="4" fill="#ffffff" stroke="#d97706" stroke-width="2.0"/>
+  <text x="583" y="184" text-anchor="middle" font-size="11" font-weight="700" fill="#d97706">d₂</text>
+  <rect x="605" y="156" width="34" height="48" rx="4" fill="#ffffff" stroke="#d97706" stroke-width="2.0"/>
+  <text x="622" y="184" text-anchor="middle" font-size="11" font-weight="700" fill="#d97706">d₃</text>
+  <rect x="54.0" y="244" width="592" height="28" rx="14" fill="#f1f5f9" stroke="#1e293b" stroke-width="1.4"/>
+  <text x="350" y="262.5" text-anchor="middle" font-size="11.8" font-weight="700" fill="#1e293b">Phân loại Flynn: Shared Memory / MPI thuộc MIMD; AVX-512 &amp; GPU Warp thuộc SIMD/SIMT</text>
+</svg>

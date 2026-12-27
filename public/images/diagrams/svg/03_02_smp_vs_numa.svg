@@ -1,0 +1,56 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 700 282" width="700" height="282" font-family="'Segoe UI', 'Helvetica Neue', Arial, sans-serif">
+  <defs>
+    <pattern id="dotgrid" width="20" height="20" patternUnits="userSpaceOnUse">
+      <circle cx="2" cy="2" r="1" fill="#e2e8f0"/>
+    </pattern>
+    <pattern id="h-blue" width="8" height="8" patternUnits="userSpaceOnUse" patternTransform="rotate(45)">
+      <line x1="0" y1="0" x2="0" y2="8" stroke="#bfdbfe" stroke-width="2"/>
+    </pattern>
+    <pattern id="h-teal" width="8" height="8" patternUnits="userSpaceOnUse" patternTransform="rotate(45)">
+      <line x1="0" y1="0" x2="0" y2="8" stroke="#99f6e4" stroke-width="2"/>
+    </pattern>
+    <pattern id="h-violet" width="8" height="8" patternUnits="userSpaceOnUse" patternTransform="rotate(45)">
+      <line x1="0" y1="0" x2="0" y2="8" stroke="#ddd6fe" stroke-width="2"/>
+    </pattern>
+    <pattern id="h-rose" width="8" height="8" patternUnits="userSpaceOnUse" patternTransform="rotate(45)">
+      <line x1="0" y1="0" x2="0" y2="8" stroke="#fecdd3" stroke-width="2"/>
+    </pattern>
+    <pattern id="h-amber" width="8" height="8" patternUnits="userSpaceOnUse" patternTransform="rotate(45)">
+      <line x1="0" y1="0" x2="0" y2="8" stroke="#fde68a" stroke-width="2"/>
+    </pattern>
+    <marker id="arr" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="context-stroke"/>
+    </marker>
+  </defs>
+  <rect width="700" height="282" rx="12" fill="#ffffff" stroke="#e2e8f0" stroke-width="1.5"/>
+  <rect width="700" height="282" rx="12" fill="url(#dotgrid)"/>
+  <text x="350.0" y="34" text-anchor="middle" font-size="15" font-weight="700" fill="#1e293b">Kiến trúc SMP (UMA) so với NUMA (Non-Uniform Memory Access)</text>
+  <line x1="36" y1="46" x2="664" y2="46" stroke="#e2e8f0" stroke-width="1.2"/>
+  <rect x="42" y="74" width="275" height="158" rx="12" fill="url(#h-blue)" stroke="#2563eb" stroke-width="2.0"/>
+  <text x="180" y="96" text-anchor="middle" font-size="12.5" font-weight="700" fill="#2563eb">SMP (UMA — Truy cập Đều)</text>
+  <rect x="65" y="114" width="52" height="28" rx="5" fill="#ffffff" stroke="#2563eb" stroke-width="2.0"/>
+  <text x="91" y="132" text-anchor="middle" font-size="10.5" font-weight="700" fill="#2563eb">CPU 0</text>
+  <rect x="152" y="114" width="52" height="28" rx="5" fill="#ffffff" stroke="#2563eb" stroke-width="2.0"/>
+  <text x="178" y="132" text-anchor="middle" font-size="10.5" font-weight="700" fill="#2563eb">CPU 1</text>
+  <rect x="238" y="114" width="52" height="28" rx="5" fill="#ffffff" stroke="#2563eb" stroke-width="2.0"/>
+  <text x="264" y="132" text-anchor="middle" font-size="10.5" font-weight="700" fill="#2563eb">CPU 2</text>
+  <rect x="82" y="176" width="195" height="36" rx="6" fill="#ffffff" stroke="#1e293b" stroke-width="2.0"/>
+  <text x="180" y="198" text-anchor="middle" font-size="11" font-weight="700" fill="#1e293b">Bus chung → RAM dùng chung</text>
+  <rect x="352" y="74" width="306" height="158" rx="12" fill="url(#h-violet)" stroke="#7c3aed" stroke-width="2.0"/>
+  <text x="505" y="96" text-anchor="middle" font-size="12.5" font-weight="700" fill="#7c3aed">NUMA (Truy cập Không đều)</text>
+  <rect x="372" y="112" width="110" height="34" rx="6" fill="#ffffff" stroke="#0d9488" stroke-width="2.0"/>
+  <text x="427" y="133" text-anchor="middle" font-size="11" font-weight="700" fill="#0d9488">Socket 0</text>
+  <rect x="372" y="176" width="110" height="36" rx="6" fill="#ffffff" stroke="#0d9488" stroke-width="2.0"/>
+  <text x="427" y="198" text-anchor="middle" font-size="11" font-weight="700" fill="#0d9488">RAM cục bộ 0</text>
+  <line x1="427" y1="146" x2="427" y2="176" stroke="#0d9488" stroke-width="2.4" stroke-linecap="round"/>
+  <rect x="528" y="112" width="110" height="34" rx="6" fill="#ffffff" stroke="#d97706" stroke-width="2.0"/>
+  <text x="583" y="133" text-anchor="middle" font-size="11" font-weight="700" fill="#d97706">Socket 1</text>
+  <rect x="528" y="176" width="110" height="36" rx="6" fill="#ffffff" stroke="#d97706" stroke-width="2.0"/>
+  <text x="583" y="198" text-anchor="middle" font-size="11" font-weight="700" fill="#d97706">RAM cục bộ 1</text>
+  <line x1="583" y1="146" x2="583" y2="176" stroke="#d97706" stroke-width="2.4" stroke-linecap="round"/>
+  <line x1="482" y1="129" x2="528" y2="129" stroke="#e11d48" stroke-width="2.2" stroke-linecap="round" marker-end="url(#arr)"/>
+  <line x1="528" y1="129" x2="482" y2="129" stroke="#e11d48" stroke-width="2.2" stroke-linecap="round" marker-end="url(#arr)"/>
+  <text x="505" y="119" text-anchor="middle" font-size="9.8" font-weight="700" fill="#e11d48">UPI/xGMI</text>
+  <rect x="40.5" y="242" width="619" height="28" rx="14" fill="#f5f3ff" stroke="#7c3aed" stroke-width="1.4"/>
+  <text x="350" y="260.5" text-anchor="middle" font-size="11.8" font-weight="700" fill="#7c3aed">Trên máy NUMA: dùng chính sách First-Touch để dữ liệu nằm đúng RAM của Socket xử lý nó!</text>
+</svg>

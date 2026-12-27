@@ -2,7 +2,7 @@
 layout: post
 title: "Môi trường thực hành: gcc, OpenMP, CUDA, MPI, đo thời gian"
 chapter: '00'
-order: 3
+order: 4
 lang: vi
 categories:
 - chapter00

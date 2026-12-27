@@ -1,45 +1,47 @@
 ---
 layout: post
-title: "Shared memory, message passing, SIMD"
+title: "Flynn's Taxonomy: SIMD, Shared Memory, and Message Passing"
 chapter: '01'
 order: 2
 lang: en
-categories:
-- chapter01
+categories: [chapter01]
 lesson_type: required
-excerpt: "Flynn's taxonomy and how processing units exchange data across shared memory, message passing, and SIMD."
+excerpt: "Separating two orthogonal architectural axes: Flynn's instruction/data streams (what SIMD truly is) versus Shared vs. Distributed Memory inside MIMD systems."
 ---
 
-Once multiple compute units work together, the defining question is: **how do they exchange data?** Confusing the three hardware models leads directly to mismatched code (e.g., complex branching inside SIMD lanes or ignoring network latency across nodes).
+Beginners often mistake **SIMD**, **Shared Memory**, and **Message Passing** for three mutually exclusive alternatives. In reality, they answer **two orthogonal hardware questions**. Separating these two axes makes the entire parallel landscape immediately clear.
 
-## Core Idea of the Solution
+![Two Orthogonal Axes: Flynn's Taxonomy and Memory Architecture]({{ site.baseurl }}/public/images/diagrams/svg/01_02_flynn_architectures.svg)
 
-**Solution framework (Flynn, 1966) & 3 communication models:**
+## Axis 1: One Shared Instruction or Independent Instructions? (Flynn, 1966)
 
-- **SIMD:** One instruction stream drives 8–16 data lanes (AVX2/AVX-512) or 32-lane GPU warps (SIMT)—silicon-efficient, penalized by divergent branches.
-- **Shared Memory (MIMD):** All cores share one address space. Implicit communication via loads/stores; easy to start, vulnerable to races and false sharing.
-- **Message Passing (MIMD):** Private memory per node with explicit network `Send`/`Recv`. Harder to program, scales to tens of thousands of nodes.
+Flynn's taxonomy classifies hardware by the number of **Instruction Streams** and **Data Streams**:
 
-![Three foundational parallel architectures: Shared Memory, Message Passing, and SIMD]({{ site.baseurl }}/public/images/diagrams/svg/01_02_flynn_architectures.svg)
-*Three foundational parallel architectures: Shared Memory, Message Passing, and SIMD*
+- **SISD** (*Single Instruction, Single Data*): classic sequential CPU—one add instruction computes one scalar pair `c[0] = a[0] + b[0]`.
+- **SIMD** (*Single Instruction, Multiple Data*): **not a memory-sharing topology**, but a way for **one Control Unit to drive multiple ALUs in lockstep across packed data lanes**.
+  - **Inside a single CPU core:** Instead of a 32-bit scalar register holding one `float`, a **256-bit AVX2** register holds **8 `float`s** (or 16 in **512-bit AVX-512**). A single `VADDPS` instruction adds all 8 pairs in **1 clock cycle**, multiplying throughput without duplicating instruction decode logic.
+  - **Why SIMD dislikes `if/else`:** Because only one Control Unit issues instructions, divergent lanes must execute both branches serially with lane masks—cutting throughput in half.
+  - **GPU extension (SIMT):** GPUs scale this exact principle to 32-thread *warps*.
+- **MISD** (*Multiple Instruction, Single Data*): rare; mostly fault-tolerant aerospace voting systems.
+- **MIMD** (*Multiple Instruction, Multiple Data*): multiple independent cores, each with its own Control Unit and ALU, executing distinct instruction streams concurrently.
 
-<div class="textbook-definition" markdown="1">
-**Flynn’s Taxonomy.** Four classes by instruction and data streams: **SISD** (serial), **SIMD** (vector/GPU), **MISD** (rare, fault-tolerant redundancy), and **MIMD** (multicore CPUs and clusters).
-</div>
+## Axis 2: Inside MIMD, Do Cores Share RAM or Own Private RAM?
 
-## Concrete Numbers Walkthrough
+Once a system has multiple independent cores (**MIMD**), memory organization defines how they communicate:
 
-A modern supercomputer is a **3-tier hybrid**: **MPI** (message passing) across nodes, **OpenMP** (shared memory) across CPU cores, and **AVX-512 / CUDA** (SIMD/SIMT) inside each core or GPU.
+- **Shared Memory:** All cores share one global RAM address space (e.g., an 8-core laptop or 64-core server). Threads communicate implicitly through shared variables (**OpenMP**, **Pthreads**)—convenient to program, but vulnerable to race conditions, false sharing, and cache-coherence limits at very high core counts.
+- **Distributed Memory / Message Passing:** Every node owns private, isolated RAM. Cores exchange data explicitly over a network via `Send`/`Recv` (**MPI**)—more verbose, yet scalable to tens of thousands of nodes.
 
-## Self-Check Exercises
+## Putting It Together: Modern Systems Stack All Three Layers
 
-1. Why is a flat shared-memory architecture hard to scale to 10,000 CPU cores?
-2. Why does data-dependent `if/else` branching reduce SIMD efficiency?
+| Hardware Level | Architectural Model | Typical Programming Interface |
+| :--- | :--- | :--- |
+| **Inside 1 CPU core** | **SIMD** (1 instruction across 8–16 vector lanes) | Auto-vectorization, AVX2 / AVX-512, OpenMP `simd` |
+| **Across cores in 1 server** | **MIMD + Shared Memory** | OpenMP, `std::thread`, Pthreads |
+| **Across nodes in a cluster** | **MIMD + Distributed Memory** | MPI, NCCL (multi-GPU) |
 
-<details markdown="1">
-<summary><strong>Solution Hints</strong></summary>
+## Self-Check
 
-1. Cache-coherence traffic and memory interconnect contention explode at large core counts.
-2. SIMD must execute both the `if` and `else` paths sequentially with lane masking.
-
-</details>
+1. Can a **single-threaded** program running on 1 CPU core still exploit **SIMD**? Explain why.
+2. Why does `if (a[i] > 0) ... else ...` hurt SIMD throughput, whereas two MIMD cores taking opposite branches do not stall each other?
+3. Why does Shared Memory hit a hardware scaling wall far earlier than Message Passing?

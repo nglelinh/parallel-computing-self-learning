@@ -2,7 +2,7 @@
 layout: post
 title: "Practice environment: gcc, OpenMP, CUDA, MPI, timing"
 chapter: '00'
-order: 3
+order: 4
 lang: en
 categories:
 - chapter00

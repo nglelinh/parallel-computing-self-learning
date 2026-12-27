@@ -2,7 +2,7 @@
 layout: post
 title: "Ôn C/C++, mảng và bố trí bộ nhớ"
 chapter: '00'
-order: 2
+order: 3
 lang: vi
 categories:
 - chapter00

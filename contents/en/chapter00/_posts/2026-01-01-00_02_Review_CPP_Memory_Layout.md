@@ -2,7 +2,7 @@
 layout: post
 title: "Review of C/C++, arrays and memory layout"
 chapter: '00'
-order: 2
+order: 3
 lang: en
 categories:
 - chapter00

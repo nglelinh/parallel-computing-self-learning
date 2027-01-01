@@ -21,6 +21,7 @@
     <div class="topbar-right">
       <button id="btn-overview" class="btn" type="button"><span id="ui-ov-btn">☰ Bản đồ tổng quan</span></button>
       <button id="btn-up" class="btn btn-ghost" type="button" hidden><span id="ui-up-btn">↑ Lên một cấp</span></button>
+      <button id="btn-csvis" class="btn btn-ghost" type="button" aria-haspopup="dialog" aria-controls="csvis-dialog">↗ CS Visual Lab</button>
       <button id="btn-lang" class="btn btn-ghost" type="button" aria-label="Switch language">EN</button>
       <button id="btn-theme" class="btn btn-ghost" type="button" aria-label="Đổi giao diện sáng hoặc tối">☾ Tối</button>
     </div>
@@ -59,8 +60,27 @@
     <div id="ov-tree" class="ov-tree"></div>
   </dialog>
 
+  <dialog id="csvis-dialog" class="ov-dialog csvis-dialog" aria-labelledby="csvis-title">
+    <div class="ov-head">
+      <div>
+        <h2 id="csvis-title">CS Visual Lab — Phòng thí nghiệm tương tác</h2>
+        <p id="csvis-sub" class="ov-sub">Các mô phỏng tương tác trực quan (mở tab mới) từ CS Visual Lab (MIT).</p>
+      </div>
+      <button id="csvis-close" class="btn" type="button" aria-label="Đóng">✕ Đóng</button>
+    </div>
+    <div class="ov-search-wrap">
+      <input id="csvis-search" type="search" placeholder="Tìm nhanh mô phỏng..." autocomplete="off">
+    </div>
+    <div id="csvis-tree" class="csvis-tree"></div>
+    <div class="csvis-foot">
+      <span id="csvis-credit">Nguồn mở MIT: <a href="https://cs-visual-lab.vercel.app/" target="_blank" rel="noopener noreferrer">CS Visual Lab</a></span>
+      <a id="csvis-all" href="https://cs-visual-lab.vercel.app/" target="_blank" rel="noopener noreferrer">Mở toàn bộ trang →</a>
+    </div>
+  </dialog>
+
   <script src="data.js"></script>
   <script src="scenes.js"></script>
   <script src="app.js"></script>
+  <script src="csvis.js"></script>
 </body>
 </html>

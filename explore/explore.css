@@ -282,3 +282,27 @@ html, body {
 }
 
 .step-banner { flex-wrap: wrap; }
+/* CS Visual Lab Modal */
+.csvis-tree { padding: 0.9rem 1.2rem 1.2rem; overflow-y: auto; max-height: calc(86vh - 150px); }
+.csvis-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(210px, 1fr)); gap: 0.5rem; }
+.csvis-card {
+  display: flex; align-items: center; justify-content: space-between; gap: 0.5rem;
+  padding: 0.55rem 0.72rem; border-radius: 10px;
+  border: 1px solid var(--border-soft); background: var(--surface-2);
+  color: var(--ink); text-decoration: none; font-size: 0.85rem; font-weight: 600;
+  transition: border-color 0.15s, background 0.15s, color 0.15s, transform 0.12s;
+}
+.csvis-card:hover {
+  border-color: var(--accent-bright); background: var(--accent-soft);
+  color: var(--accent); transform: translateY(-1px);
+}
+.csvis-card-arrow { color: var(--ink-3); font-size: 0.82rem; flex-shrink: 0; }
+.csvis-card:hover .csvis-card-arrow { color: var(--accent); }
+.csvis-foot {
+  display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 0.5rem;
+  padding: 0.65rem 1.2rem; border-top: 1px solid var(--border-soft);
+  background: var(--surface-2); font-size: 0.78rem; color: var(--ink-3);
+}
+.csvis-foot a { color: var(--accent); text-decoration: none; font-weight: 600; }
+.csvis-foot a:hover { text-decoration: underline; }
+.csvis-empty { color: var(--ink-3); font-size: 0.88rem; margin: 0.4rem 0; }

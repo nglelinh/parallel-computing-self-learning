@@ -3,6 +3,20 @@
   const BASE = "https://cs-visual-lab.vercel.app/modules/";
   const STORAGE_KEY = "pc-explore-lang";
   const GROUPS = [
+{
+  "title": {
+    "vi": "Phòng thí nghiệm tích hợp (1)",
+    "en": "Built-in Interactive Labs (1)"
+  },
+  "items": [
+    {
+      "vi": "Thuật toán nhân ma trận song song Cannon",
+      "en": "Cannon Parallel Matrix Multiplication",
+      "url": "./labs/cannon-algorithm.html"
+    }
+  ]
+},
+
     {
       title: { vi: "GPU & Thực thi song song (6)", en: "GPU & Parallel Execution (6)" },
       items: [

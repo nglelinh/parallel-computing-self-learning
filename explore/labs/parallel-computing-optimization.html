@@ -1,0 +1,759 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Tối ưu hóa Song song & Định luật Amdahl · Khám phá Tính toán Song song</title>
+  <link rel="stylesheet" href="lab-shell.css">
+  <script data-mj-inline="1">
+    window.MathJax = {
+      tex: {
+        inlineMath: [['$', '$'], ['\\(', '\\)']],
+        displayMath: [['$$', '$$'], ['\\[', '\\]']]
+      }
+    };
+  </script>
+  <script id="MathJax-script" async src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-svg.js"></script>
+</head>
+<body class="explore-lab-2pane" data-theme-key="pc-explore-theme">
+  <header class="topbar">
+    <div class="topbar-left">
+      <a class="btn" href="../../">← Trang chủ</a>
+      <a class="btn" href="../">☰ Khám phá</a>
+      <span class="brand"><span class="brand-dot"></span><span>Tối ưu hóa Song song & Định luật Amdahl</span></span>
+      <nav class="breadcrumb" aria-label="Vị trí"><span>/</span><span class="crumb-current">Interactive Lab</span></nav>
+    </div>
+    <div class="topbar-right">
+      <button type="button" class="btn" id="lab-theme-toggle">☾ Tối</button>
+    </div>
+  </header>
+
+  <div class="chipbar" role="tablist" aria-label="Các bước thực hành">
+    <span class="chip-label">Các bước</span>
+    <button type="button" class="chip active" role="tab" data-step-target="1"><span class="chip-dot"></span> 1. Phòng thí nghiệm tương tác</button>
+  </div>
+
+  <main class="workspace">
+    <section class="stage-pane" aria-label="Khu vực tương tác">
+      <div class="step-banner">
+        <span class="step-badge" id="lab-step-badge">BƯỚC 1/1</span>
+        <span id="lab-step-summary">Thay đổi tham số và quan sát kết quả trực quan cho Tối ưu hóa Song song & Định luật Amdahl.</span>
+      </div>
+      <div class="stage-body">
+        <div class="lab-step-panel is-active" data-lab-step="1" data-step-summary="Thay đổi tham số và quan sát kết quả trực quan cho Tối ưu hóa Song song & Định luật Amdahl.">
+<div class="lab-card"><div class="controls">
+<div class="control-group">
+<label for="parallelism-type">Loại Parallelism:</label>
+<select id="parallelism-type">
+<option value="data">Data Parallelism</option>
+<option value="model">Model Parallelism</option>
+<option value="hybrid">Hybrid Parallelism</option>
+</select>
+</div>
+<div class="control-group">
+<label for="num-workers">Số Workers:</label>
+<input id="num-workers" max="16" min="2" step="1" type="range" value="4"/>
+<span id="workers-value">4</span>
+</div>
+<div class="control-group">
+<label for="dataset-size">Dataset Size (MB):</label>
+<input id="dataset-size" max="10000" min="100" step="100" type="range" value="1000"/>
+<span id="dataset-value">1000</span>
+</div>
+<div class="control-group">
+<label for="model-complexity">Model Complexity:</label>
+<input id="model-complexity" max="10" min="1" step="1" type="range" value="5"/>
+<span id="complexity-value">5</span>
+</div>
+<div class="control-group">
+<button onclick="startSimulation()">🚀 Bắt đầu mô phỏng</button>
+<button onclick="resetSimulation()">🔄 Reset</button>
+</div>
+</div></div><div class="lab-card"><div class="performance-metrics">
+<h3>📊 Real-time Performance Metrics</h3>
+<div class="metrics-grid">
+<div class="metric-item">
+<strong>Speedup (S):</strong><br/>
+<span id="speedup-value">1.0</span><br/>
+<small>$S = T_1 / T_p$</small>
+</div>
+<div class="metric-item">
+<strong>Efficiency (E):</strong><br/>
+<span id="efficiency-value">100%</span><br/>
+<small>$E = S / p$</small>
+</div>
+<div class="metric-item">
+<strong>Communication Overhead:</strong><br/>
+<span id="comm-overhead">0%</span><br/>
+<small>$C_{overhead} = T_{comm} / T_{total}$</small>
+</div>
+<div class="metric-item">
+<strong>Memory per Worker:</strong><br/>
+<span id="memory-usage">0 MB</span><br/>
+<small>Model + Data + Gradients</small>
+</div>
+<div class="metric-item">
+<strong>Training Time:</strong><br/>
+<span id="training-time">0s</span><br/>
+<small>Per Epoch</small>
+</div>
+<div class="metric-item">
+<strong>Throughput:</strong><br/>
+<span id="throughput">0 samples/s</span><br/>
+<small>Effective Processing Rate</small>
+</div>
+<div class="metric-item">
+<strong>Communication Volume:</strong><br/>
+<span id="comm-volume">0 MB/s</span><br/>
+<small>Data Transfer Rate</small>
+</div>
+<div class="metric-item">
+<strong>Pipeline Efficiency:</strong><br/>
+<span id="pipeline-efficiency">N/A</span><br/>
+<small>For Model Parallelism</small>
+</div>
+</div>
+</div></div>
+        </div>
+      </div>
+      <div class="stage-controls">
+        <button type="button" class="btn" id="lab-prev-btn">← Bước trước</button>
+        <span class="ctrl-hint" id="lab-step-hint">Bước 1 / 1 · Dùng phím ← / → để chuyển bước</span>
+        <button type="button" class="btn btn-primary" id="lab-next-btn">Bước tiếp →</button>
+      </div>
+    </section>
+
+    <aside class="info-pane" aria-label="Giải thích lý thuyết">
+      <div class="lab-info-panel is-active" data-lab-info="1">
+        <span class="level-tag">Bước 1 / 1 · Thực hành & Lý thuyết</span>
+        <h1 class="info-title">Tối ưu hóa Song song & Định luật Amdahl</h1>
+        <p class="info-lead">Mô phỏng chia tải dữ liệu, tăng tốc song song (Speedup) và giới hạn bởi phần tuần tự.</p>
+<div class="info-sec"><h2>Câu chuyện mở đầu: Định luật Amdahl — tại sao dùng 16 GPU không nhanh gấp đúng 16 lần?</h2>
+<p>Khi chia việc huấn luyện mạng nơ-ron sang nhiều GPU (Data Parallelism / Model Parallelism), thời gian đồng bộ gradient (AllReduce) và phần việc tuần tự không thể chia nhỏ sẽ tạo thành nút cổ chai giới hạn tốc độ tăng tốc tối đa.</p>
+</div>
+<div class="info-sec">
+<h2>✏️ Ví dụ tính tay: Định luật Amdahl với $p = 90\%$ công việc song song hóa được</h2>
+<p>1. Với $N = 8$ GPU: $\text{Speedup} = \frac{1}{(1-0{,}9) + 0{,}9/8} = \frac{1}{0{,}2125} \approx 4{,}71\times$ (không phải $8\times$).<br/>2. Ngay cả khi $N \to \infty$, tốc độ tối đa cũng bị chặn trần ở $\frac{1}{0{,}1} = 10\times$!</p>
+</div>
+<div class="fact-box accent">
+<strong>🗺️ Bản đồ kiến thức:</strong> Nền tảng: <a href="../linear-algebra/cannon_algorithm_illustration.html">Thuật toán Cannon</a> → <strong>Trọng tâm: Tối ưu song song (Data vs Model Parallelism &amp; Định luật Amdahl)</strong> → Mở rộng: <a href="../machine-learning/neural_network_illustration.html">Mạng Nơ-ron</a>
+</div><div class="info-sec"><div class="theory-section">
+<h3>📚 Lý thuyết Parallel Computing</h3>
+<p>
+<strong>Parallel computing</strong> trong machine learning sử dụng nhiều đơn vị xử lý để phân phối 
+                workload, giảm thời gian training và xử lý datasets lớn. Có ba paradigms chính:
+            </p>
+<div class="formula-box">
+<strong>1. Data Parallelism:</strong><br/>
+                Mỗi worker xử lý một phần của dataset:<br/>
+                $$\mathcal{D} = \bigcup_{i=1}^{p} \mathcal{D}_i, \quad \mathcal{D}_i \cap \mathcal{D}_j = \emptyset \text{ for } i \neq j$$
+                
+                Gradient tổng được tính bằng:<br/>
+                $$\nabla L(\theta) = \frac{1}{|\mathcal{D}|} \sum_{i=1}^{p} |\mathcal{D}_i| \nabla L_{\mathcal{D}_i}(\theta)$$
+            </div>
+<div class="formula-box">
+<strong>2. Model Parallelism:</strong><br/>
+                Model được phân chia qua các workers:<br/>
+                $$f(x; \theta) = f_p(f_{p-1}(\ldots f_2(f_1(x; \theta_1); \theta_2) \ldots; \theta_{p-1}); \theta_p)$$
+                
+                Pipeline parallelism với $k$ micro-batches:<br/>
+                $$T_{pipeline} = \frac{k + p - 1}{k} \cdot T_{sequential}$$
+            </div>
+</div></div><div class="info-sec"><div class="visualization-container">
+<div class="visualization" id="architecture-plot"></div>
+<div class="visualization" id="performance-plot"></div>
+</div></div><div class="info-sec"><div class="parallelism-comparison">
+<div class="parallelism-card">
+<h4>🔄 Data Parallelism</h4>
+<div class="algorithm-box">
+<strong>Algorithm: Synchronous SGD</strong><br/>
+                    1. Broadcast model $\theta_t$ to all workers<br/>
+                    2. Each worker $i$ computes: $g_i = \nabla L_{\mathcal{D}_i}(\theta_t)$<br/>
+                    3. AllReduce: $\bar{g} = \frac{1}{p}\sum_{i=1}^p g_i$<br/>
+                    4. Update: $\theta_{t+1} = \theta_t - \alpha \bar{g}$
+                </div>
+<p><strong>Ưu điểm:</strong></p>
+<ul>
+<li>✅ Dễ implement với frameworks hiện tại</li>
+<li>✅ Hiệu quả cho deep learning</li>
+<li>✅ Linear scaling với data size</li>
+<li>✅ Convergence guarantees giống sequential</li>
+</ul>
+<p><strong>Nhược điểm:</strong></p>
+<ul>
+<li>❌ Memory replication cho mỗi worker</li>
+<li>❌ Communication bottleneck với large models</li>
+<li>❌ Synchronization overhead</li>
+</ul>
+<div class="formula-box">
+<strong>Communication Cost:</strong><br/>
+                    $C_{data} = O(|\theta| \cdot \log p)$ (AllReduce)<br/>
+<strong>Memory per Worker:</strong><br/>
+                    $M_{worker} = |\theta| + |\mathcal{D}_i|$
+                </div>
+<div class="worker-grid" id="data-workers">
+<!-- Workers will be added here -->
+</div>
+</div>
+<div class="parallelism-card">
+<h4>🏗️ Model Parallelism</h4>
+<div class="algorithm-box">
+<strong>Algorithm: Layer-wise Parallelism</strong><br/>
+                    1. Partition model: $f = f_p \circ f_{p-1} \circ \ldots \circ f_1$<br/>
+                    2. Forward: $h_i = f_i(h_{i-1})$, send to worker $i+1$<br/>
+                    3. Backward: $\frac{\partial L}{\partial h_{i-1}} = \frac{\partial L}{\partial h_i} \frac{\partial f_i}{\partial h_{i-1}}$<br/>
+                    4. Update local parameters: $\theta_i \leftarrow \theta_i - \alpha \nabla_{\theta_i} L$
+                </div>
+<p><strong>Ưu điểm:</strong></p>
+<ul>
+<li>✅ Xử lý được models rất lớn (&gt; GPU memory)</li>
+<li>✅ Memory distributed across workers</li>
+<li>✅ Phù hợp cho Large Language Models</li>
+<li>✅ No gradient communication</li>
+</ul>
+<p><strong>Nhược điểm:</strong></p>
+<ul>
+<li>❌ High communication overhead (activations)</li>
+<li>❌ Load balancing challenges</li>
+<li>❌ Pipeline bubbles reduce efficiency</li>
+<li>❌ Complex implementation</li>
+</ul>
+<div class="formula-box">
+<strong>Pipeline Efficiency:</strong><br/>
+                    $E_{pipeline} = \frac{k}{k + p - 1}$ (k micro-batches)<br/>
+<strong>Activation Memory:</strong><br/>
+                    $M_{activation} = O(b \cdot h \cdot L/p)$ (per worker)
+                </div>
+<div class="worker-grid" id="model-workers">
+<!-- Workers will be added here -->
+</div>
+</div>
+<div class="parallelism-card">
+<h4>🔀 Hybrid Parallelism</h4>
+<div class="algorithm-box">
+<strong>Algorithm: 3D Parallelism</strong><br/>
+                    1. <strong>Data Parallel (DP):</strong> Split batch across $d$ workers<br/>
+                    2. <strong>Tensor Parallel (TP):</strong> Split layers across $t$ workers<br/>
+                    3. <strong>Pipeline Parallel (PP):</strong> Split model across $p$ workers<br/>
+                    Total workers: $N = d \times t \times p$
+                </div>
+<p><strong>Ưu điểm:</strong></p>
+<ul>
+<li>✅ Scales to thousands of GPUs (GPT-3: 1024 GPUs)</li>
+<li>✅ Optimal memory và compute utilization</li>
+<li>✅ Flexible resource allocation</li>
+<li>✅ Best throughput for large models</li>
+</ul>
+<p><strong>Nhược điểm:</strong></p>
+<ul>
+<li>❌ Extremely complex implementation</li>
+<li>❌ Debugging và profiling khó khăn</li>
+<li>❌ Requires expert tuning</li>
+<li>❌ Framework dependencies</li>
+</ul>
+<div class="formula-box">
+<strong>Total Communication:</strong><br/>
+                    $C_{total} = C_{DP} + C_{TP} + C_{PP}$<br/>
+<strong>Memory per GPU:</strong><br/>
+                    $M_{gpu} = \frac{|\theta|}{t \times p} + \frac{|\text{batch}|}{d}$
+                </div>
+<div class="worker-grid" id="hybrid-workers">
+<!-- Workers will be added here -->
+</div>
+</div>
+</div></div><div class="info-sec"><div class="theory-section">
+<h3>🔧 Mathematical Framework &amp; Performance Analysis</h3>
+<div class="scalability-laws">
+<h4>📏 Scalability Laws</h4>
+<div class="formula-box">
+<strong>Amdahl's Law (Fixed Problem Size):</strong><br/>
+                    $$S_p = \frac{1}{(1-P) + \frac{P}{p}}$$
+                    where $P$ is the parallel fraction, $p$ is number of processors<br/><br/>
+<strong>Gustafson's Law (Scaled Problem Size):</strong><br/>
+                    $$S_p = p + (1-p) \cdot s$$
+                    where $s$ is the serial fraction of scaled problem<br/><br/>
+<strong>Weak Scaling Efficiency:</strong><br/>
+                    $$E_{weak} = \frac{T_1}{T_p} \text{ (constant work per processor)}$$
+                    
+                    <strong>Strong Scaling Efficiency:</strong><br/>
+                    $$E_{strong} = \frac{T_1}{p \cdot T_p} \text{ (fixed total work)}$$
+                </div>
+</div>
+<div class="complexity-analysis">
+<h4>⚡ Communication Complexity</h4>
+<div class="comparison-grid">
+<div class="formula-box">
+<strong>AllReduce (Ring):</strong><br/>
+                        Latency: $\alpha \cdot \log p$<br/>
+                        Bandwidth: $\beta \cdot \frac{2(p-1)}{p} \cdot M$<br/>
+                        Total: $2(p-1) \cdot (\alpha + \beta M/p)$
+                    </div>
+<div class="formula-box">
+<strong>AllGather:</strong><br/>
+                        Latency: $\alpha \cdot \log p$<br/>
+                        Bandwidth: $\beta \cdot \frac{(p-1)}{p} \cdot M$<br/>
+                        Total: $(p-1) \cdot (\alpha + \beta M/p)$
+                    </div>
+<div class="formula-box">
+<strong>Broadcast:</strong><br/>
+                        Latency: $\alpha \cdot \log p$<br/>
+                        Bandwidth: $\beta \cdot M$<br/>
+                        Total: $\log p \cdot \alpha + \beta M$
+                    </div>
+<div class="formula-box">
+<strong>Point-to-Point:</strong><br/>
+                        Latency: $\alpha$<br/>
+                        Bandwidth: $\beta \cdot M$<br/>
+                        Total: $\alpha + \beta M$
+                    </div>
+</div>
+</div>
+<div class="algorithm-box">
+<h4>🎯 Performance Optimization Strategies</h4>
+<div class="formula-box">
+<strong>1. Gradient Compression:</strong><br/>
+                    Communication cost reduction: $C_{compressed} = C_{original} \cdot r$ where $r$ is compression ratio<br/><br/>
+<strong>2. Gradient Accumulation:</strong><br/>
+                    Effective batch size: $B_{eff} = B_{local} \cdot A \cdot p$ where $A$ is accumulation steps<br/><br/>
+<strong>3. Asynchronous Updates:</strong><br/>
+                    Convergence rate with staleness $\tau$: $O(\frac{1}{\sqrt{T}} + \frac{\tau^2}{T})$<br/><br/>
+<strong>4. Mixed Precision Training:</strong><br/>
+                    Memory reduction: $\sim 2\times$, Communication reduction: $\sim 2\times$<br/>
+                    Convergence: $O(\frac{1}{\sqrt{T}})$ maintained with loss scaling
+                </div>
+</div>
+<div class="complexity-analysis">
+<h4>🧮 Training Time Analysis</h4>
+<div class="formula-box">
+<strong>Total Training Time:</strong><br/>
+                    $$T_{total} = T_{compute} + T_{communication} + T_{synchronization}$$
+                    
+                    <strong>Per-Iteration Breakdown:</strong><br/>
+                    $$T_{iter} = T_{forward} + T_{backward} + T_{allreduce} + T_{update}$$
+                    
+                    <strong>Memory-Constrained Batch Size:</strong><br/>
+                    $$B_{max} = \frac{M_{available} - M_{model} - M_{optimizer}}{M_{activation\_per\_sample}}$$
+                    
+                    <strong>Communication-Computation Overlap:</strong><br/>
+                    $$T_{overlapped} = \max(T_{compute}, T_{communication})$$
+                </div>
+</div>
+</div></div><div class="info-sec"><h2>🎬 Video tham khảo</h2><ul class="lesson-links"><li><a href="https://www.youtube.com/watch?v=ZkWs89H7baA" target="_blank" rel="noopener noreferrer">↗ Model vs Data Parallelism in Machine Learning</a></li><li><a href="https://www.youtube.com/watch?v=1bxTUv-F8K4" target="_blank" rel="noopener noreferrer">↗ 01. Distributed training parallelism methods. Data and Model parallelism</a></li></ul></div>
+      </div>
+    </aside>
+  </main>
+
+<script>
+
+        window.MathJax = {
+            tex: {
+                inlineMath: [['$', '$'], ['\\(', '\\)']],
+                displayMath: [['$$', '$$'], ['\\[', '\\]']],
+                processEscapes: true,
+                processEnvironments: true
+            },
+            options: {
+                skipHtmlTags: ['script', 'noscript', 'style', 'textarea', 'pre']
+            }
+        };
+    
+</script>
+<script src="https://cdn.plot.ly/plotly-2.35.2.min.js"></script>
+<script>
+
+        // Global variables
+        let currentParallelism = 'data';
+        let numWorkers = 4;
+        let datasetSize = 1000;
+        let modelComplexity = 5;
+        let isSimulating = false;
+        let simulationData = {
+            speedup: [],
+            efficiency: [],
+            communication: [],
+            memory: [],
+            time: [],
+            throughput: []
+        };
+        
+        // Performance constants
+        const PERFORMANCE_CONSTANTS = {
+            // Network parameters (typical values for InfiniBand)
+            LATENCY_ALPHA: 1e-6, // 1 microsecond
+            BANDWIDTH_BETA: 1e-10, // 10 GB/s bandwidth
+            
+            // Model parameters (estimated for typical deep learning models)
+            MODEL_SIZE_MB: {
+                1: 10, 2: 25, 3: 50, 4: 100, 5: 200,
+                6: 500, 7: 1000, 8: 2000, 9: 5000, 10: 15000
+            },
+            
+            // Computation parameters (FLOPS per sample)
+            FLOPS_PER_SAMPLE: {
+                1: 1e6, 2: 5e6, 3: 1e7, 4: 5e7, 5: 1e8,
+                6: 5e8, 7: 1e9, 8: 5e9, 9: 1e10, 10: 5e10
+            },
+            
+            // Hardware parameters
+            GPU_COMPUTE_POWER: 15e12, // 15 TFLOPS (V100)
+            GPU_MEMORY_GB: 32,        // 32 GB HBM
+            SYNC_OVERHEAD: 0.05,      // 5% synchronization overhead
+            COMMUNICATION_EFFICIENCY: 0.8, // 80% communication efficiency
+        };
+
+        // Initialize visualizations
+        function initializePlots() {
+            // Check if Plotly is loaded
+            if (typeof Plotly === 'undefined') {
+                console.error('Plotly is not loaded yet. Retrying in 100ms...');
+                setTimeout(initializePlots, 100);
+                return;
+            }
+
+            // Architecture plot
+            const architectureData = [{
+                x: [0, 1, 2, 3],
+                y: [0, 0, 0, 0],
+                type: 'scatter',
+                mode: 'markers+text',
+                text: ['Worker 1', 'Worker 2', 'Worker 3', 'Worker 4'],
+                textposition: 'top',
+                marker: { size: 20, color: ['#ff6b6b', '#4ecdc4', '#45b7d1', '#96ceb4'] },
+                name: 'Workers'
+            }];
+
+            const architectureLayout = {
+                title: 'Parallel Architecture',
+                xaxis: { title: 'Worker ID', range: [-0.5, 3.5] },
+                yaxis: { title: '', range: [-0.5, 0.5] },
+                width: 600,
+                height: 400,
+                paper_bgcolor: 'rgba(0,0,0,0)',
+                plot_bgcolor: 'rgba(0,0,0,0)',
+                font: { color: 'white' }
+            };
+
+            Plotly.newPlot('architecture-plot', architectureData, architectureLayout);
+
+            // Performance plot
+            const performanceData = [{
+                x: [],
+                y: [],
+                type: 'scatter',
+                mode: 'lines+markers',
+                name: 'Speedup',
+                line: { color: '#ff6b6b' }
+            }, {
+                x: [],
+                y: [],
+                type: 'scatter',
+                mode: 'lines+markers',
+                name: 'Efficiency',
+                line: { color: '#4ecdc4' }
+            }];
+
+            const performanceLayout = {
+                title: 'Performance Metrics',
+                xaxis: { title: 'Number of Workers' },
+                yaxis: { title: 'Value' },
+                width: 600,
+                height: 400,
+                paper_bgcolor: 'rgba(0,0,0,0)',
+                plot_bgcolor: 'rgba(0,0,0,0)',
+                font: { color: 'white' }
+            };
+
+            Plotly.newPlot('performance-plot', performanceData, performanceLayout);
+        }
+
+        // Create worker elements
+        function createWorkers() {
+            const containers = ['data-workers', 'model-workers', 'hybrid-workers'];
+            
+            containers.forEach(containerId => {
+                const container = document.getElementById(containerId);
+                container.innerHTML = '';
+                
+                for (let i = 0; i < numWorkers; i++) {
+                    const worker = document.createElement('div');
+                    worker.className = 'worker';
+                    worker.innerHTML = `Worker ${i + 1}`;
+                    worker.id = `${containerId}-worker-${i}`;
+                    container.appendChild(worker);
+                }
+            });
+        }
+
+        // Calculate comprehensive performance metrics
+        function calculateMetrics() {
+            const constants = PERFORMANCE_CONSTANTS;
+            const modelSizeMB = constants.MODEL_SIZE_MB[modelComplexity];
+            const flopsPerSample = constants.FLOPS_PER_SAMPLE[modelComplexity];
+            const batchSize = Math.floor(datasetSize / 10); // Assume 10 batches per epoch
+            
+            // Single worker baseline
+            const singleWorkerCompute = (batchSize * flopsPerSample) / constants.GPU_COMPUTE_POWER;
+            const singleWorkerMemory = modelSizeMB + (batchSize * 0.1); // 0.1 MB per sample
+            
+            let parallelCompute, communicationTime, memoryPerWorker, pipelineEfficiency = 1.0;
+            
+            if (currentParallelism === 'data') {
+                // Data Parallelism calculations
+                const samplesPerWorker = Math.ceil(batchSize / numWorkers);
+                parallelCompute = (samplesPerWorker * flopsPerSample) / constants.GPU_COMPUTE_POWER;
+                
+                // AllReduce communication for gradients
+                const gradientSizeMB = modelSizeMB * 0.5; // Assume FP16 gradients
+                communicationTime = constants.LATENCY_ALPHA * Math.log2(numWorkers) + 
+                                  constants.BANDWIDTH_BETA * gradientSizeMB * (2 * (numWorkers - 1) / numWorkers);
+                
+                memoryPerWorker = modelSizeMB + (samplesPerWorker * 0.1);
+                
+            } else if (currentParallelism === 'model') {
+                // Model Parallelism calculations
+                const layersPerWorker = Math.ceil(10 / numWorkers); // Assume 10 layers
+                parallelCompute = (batchSize * flopsPerSample / 10 * layersPerWorker) / constants.GPU_COMPUTE_POWER;
+                
+                // Activation communication between pipeline stages
+                const activationSizeMB = batchSize * 0.01; // 0.01 MB per sample activation
+                communicationTime = constants.LATENCY_ALPHA + constants.BANDWIDTH_BETA * activationSizeMB;
+                
+                // Pipeline efficiency with micro-batching
+                const microBatches = Math.max(4, numWorkers);
+                pipelineEfficiency = microBatches / (microBatches + numWorkers - 1);
+                
+                memoryPerWorker = modelSizeMB / numWorkers + (batchSize * 0.1);
+                
+            } else { // hybrid
+                // Hybrid Parallelism (simplified 2D: data + model)
+                const dataParallel = Math.ceil(Math.sqrt(numWorkers));
+                const modelParallel = Math.ceil(numWorkers / dataParallel);
+                
+                const samplesPerWorker = Math.ceil(batchSize / dataParallel);
+                const layersPerWorker = Math.ceil(10 / modelParallel);
+                
+                parallelCompute = (samplesPerWorker * flopsPerSample / 10 * layersPerWorker) / constants.GPU_COMPUTE_POWER;
+                
+                // Combined communication overhead
+                const gradientCommTime = constants.LATENCY_ALPHA * Math.log2(dataParallel) + 
+                                       constants.BANDWIDTH_BETA * (modelSizeMB / modelParallel) * (2 * (dataParallel - 1) / dataParallel);
+                const activationCommTime = constants.LATENCY_ALPHA + constants.BANDWIDTH_BETA * (samplesPerWorker * 0.01);
+                
+                communicationTime = Math.max(gradientCommTime, activationCommTime);
+                memoryPerWorker = modelSizeMB / modelParallel + (samplesPerWorker * 0.1);
+            }
+            
+            // Add synchronization overhead
+            const syncTime = parallelCompute * constants.SYNC_OVERHEAD;
+            const totalParallelTime = (parallelCompute + communicationTime + syncTime) / pipelineEfficiency;
+            
+            // Apply Amdahl's law (assume 90% parallelizable)
+            const parallelFraction = 0.9;
+            const amdahlSpeedup = 1 / ((1 - parallelFraction) + parallelFraction / numWorkers);
+            const actualSpeedup = Math.min(singleWorkerCompute / totalParallelTime, amdahlSpeedup);
+            
+            const efficiency = actualSpeedup / numWorkers;
+            const communicationOverhead = communicationTime / totalParallelTime;
+            const throughput = (batchSize / totalParallelTime) * constants.COMMUNICATION_EFFICIENCY;
+            const communicationVolume = (communicationTime > 0) ? 
+                (currentParallelism === 'data' ? modelSizeMB : batchSize * 0.01) / communicationTime : 0;
+            
+            return {
+                speedup: actualSpeedup,
+                efficiency: efficiency,
+                communication: communicationOverhead,
+                memory: memoryPerWorker,
+                time: totalParallelTime,
+                throughput: throughput,
+                communicationVolume: communicationVolume,
+                pipelineEfficiency: pipelineEfficiency,
+                singleWorkerTime: singleWorkerCompute
+            };
+        }
+
+        // Update displays with enhanced metrics
+        function updateDisplays(metrics) {
+            document.getElementById('speedup-value').textContent = metrics.speedup.toFixed(2);
+            document.getElementById('efficiency-value').textContent = (metrics.efficiency * 100).toFixed(1) + '%';
+            document.getElementById('comm-overhead').textContent = (metrics.communication * 100).toFixed(1) + '%';
+            document.getElementById('memory-usage').textContent = Math.round(metrics.memory) + ' MB';
+            document.getElementById('training-time').textContent = metrics.time.toFixed(3) + 's';
+            document.getElementById('throughput').textContent = Math.round(metrics.throughput) + ' samples/s';
+            document.getElementById('comm-volume').textContent = metrics.communicationVolume.toFixed(1) + ' MB/s';
+            
+            if (currentParallelism === 'model' || currentParallelism === 'hybrid') {
+                document.getElementById('pipeline-efficiency').textContent = (metrics.pipelineEfficiency * 100).toFixed(1) + '%';
+            } else {
+                document.getElementById('pipeline-efficiency').textContent = 'N/A';
+            }
+        }
+
+        // Simulate parallel processing
+        async function startSimulation() {
+            if (isSimulating) return;
+            isSimulating = true;
+            
+            const metrics = calculateMetrics();
+            updateDisplays(metrics);
+            
+            // Animate workers
+            const workerIds = ['data-workers', 'model-workers', 'hybrid-workers'];
+            
+            for (let iteration = 0; iteration < 5; iteration++) {
+                // Activate workers in sequence
+                for (let i = 0; i < numWorkers; i++) {
+                    workerIds.forEach(containerId => {
+                        const worker = document.getElementById(`${containerId}-worker-${i}`);
+                        if (worker) {
+                            worker.classList.add('active');
+                            setTimeout(() => {
+                                worker.classList.remove('active');
+                                worker.classList.add('busy');
+                            }, 200);
+                        }
+                    });
+                    
+                    await new Promise(resolve => setTimeout(resolve, 300));
+                }
+                
+                // Show communication
+                const commLines = document.querySelectorAll('.communication-line');
+                commLines.forEach(line => {
+                    line.style.display = 'block';
+                    setTimeout(() => {
+                        line.style.display = 'none';
+                    }, 2000);
+                });
+                
+                await new Promise(resolve => setTimeout(resolve, 1000));
+                
+                // Reset workers
+                workerIds.forEach(containerId => {
+                    for (let i = 0; i < numWorkers; i++) {
+                        const worker = document.getElementById(`${containerId}-worker-${i}`);
+                        if (worker) {
+                            worker.classList.remove('active', 'busy');
+                        }
+                    }
+                });
+                
+                await new Promise(resolve => setTimeout(resolve, 500));
+            }
+            
+            isSimulating = false;
+        }
+
+        function resetSimulation() {
+            isSimulating = false;
+            
+            // Reset all workers
+            const workerIds = ['data-workers', 'model-workers', 'hybrid-workers'];
+            workerIds.forEach(containerId => {
+                for (let i = 0; i < numWorkers; i++) {
+                    const worker = document.getElementById(`${containerId}-worker-${i}`);
+                    if (worker) {
+                        worker.classList.remove('active', 'busy');
+                    }
+                }
+            });
+            
+            // Reset metrics
+            updateDisplays({
+                speedup: 1.0,
+                efficiency: 1.0,
+                communication: 0.0,
+                memory: 0,
+                time: 0,
+                throughput: 0
+            });
+        }
+
+        // Update performance plot
+        function updatePerformancePlot() {
+            const workers = Array.from({length: 16}, (_, i) => i + 1);
+            const speedupData = workers.map(w => {
+                const baseTime = datasetSize * modelComplexity / 100;
+                const parallelTime = baseTime / w + (currentParallelism === 'data' ? 0.1 : 0.3) * w;
+                return baseTime / parallelTime;
+            });
+            
+            const efficiencyData = speedupData.map(s => s / workers[speedupData.indexOf(s)]);
+            
+            const performanceData = [{
+                x: workers,
+                y: speedupData,
+                type: 'scatter',
+                mode: 'lines+markers',
+                name: 'Speedup',
+                line: { color: '#ff6b6b' }
+            }, {
+                x: workers,
+                y: efficiencyData,
+                type: 'scatter',
+                mode: 'lines+markers',
+                name: 'Efficiency',
+                line: { color: '#4ecdc4' }
+            }];
+
+            Plotly.react('performance-plot', performanceData, {
+                title: 'Performance vs Number of Workers',
+                xaxis: { title: 'Number of Workers' },
+                yaxis: { title: 'Value' },
+                width: 600,
+                height: 400,
+                paper_bgcolor: 'rgba(0,0,0,0)',
+                plot_bgcolor: 'rgba(0,0,0,0)',
+                font: { color: 'white' }
+            });
+        }
+
+        // Event listeners
+        document.getElementById('parallelism-type').addEventListener('change', function() {
+            currentParallelism = this.value;
+            updatePerformancePlot();
+        });
+
+        document.getElementById('num-workers').addEventListener('input', function() {
+            numWorkers = parseInt(this.value);
+            document.getElementById('workers-value').textContent = this.value;
+            createWorkers();
+            updatePerformancePlot();
+        });
+
+        document.getElementById('dataset-size').addEventListener('input', function() {
+            datasetSize = parseInt(this.value);
+            document.getElementById('dataset-value').textContent = this.value;
+            updatePerformancePlot();
+        });
+
+        document.getElementById('model-complexity').addEventListener('input', function() {
+            modelComplexity = parseInt(this.value);
+            document.getElementById('complexity-value').textContent = this.value;
+            updatePerformancePlot();
+        });
+
+        // Initialize when DOM and Plotly are ready
+        function initialize() {
+            if (typeof Plotly === 'undefined') {
+                console.log('Waiting for Plotly to load...');
+                setTimeout(initialize, 100);
+                return;
+            }
+            
+            console.log('Initializing application...');
+            initializePlots();
+            createWorkers();
+            updatePerformancePlot();
+        }
+
+        // Start initialization when DOM is ready
+        if (document.readyState === 'loading') {
+            document.addEventListener('DOMContentLoaded', initialize);
+        } else {
+            initialize();
+        }
+    
+</script>
+  <script src="lab-shell.js"></script>
+</body>
+</html>

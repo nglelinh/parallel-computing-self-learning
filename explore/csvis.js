@@ -5,10 +5,15 @@
   const GROUPS = [
 {
   "title": {
-    "vi": "Phòng thí nghiệm tích hợp (1)",
-    "en": "Built-in Interactive Labs (1)"
+    "vi": "Phòng thí nghiệm tích hợp (2)",
+    "en": "Built-in Interactive Labs (2)"
   },
   "items": [
+{
+      "vi": "Tối ưu hóa Song song & Định luật Amdahl",
+      "en": "Parallel Computing & Optimization",
+      "url": "./labs/parallel-computing-optimization.html"
+},
     {
       "vi": "Thuật toán nhân ma trận song song Cannon",
       "en": "Cannon Parallel Matrix Multiplication",
